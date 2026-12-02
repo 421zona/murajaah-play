@@ -10,6 +10,18 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      // Preserves strict CSP in index.html for GitHub Pages and production builds,
+      // while allowing Vite's /@vite/client and AI Studio's preview bridge during `vite dev`.
+      {
+        name: 'dev-csp-compat',
+        apply: 'serve',
+        transformIndexHtml(html: string): string {
+          return html.replace(
+            /<meta\s+http-equiv=["']Content-Security-Policy["'][\s\S]*?\/>/i,
+            ''
+          );
+        },
+      },
       // Copies static PWA directories and files into dist/ so both
       // production builds and GitHub Pages deployments resolve relative paths cleanly.
       {
@@ -24,7 +36,7 @@ export default defineConfig(() => {
             return;
           }
 
-          const dirsToCopy = ['src/assets', 'data', 'icons'];
+          const dirsToCopy = ['src/assets', 'data', 'icons', 'fonts'];
           for (const relDir of dirsToCopy) {
             const srcPath = path.resolve(__dirname, relDir);
             const destPath = path.resolve(distDir, relDir);
@@ -33,7 +45,7 @@ export default defineConfig(() => {
             }
           }
 
-          const filesToCopy = ['manifest.webmanifest', 'sw.js'];
+          const filesToCopy = ['manifest.json', 'sw.js'];
           for (const relFile of filesToCopy) {
             const srcPath = path.resolve(__dirname, relFile);
             const destPath = path.resolve(distDir, relFile);

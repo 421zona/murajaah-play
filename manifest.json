@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Hafalan Juz 30 — Latihan Muraja'ah",
   "short_name": "Juz 30",
-  "description": "Aplikasi web statis ramah tablet dan ponsel untuk latihan hafalan Al-Qur'an Juz 30 secara luring.",
+  "description": "PWA statis minimalis untuk latihan hafalan Al-Qur'an Juz 30 berbasis HTML5, CSS kustom, dan Vanilla JavaScript yang dapat dibuka 100% luring.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./",
@@ -30,6 +30,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

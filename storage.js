@@ -1,0 +1,293 @@
+/**
+ * storage.js — Modul Penyimpanan Progres Lokal, Ekspor & Impor JSON
+ * Menyimpan skor, level selesai, ayat terakhir, status hafalan, dan preferensi
+ * secara otomatis ke localStorage tanpa dependensi eksternal.
+ */
+
+export const STORAGE_KEY = 'hafalan_juz30_state_v2';
+const LEGACY_STORAGE_KEY = 'hafalan_juz30_state_v1';
+const EXPORT_SCHEMA_VERSION = '1.1';
+
+export function createDefaultPersistedState() {
+  return {
+    activeSurahId: 'an-naba',
+    activeAyahIndex: 0,
+    ayatTerakhir: {
+      surahId: 'an-naba',
+      nomor: 1,
+      index: 0,
+    },
+    mode: 'susun', // 'susun' | 'baca' | 'potongan' | 'uji'
+    showTranslation: true,
+    arabicSize: 'md', // 'sm' | 'md' | 'lg'
+    theme: 'light', // 'light' | 'dark'
+    soundMuted: false,
+    surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
+    skor: 0,
+    levelSelesai: [], // Array ID unik level selesai, mis. ["an-naba:1", "an-naba:2"]
+    progress: {}, // { [surahId]: { [ayahNomor]: { status: 'belum'|'ulang'|'hafal', repeats: number } } }
+  };
+}
+
+/**
+ * Normalisasi dan validasi struktur data state agar selalu aman dipakai.
+ */
+function sanitizeState(raw) {
+  const base = createDefaultPersistedState();
+  if (!raw || typeof raw !== 'object') return base;
+
+  const validModes = new Set(['susun', 'baca', 'potongan', 'uji']);
+  const validSizes = new Set(['sm', 'md', 'lg']);
+  const validThemes = new Set(['light', 'dark']);
+  const validStatuses = new Set(['belum', 'ulang', 'hafal']);
+
+  const activeSurahId =
+    typeof raw.activeSurahId === 'string' && raw.activeSurahId.trim()
+      ? raw.activeSurahId.trim()
+      : typeof raw.ayatTerakhir?.surahId === 'string' && raw.ayatTerakhir.surahId.trim()
+      ? raw.ayatTerakhir.surahId.trim()
+      : base.activeSurahId;
+
+  const activeAyahIndex =
+    Number.isInteger(raw.activeAyahIndex) && raw.activeAyahIndex >= 0
+      ? raw.activeAyahIndex
+      : Number.isInteger(raw.ayatTerakhir?.index) && raw.ayatTerakhir.index >= 0
+      ? raw.ayatTerakhir.index
+      : 0;
+
+  const ayatNomor =
+    Number.isInteger(raw.ayatTerakhir?.nomor) && raw.ayatTerakhir.nomor >= 1
+      ? raw.ayatTerakhir.nomor
+      : activeAyahIndex + 1;
+
+  const skor =
+    Number.isFinite(Number(raw.skor)) && Number(raw.skor) >= 0
+      ? Math.floor(Number(raw.skor))
+      : 0;
+
+  const levelSet = new Set();
+  if (Array.isArray(raw.levelSelesai)) {
+    for (const item of raw.levelSelesai) {
+      if (typeof item === 'string' && /^[a-z0-9-]+:\d+$/i.test(item.trim())) {
+        levelSet.add(item.trim());
+      }
+    }
+  }
+
+  const cleanProgress = Object.create(null);
+  const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
+  const sourceProgress =
+    raw.progress && typeof raw.progress === 'object'
+      ? raw.progress
+      : raw.progres && typeof raw.progres === 'object'
+      ? raw.progres
+      : {};
+
+  for (const [surahId, ayatMap] of Object.entries(sourceProgress)) {
+    if (
+      unsafeKeys.has(surahId) ||
+      !/^[a-z0-9-]+$/i.test(surahId) ||
+      !ayatMap ||
+      typeof ayatMap !== 'object'
+    ) {
+      continue;
+    }
+    const cleanSurahMap = Object.create(null);
+    for (const [ayahKey, entry] of Object.entries(ayatMap)) {
+      if (
+        unsafeKeys.has(ayahKey) ||
+        !/^\d+$/.test(ayahKey) ||
+        !entry ||
+        typeof entry !== 'object'
+      ) {
+        continue;
+      }
+      const status = validStatuses.has(entry.status) ? entry.status : 'belum';
+      const repeats =
+        Number.isFinite(Number(entry.repeats)) && Number(entry.repeats) >= 0
+          ? Math.floor(Number(entry.repeats))
+          : 0;
+      cleanSurahMap[String(ayahKey)] = { status, repeats };
+    }
+    cleanProgress[surahId] = { ...cleanSurahMap };
+  }
+  const safeProgress = { ...cleanProgress };
+
+  return {
+    activeSurahId,
+    activeAyahIndex,
+    ayatTerakhir: {
+      surahId: activeSurahId,
+      nomor: ayatNomor,
+      index: activeAyahIndex,
+    },
+    mode: validModes.has(raw.mode) ? raw.mode : base.mode,
+    showTranslation:
+      typeof raw.showTranslation === 'boolean'
+        ? raw.showTranslation
+        : base.showTranslation,
+    arabicSize: validSizes.has(raw.arabicSize) ? raw.arabicSize : base.arabicSize,
+    theme: validThemes.has(raw.theme) ? raw.theme : base.theme,
+    soundMuted:
+      typeof raw.soundMuted === 'boolean' ? raw.soundMuted : base.soundMuted,
+    surahSort:
+      raw.surahSort === 'mushaf' || raw.surahSort === 'ramah-anak'
+        ? raw.surahSort
+        : base.surahSort,
+    skor,
+    levelSelesai: Array.from(levelSet),
+    progress: safeProgress,
+  };
+}
+
+/**
+ * Membaca state tersimpan dari localStorage (dengan migrasi otomatis dari v1).
+ */
+export function loadProgressState() {
+  try {
+    const rawV2 = window.localStorage.getItem(STORAGE_KEY);
+    if (rawV2) {
+      return sanitizeState(JSON.parse(rawV2));
+    }
+
+    const rawV1 = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (rawV1) {
+      const migrated = sanitizeState(JSON.parse(rawV1));
+      saveProgressState(migrated);
+      return migrated;
+    }
+
+    return createDefaultPersistedState();
+  } catch {
+    return createDefaultPersistedState();
+  }
+}
+
+/**
+ * Menyimpan skor, level selesai, ayat terakhir, dan preferensi ke localStorage.
+ */
+export function saveProgressState(state) {
+  try {
+    const snapshot = sanitizeState({
+      activeSurahId: state.activeSurahId,
+      activeAyahIndex: state.activeAyahIndex,
+      ayatTerakhir: state.ayatTerakhir,
+      mode: state.mode,
+      showTranslation: state.showTranslation,
+      arabicSize: state.arabicSize,
+      theme: state.theme,
+      soundMuted: state.soundMuted,
+      surahSort: state.surahSort,
+      skor: state.skor,
+      levelSelesai: state.levelSelesai,
+      progress: state.progress,
+    });
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Membuat ID unik level berdasarkan surah dan nomor ayat.
+ */
+export function makeLevelKey(surahId, ayahNomor) {
+  return `${surahId}:${ayahNomor}`;
+}
+
+/**
+ * Mengekspor progres hafalan ke file JSON yang dapat disimpan pengguna.
+ */
+export function exportProgressToFile(state) {
+  const clean = sanitizeState(state);
+  const payload = {
+    aplikasi: 'Hafalan Juz 30',
+    versi: EXPORT_SCHEMA_VERSION,
+    dieksportPada: new Date().toISOString(),
+    skor: clean.skor,
+    levelSelesai: clean.levelSelesai,
+    ayatTerakhir: clean.ayatTerakhir,
+    progres: clean.progress,
+    preferensi: {
+      mode: clean.mode,
+      showTranslation: clean.showTranslation,
+      arabicSize: clean.arabicSize,
+      theme: clean.theme,
+      soundMuted: clean.soundMuted,
+      surahSort: clean.surahSort,
+    },
+  };
+
+  const jsonString = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const filename = `hafalan-juz30-progres-${today}.json`;
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return filename;
+}
+
+/**
+ * Memvalidasi dan mengurai isi file JSON impor menjadi state aplikasi yang bersih.
+ * @param {string} jsonText
+ */
+export function parseImportedProgress(jsonText) {
+  if (typeof jsonText !== 'string' || jsonText.length > 2 * 1024 * 1024) {
+    throw new Error('Ukuran berkas JSON terlalu besar atau tidak valid.');
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    throw new Error('Berkas bukan format JSON yang valid.');
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Isi berkas JSON tidak dikenali.');
+  }
+
+  const hasKnownKey =
+    'skor' in parsed ||
+    'levelSelesai' in parsed ||
+    'ayatTerakhir' in parsed ||
+    'progres' in parsed ||
+    'progress' in parsed;
+
+  if (!hasKnownKey) {
+    throw new Error(
+      'Berkas JSON tidak memuat data progres Hafalan Juz 30 yang valid.'
+    );
+  }
+
+  const prefs =
+    parsed.preferensi && typeof parsed.preferensi === 'object'
+      ? parsed.preferensi
+      : {};
+
+  return sanitizeState({
+    activeSurahId: parsed.ayatTerakhir?.surahId ?? parsed.activeSurahId,
+    activeAyahIndex: parsed.ayatTerakhir?.index ?? parsed.activeAyahIndex,
+    ayatTerakhir: parsed.ayatTerakhir,
+    skor: parsed.skor,
+    levelSelesai: parsed.levelSelesai,
+    progress: parsed.progres ?? parsed.progress,
+    mode: prefs.mode ?? parsed.mode,
+    showTranslation: prefs.showTranslation ?? parsed.showTranslation,
+    arabicSize: prefs.arabicSize ?? parsed.arabicSize,
+    theme: prefs.theme ?? parsed.theme,
+    soundMuted: prefs.soundMuted ?? parsed.soundMuted,
+    surahSort: prefs.surahSort ?? parsed.surahSort,
+  });
+}
