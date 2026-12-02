@@ -1,0 +1,431 @@
+{
+  "versi": "1.0",
+  "juz": 30,
+  "sumberTeks": "Teks Arab Al-Qur'an & Terjemahan Bahasa Indonesia",
+  "surah": [
+    {
+      "id": "an-naba",
+      "nomor": 78,
+      "nama": "An-Naba'",
+      "namaArab": "النَّبَإِ",
+      "artiNama": "Berita Besar",
+      "golongan": "Makkiyah",
+      "jumlahAyat": 40,
+      "bismillah": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "ayat": [
+        {
+          "nomor": 1,
+          "arab": "عَمَّ يَتَسَاءَلُونَ",
+          "potongan": [
+            { "arab": "عَمَّ", "arti": "Tentang apakah" },
+            { "arab": "يَتَسَاءَلُونَ", "arti": "mereka saling bertanya-tanya" }
+          ],
+          "terjemahan": "Tentang apakah mereka saling bertanya-tanya?"
+        },
+        {
+          "nomor": 2,
+          "arab": "عَنِ النَّبَإِ الْعَظِيمِ",
+          "potongan": [
+            { "arab": "عَنِ", "arti": "Tentang" },
+            { "arab": "النَّبَإِ", "arti": "berita" },
+            { "arab": "الْعَظِيمِ", "arti": "yang besar" }
+          ],
+          "terjemahan": "Tentang berita yang besar (hari kebangkitan),"
+        },
+        {
+          "nomor": 3,
+          "arab": "الَّذِي هُمْ فِيهِ مُخْتَلِفُونَ",
+          "potongan": [
+            { "arab": "الَّذِي", "arti": "yang" },
+            { "arab": "هُمْ فِيهِ", "arti": "mereka di dalamnya" },
+            { "arab": "مُخْتَلِفُونَ", "arti": "berselisih" }
+          ],
+          "terjemahan": "yang dalam hal itu mereka berselisih."
+        },
+        {
+          "nomor": 4,
+          "arab": "كَلَّا سَيَعْلَمُونَ",
+          "potongan": [
+            { "arab": "كَلَّا", "arti": "Tidak sekali-kali!" },
+            { "arab": "سَيَعْلَمُونَ", "arti": "kelak mereka akan mengetahui" }
+          ],
+          "terjemahan": "Tidak! Kelak mereka akan mengetahui,"
+        },
+        {
+          "nomor": 5,
+          "arab": "ثُمَّ كَلَّا سَيَعْلَمُونَ",
+          "potongan": [
+            { "arab": "ثُمَّ", "arti": "kemudian" },
+            { "arab": "كَلَّا", "arti": "tidak sekali-kali!" },
+            { "arab": "سَيَعْلَمُونَ", "arti": "kelak mereka akan mengetahui" }
+          ],
+          "terjemahan": "kemudian tidak! Kelak mereka akan mengetahui."
+        },
+        {
+          "nomor": 6,
+          "arab": "أَلَمْ نَجْعَلِ الْأَرْضَ مِهَادًا",
+          "potongan": [
+            { "arab": "أَلَمْ نَجْعَلِ", "arti": "Bukankah Kami menjadikan" },
+            { "arab": "الْأَرْضَ", "arti": "bumi" },
+            { "arab": "مِهَادًا", "arti": "sebagai hamparan" }
+          ],
+          "terjemahan": "Bukankah Kami telah menjadikan bumi sebagai hamparan,"
+        },
+        {
+          "nomor": 7,
+          "arab": "وَالْجِبَالَ أَوْتَادًا",
+          "potongan": [
+            { "arab": "وَالْجِبَالَ", "arti": "dan gunung-gunung" },
+            { "arab": "أَوْتَادًا", "arti": "sebagai pasak" }
+          ],
+          "terjemahan": "dan gunung-gunung sebagai pasak?"
+        },
+        {
+          "nomor": 8,
+          "arab": "وَخَلَقْنَاكُمْ أَزْوَاجًا",
+          "potongan": [
+            { "arab": "وَخَلَقْنَاكُمْ", "arti": "Dan Kami menciptakan kamu" },
+            { "arab": "أَزْوَاجًا", "arti": "berpasang-pasangan" }
+          ],
+          "terjemahan": "Dan Kami menciptakan kamu berpasang-pasangan,"
+        },
+        {
+          "nomor": 9,
+          "arab": "وَجَعَلْنَا نَوْمَكُمْ سُبَاتًا",
+          "potongan": [
+            { "arab": "وَجَعَلْنَا", "arti": "dan Kami menjadikan" },
+            { "arab": "نَوْمَكُمْ", "arti": "tidurmu" },
+            { "arab": "سُبَاتًا", "arti": "untuk istirahat" }
+          ],
+          "terjemahan": "dan Kami menjadikan tidurmu untuk istirahat,"
+        },
+        {
+          "nomor": 10,
+          "arab": "وَجَعَلْنَا اللَّيْلَ لِبَاسًا",
+          "potongan": [
+            { "arab": "وَجَعَلْنَا", "arti": "dan Kami menjadikan" },
+            { "arab": "اللَّيْلَ", "arti": "malam" },
+            { "arab": "لِبَاسًا", "arti": "sebagai pakaian" }
+          ],
+          "terjemahan": "dan Kami menjadikan malam sebagai pakaian,"
+        },
+        {
+          "nomor": 11,
+          "arab": "وَجَعَلْنَا النَّهَارَ مَعَاشًا",
+          "potongan": [
+            { "arab": "وَجَعَلْنَا", "arti": "dan Kami menjadikan" },
+            { "arab": "النَّهَارَ", "arti": "siang" },
+            { "arab": "مَعَاشًا", "arti": "untuk mencari penghidupan" }
+          ],
+          "terjemahan": "dan Kami menjadikan siang untuk mencari penghidupan,"
+        },
+        {
+          "nomor": 12,
+          "arab": "وَبَنَيْنَا فَوْقَكُمْ سَبْعًا شِدَادًا",
+          "potongan": [
+            { "arab": "وَبَنَيْنَا", "arti": "dan Kami membangun" },
+            { "arab": "فَوْقَكُمْ", "arti": "di atas kamu" },
+            { "arab": "سَبْعًا", "arti": "tujuh (langit)" },
+            { "arab": "شِدَادًا", "arti": "yang kokoh" }
+          ],
+          "terjemahan": "dan Kami membangun di atas kamu tujuh (langit) yang kokoh,"
+        },
+        {
+          "nomor": 13,
+          "arab": "وَجَعَلْنَا سِرَاجًا وَهَّاجًا",
+          "potongan": [
+            { "arab": "وَجَعَلْنَا", "arti": "dan Kami menjadikan" },
+            { "arab": "سِرَاجًا", "arti": "pelita (matahari)" },
+            { "arab": "وَهَّاجًا", "arti": "yang terang-benderang" }
+          ],
+          "terjemahan": "dan Kami menjadikan pelita yang terang-benderang (matahari),"
+        },
+        {
+          "nomor": 14,
+          "arab": "وَأَنْزَلْنَا مِنَ الْمُعْصِرَاتِ مَاءً ثَجَّاجًا",
+          "potongan": [
+            { "arab": "وَأَنْزَلْنَا", "arti": "dan Kami turunkan" },
+            { "arab": "مِنَ الْمُعْصِرَاتِ", "arti": "dari awan" },
+            { "arab": "مَاءً", "arti": "air hujan" },
+            { "arab": "ثَجَّاجًا", "arti": "yang tercurah deras" }
+          ],
+          "terjemahan": "dan Kami turunkan dari awan air hujan yang tercurah dengan hebatnya,"
+        },
+        {
+          "nomor": 15,
+          "arab": "لِنُخْرِجَ بِهِ حَبًّا وَنَبَاتًا",
+          "potongan": [
+            { "arab": "لِنُخْرِجَ بِهِ", "arti": "agar Kami tumbuhkan dengannya" },
+            { "arab": "حَبًّا", "arti": "biji-bijian" },
+            { "arab": "وَنَبَاتًا", "arti": "dan tanam-tanaman" }
+          ],
+          "terjemahan": "untuk Kami tumbuhkan dengan air itu biji-bijian dan tanam-tanaman,"
+        },
+        {
+          "nomor": 16,
+          "arab": "وَجَنَّاتٍ أَلْفَافًا",
+          "potongan": [
+            { "arab": "وَجَنَّاتٍ", "arti": "dan kebun-kebun" },
+            { "arab": "أَلْفَافًا", "arti": "yang rindang" }
+          ],
+          "terjemahan": "dan kebun-kebun yang rindang."
+        },
+        {
+          "nomor": 17,
+          "arab": "إِنَّ يَوْمَ الْفَصْلِ كَانَ مِيقَاتًا",
+          "potongan": [
+            { "arab": "إِنَّ", "arti": "Sungguh" },
+            { "arab": "يَوْمَ الْفَصْلِ", "arti": "hari keputusan" },
+            { "arab": "كَانَ مِيقَاتًا", "arti": "adalah waktu yang ditetapkan" }
+          ],
+          "terjemahan": "Sungguh, hari keputusan adalah suatu waktu yang telah ditetapkan,"
+        },
+        {
+          "nomor": 18,
+          "arab": "يَوْمَ يُنْفَخُ فِي الصُّورِ فَتَأْتُونَ أَفْوَاجًا",
+          "potongan": [
+            { "arab": "يَوْمَ يُنْفَخُ", "arti": "pada hari ditiup" },
+            { "arab": "فِي الصُّورِ", "arti": "sangkakala" },
+            { "arab": "فَتَأْتُونَ", "arti": "lalu kamu datang" },
+            { "arab": "أَفْوَاجًا", "arti": "berbondong-bondong" }
+          ],
+          "terjemahan": "(yaitu) pada hari (ketika) sangkakala ditiup, lalu kamu datang berbondong-bondong,"
+        },
+        {
+          "nomor": 19,
+          "arab": "وَفُتِحَتِ السَّمَاءُ فَكَانَتْ أَبْوَابًا",
+          "potongan": [
+            { "arab": "وَفُتِحَتِ", "arti": "dan dibukalah" },
+            { "arab": "السَّمَاءُ", "arti": "langit" },
+            { "arab": "فَكَانَتْ", "arti": "maka terdapatlah" },
+            { "arab": "أَبْوَابًا", "arti": "beberapa pintu" }
+          ],
+          "terjemahan": "dan langit pun dibukalah, maka terdapatlah beberapa pintu,"
+        },
+        {
+          "nomor": 20,
+          "arab": "وَسُيِّرَتِ الْجِبَالُ فَكَانَتْ سَرَابًا",
+          "potongan": [
+            { "arab": "وَسُيِّرَتِ", "arti": "dan dijalankanlah" },
+            { "arab": "الْجِبَالُ", "arti": "gunung-gunung" },
+            { "arab": "فَكَانَتْ", "arti": "maka jadilah ia" },
+            { "arab": "سَرَابًا", "arti": "fatamorgana" }
+          ],
+          "terjemahan": "dan gunung-gunung pun dijalankan sehingga menjadi fatamorgana."
+        },
+        {
+          "nomor": 21,
+          "arab": "إِنَّ جَهَنَّمَ كَانَتْ مِرْصَادًا",
+          "potongan": [
+            { "arab": "إِنَّ جَهَنَّمَ", "arti": "Sungguh neraka Jahanam" },
+            { "arab": "كَانَتْ", "arti": "adalah" },
+            { "arab": "مِرْصَادًا", "arti": "tempat mengintai" }
+          ],
+          "terjemahan": "Sungguh, (neraka) Jahanam itu (sebagai) tempat mengintai,"
+        },
+        {
+          "nomor": 22,
+          "arab": "لِلطَّاغِينَ مَآبًا",
+          "potongan": [
+            { "arab": "لِلطَّاغِينَ", "arti": "bagi orang yang melampaui batas" },
+            { "arab": "مَآبًا", "arti": "tempat kembali" }
+          ],
+          "terjemahan": "menjadi tempat kembali bagi orang-orang yang melampaui batas."
+        },
+        {
+          "nomor": 23,
+          "arab": "لَابِثِينَ فِيهَا أَحْقَابًا",
+          "potongan": [
+            { "arab": "لَابِثِينَ", "arti": "Mereka tinggal" },
+            { "arab": "فِيهَا", "arti": "di dalamnya" },
+            { "arab": "أَحْقَابًا", "arti": "dalam masa yang lama" }
+          ],
+          "terjemahan": "Mereka tinggal di sana dalam masa yang lama,"
+        },
+        {
+          "nomor": 24,
+          "arab": "لَا يَذُوقُونَ فِيهَا بَرْدًا وَلَا شَرَابًا",
+          "potongan": [
+            { "arab": "لَا يَذُوقُونَ", "arti": "mereka tidak merasakan" },
+            { "arab": "فِيهَا", "arti": "di dalamnya" },
+            { "arab": "بَرْدًا", "arti": "kesejukan" },
+            { "arab": "وَلَا شَرَابًا", "arti": "dan tidak pula minuman" }
+          ],
+          "terjemahan": "mereka tidak merasakan kesejukan di dalamnya dan tidak (pula mendapat) minuman,"
+        },
+        {
+          "nomor": 25,
+          "arab": "إِلَّا حَمِيمًا وَغَسَّاقًا",
+          "potongan": [
+            { "arab": "إِلَّا", "arti": "selain" },
+            { "arab": "حَمِيمًا", "arti": "air yang mendidih" },
+            { "arab": "وَغَسَّاقًا", "arti": "dan nanah" }
+          ],
+          "terjemahan": "selain air yang mendidih dan nanah,"
+        },
+        {
+          "nomor": 26,
+          "arab": "جَزَاءً وِفَاقًا",
+          "potongan": [
+            { "arab": "جَزَاءً", "arti": "sebagai pembalasan" },
+            { "arab": "وِفَاقًا", "arti": "yang setimpal" }
+          ],
+          "terjemahan": "sebagai pembalasan yang setimpal."
+        },
+        {
+          "nomor": 27,
+          "arab": "إِنَّهُمْ كَانُوا لَا يَرْجُونَ حِسَابًا",
+          "potongan": [
+            { "arab": "إِنَّهُمْ كَانُوا", "arti": "Sesungguhnya dahulu mereka" },
+            { "arab": "لَا يَرْجُونَ", "arti": "tidak mengharapkan" },
+            { "arab": "حِسَابًا", "arti": "perhitungan" }
+          ],
+          "terjemahan": "Sesungguhnya dahulu mereka tidak pernah mengharapkan perhitungan."
+        },
+        {
+          "nomor": 28,
+          "arab": "وَكَذَّبُوا بِآيَاتِنَا كِذَّابًا",
+          "potongan": [
+            { "arab": "وَكَذَّبُوا", "arti": "Dan mereka mendustakan" },
+            { "arab": "بِآيَاتِنَا", "arti": "terhadap ayat-ayat Kami" },
+            { "arab": "كِذَّابًا", "arti": "dengan sebenar-benarnya" }
+          ],
+          "terjemahan": "Dan mereka benar-benar mendustakan ayat-ayat Kami."
+        },
+        {
+          "nomor": 29,
+          "arab": "وَكُلَّ شَيْءٍ أَحْصَيْنَاهُ كِتَابًا",
+          "potongan": [
+            { "arab": "وَكُلَّ شَيْءٍ", "arti": "Dan segala sesuatu" },
+            { "arab": "أَحْصَيْنَاهُ", "arti": "telah Kami catat" },
+            { "arab": "كِتَابًا", "arti": "dalam suatu kitab" }
+          ],
+          "terjemahan": "Dan segala sesuatu telah Kami catat dalam suatu Kitab (buku catatan amalan)."
+        },
+        {
+          "nomor": 30,
+          "arab": "فَذُوقُوا فَلَنْ نَزِيدَكُمْ إِلَّا عَذَابًا",
+          "potongan": [
+            { "arab": "فَذُوقُوا", "arti": "Maka rasakanlah" },
+            { "arab": "فَلَنْ نَزِيدَكُمْ", "arti": "tidak akan Kami tambahkan kepadamu" },
+            { "arab": "إِلَّا عَذَابًا", "arti": "selain azab" }
+          ],
+          "terjemahan": "Maka karena itu rasakanlah! Maka tidak ada yang akan Kami tambahkan kepadamu selain azab."
+        },
+        {
+          "nomor": 31,
+          "arab": "إِنَّ لِلْمُتَّقِينَ مَفَازًا",
+          "potongan": [
+            { "arab": "إِنَّ", "arti": "Sungguh" },
+            { "arab": "لِلْمُتَّقِينَ", "arti": "bagi orang yang bertakwa" },
+            { "arab": "مَفَازًا", "arti": "mendapat kemenangan" }
+          ],
+          "terjemahan": "Sungguh, orang-orang yang bertakwa mendapat kemenangan,"
+        },
+        {
+          "nomor": 32,
+          "arab": "حَدَائِقَ وَأَعْنَابًا",
+          "potongan": [
+            { "arab": "حَدَائِقَ", "arti": "(yaitu) kebun-kebun" },
+            { "arab": "وَأَعْنَابًا", "arti": "dan buah anggur" }
+          ],
+          "terjemahan": "(yaitu) kebun-kebun dan buah anggur,"
+        },
+        {
+          "nomor": 33,
+          "arab": "وَكَوَاعِبَ أَتْرَابًا",
+          "potongan": [
+            { "arab": "وَكَوَاعِبَ", "arti": "dan bidadari-bidadari" },
+            { "arab": "أَتْرَابًا", "arti": "yang sebaya" }
+          ],
+          "terjemahan": "dan bidadari-bidadari yang sebaya,"
+        },
+        {
+          "nomor": 34,
+          "arab": "وَكَأْسًا دِهَاقًا",
+          "potongan": [
+            { "arab": "وَكَأْسًا", "arti": "dan gelas-gelas" },
+            { "arab": "دِهَاقًا", "arti": "yang penuh berisi" }
+          ],
+          "terjemahan": "dan gelas-gelas yang penuh (berisi minuman)."
+        },
+        {
+          "nomor": 35,
+          "arab": "لَا يَسْمَعُونَ فِيهَا لَغْوًا وَلَا كِذَّابًا",
+          "potongan": [
+            { "arab": "لَا يَسْمَعُونَ", "arti": "Mereka tidak mendengar" },
+            { "arab": "فِيهَا", "arti": "di dalamnya" },
+            { "arab": "لَغْوًا", "arti": "percakapan sia-sia" },
+            { "arab": "وَلَا كِذَّابًا", "arti": "dan tidak pula dusta" }
+          ],
+          "terjemahan": "Di sana mereka tidak mendengar percakapan yang sia-sia maupun (perkataan) dusta."
+        },
+        {
+          "nomor": 36,
+          "arab": "جَزَاءً مِنْ رَبِّكَ عَطَاءً حِسَابًا",
+          "potongan": [
+            { "arab": "جَزَاءً", "arti": "Sebagai balasan" },
+            { "arab": "مِنْ رَبِّكَ", "arti": "dari Tuhanmu" },
+            { "arab": "عَطَاءً", "arti": "dan pemberian" },
+            { "arab": "حِسَابًا", "arti": "yang cukup banyak" }
+          ],
+          "terjemahan": "Sebagai balasan dan pemberian yang cukup banyak dari Tuhanmu,"
+        },
+        {
+          "nomor": 37,
+          "arab": "رَبِّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الرَّحْمَٰنِ ۖ لَا يَمْلِكُونَ مِنْهُ خِطَابًا",
+          "potongan": [
+            { "arab": "رَبِّ السَّمَاوَاتِ", "arti": "Tuhan (pemelihara) langit" },
+            { "arab": "وَالْأَرْضِ", "arti": "dan bumi" },
+            { "arab": "وَمَا بَيْنَهُمَا", "arti": "dan apa di antara keduanya" },
+            { "arab": "الرَّحْمَٰنِ", "arti": "Yang Maha Pengasih" },
+            { "arab": "لَا يَمْلِكُونَ", "arti": "mereka tidak mampu" },
+            { "arab": "مِنْهُ خِطَابًا", "arti": "berbicara kepada-Nya" }
+          ],
+          "terjemahan": "Tuhan (yang memelihara) langit dan bumi dan apa yang ada di antara keduanya; Yang Maha Pengasih, mereka tidak mampu berbicara dengan Dia."
+        },
+        {
+          "nomor": 38,
+          "arab": "يَوْمَ يَقُومُ الرُّوحُ وَالْمَلَائِكَةُ صَفًّا ۖ لَا يَتَكَلَّمُونَ إِلَّا مَنْ أَذِنَ لَهُ الرَّحْمَٰنُ وَقَالَ صَوَابًا",
+          "potongan": [
+            { "arab": "يَوْمَ يَقُومُ", "arti": "Pada hari berdiri" },
+            { "arab": "الرُّوحُ", "arti": "ruh (Jibril)" },
+            { "arab": "وَالْمَلَائِكَةُ", "arti": "dan para malaikat" },
+            { "arab": "صَفًّا", "arti": "bersaf-saf" },
+            { "arab": "لَا يَتَكَلَّمُونَ", "arti": "mereka tidak berkata-kata" },
+            { "arab": "إِلَّا مَنْ أَذِنَ لَهُ", "arti": "kecuali yang diizinkan" },
+            { "arab": "الرَّحْمَٰنُ", "arti": "oleh Yang Maha Pengasih" },
+            { "arab": "وَقَالَ صَوَابًا", "arti": "dan berkata benar" }
+          ],
+          "terjemahan": "Pada hari ketika ruh (Jibril) dan para malaikat berdiri bersaf-saf, mereka tidak berkata-kata, kecuali siapa yang telah diberi izin kepadanya oleh Tuhan Yang Maha Pengasih dan dia hanya mengatakan yang benar."
+        },
+        {
+          "nomor": 39,
+          "arab": "ذَٰلِكَ الْيَوْمُ الْحَقُّ ۖ فَمَنْ شَاءَ اتَّخَذَ إِلَىٰ رَبِّهِ مَآبًا",
+          "potongan": [
+            { "arab": "ذَٰلِكَ", "arti": "Itulah" },
+            { "arab": "الْيَوْمُ الْحَقُّ", "arti": "hari yang pasti terjadi" },
+            { "arab": "فَمَنْ شَاءَ", "arti": "maka barang siapa menghendaki" },
+            { "arab": "اتَّخَذَ", "arti": "niscaya ia menempuh" },
+            { "arab": "إِلَىٰ رَبِّهِ", "arti": "kepada Tuhannya" },
+            { "arab": "مَآبًا", "arti": "jalan kembali" }
+          ],
+          "terjemahan": "Itulah hari yang pasti terjadi. Maka barang siapa menghendaki, niscaya dia menempuh jalan kembali kepada Tuhannya."
+        },
+        {
+          "nomor": 40,
+          "arab": "إِنَّا أَنْذَرْنَاكُمْ عَذَابًا قَرِيبًا يَوْمَ يَنْظُرُ الْمَرْءُ مَا قَدَّمَتْ يَدَاهُ وَيَقُولُ الْكَافِرُ يَا لَيْتَنِي كُنْتُ تُرَابًا",
+          "potongan": [
+            { "arab": "إِنَّا أَنْذَرْنَاكُمْ", "arti": "Sesungguhnya Kami memperingatkanmu" },
+            { "arab": "عَذَابًا قَرِيبًا", "arti": "azab yang dekat" },
+            { "arab": "يَوْمَ يَنْظُرُ الْمَرْءُ", "arti": "pada hari manusia melihat" },
+            { "arab": "مَا قَدَّمَتْ يَدَاهُ", "arti": "apa yang diperbuat tangannya" },
+            { "arab": "وَيَقُولُ الْكَافِرُ", "arti": "dan orang kafir berkata" },
+            { "arab": "يَا لَيْتَنِي كُنْتُ تُرَابًا", "arti": "alangkah baiknya aku jadi tanah" }
+          ],
+          "terjemahan": "Sesungguhnya Kami telah memperingatkan kepadamu (orang kafir) azab yang dekat, pada hari manusia melihat apa yang telah diperbuat oleh kedua tangannya; dan orang kafir berkata, \"Alangkah baiknya seandainya dahulu aku jadi tanah.\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "Hafalan Juz 30 — Latihan Muraja'ah",
+  "short_name": "Juz 30",
+  "description": "Aplikasi web statis ramah tablet dan ponsel untuk latihan hafalan Al-Qur'an Juz 30 secara luring.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F9F8",
+  "theme_color": "#0F6B52",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "./icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

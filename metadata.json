@@ -1,0 +1,8 @@
+{
+  "name": "Hafalan Juz 30",
+  "description": "PWA statis minimalis untuk latihan hafalan Al-Qur'an Juz 30 dengan teks Arab per potongan, terjemahan Indonesia, dan dukungan luring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

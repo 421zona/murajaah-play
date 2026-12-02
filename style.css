@@ -1,0 +1,1262 @@
+/* ==========================================================================
+   Hafalan Juz 30 — Minimalist Static PWA Stylesheet
+   Prinsip: Bersih, kontras tinggi, tombol sentuh besar ramah iPad/tablet,
+   60% kanvas netral · 30% permukaan struktural · 10% aksen zamrud.
+   ========================================================================== */
+
+:root {
+  /* 60-30-10 Palette — Light Mode (Cool Alabaster & Forest Emerald) */
+  --bg-canvas: #f7f9f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eff3f1;
+  --bg-hover: #e7eeeb;
+  --border-hairline: #dfe7e3;
+  --border-strong: #c7d4ce;
+
+  --text-primary: #14201c;
+  --text-secondary: #4c5d56;
+  --text-muted: #65756e;
+
+  --accent: #0f6b52;
+  --accent-hover: #0b5340;
+  --accent-soft: #e7f4ef;
+  --accent-border: #b6dacc;
+  --accent-contrast: #ffffff;
+
+  --review: #9a4a06;
+  --review-soft: #fdf4e7;
+  --review-border: #ebc996;
+
+  --danger: #b42318;
+  --danger-soft: #fef2f2;
+
+  /* Typography */
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+  --font-arabic: 'Amiri Quran', 'Amiri', 'Traditional Arabic', 'Scheherazade New',
+    serif;
+
+  /* Dynamic Arabic Size Scale (controlled via data-arabic-size on <html>) */
+  --arabic-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  --arabic-line-height: 2.35;
+
+  /* Spacing & Radius */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --touch-min: 48px;
+  --touch-lg: 56px;
+  --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #0f1614;
+  --bg-surface: #16201d;
+  --bg-subtle: #1d2a26;
+  --bg-hover: #253631;
+  --border-hairline: #263631;
+  --border-strong: #354a44;
+
+  --text-primary: #edf3f0;
+  --text-secondary: #b1c1ba;
+  --text-muted: #8ea098;
+
+  --accent: #2ea382;
+  --accent-hover: #38b893;
+  --accent-soft: #17332b;
+  --accent-border: #255a4b;
+  --accent-contrast: #081511;
+
+  --review: #f0b15a;
+  --review-soft: #2e2415;
+  --review-border: #59411f;
+
+  --danger: #f87171;
+  --danger-soft: #2f1919;
+}
+
+html[data-arabic-size='sm'] {
+  --arabic-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+html[data-arabic-size='md'] {
+  --arabic-size: clamp(1.85rem, 3.2vw, 2.55rem);
+}
+
+html[data-arabic-size='lg'] {
+  --arabic-size: clamp(2.2rem, 4vw, 3.1rem);
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  z-index: 100;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+}
+
+/* ==========================================================================
+   Top Bar (3-Zone Contract, Compact <= 60px)
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-hairline);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.topbar-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  height: 60px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-link {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 10px 4px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+}
+
+.nav-link.is-active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--accent);
+}
+
+.topbar-action {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.btn-primary-compact,
+.btn-ghost-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast),
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.btn-primary-compact {
+  border: 1px solid transparent;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-primary-compact:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-ghost-compact {
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.btn-ghost-compact:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.btn-primary-compact:active,
+.btn-ghost-compact:active,
+.touch-btn:active,
+.repeat-btn:active,
+.ayah-tile:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   Main App Shell & Two-Column Responsive Layout
+   ========================================================================== */
+.app-shell {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 20px calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.status-screen {
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.status-screen[hidden],
+.workspace[hidden] {
+  display: none;
+}
+
+.status-message {
+  margin: 0;
+  font-size: 1rem;
+  max-width: 420px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* ==========================================================================
+   Surah Header & Linear Progress
+   ========================================================================== */
+.surah-header {
+  margin-bottom: 20px;
+}
+
+.surah-heading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.surah-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.meta-line {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.surah-arabic {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-text-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.progress-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.progress-count {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--accent);
+  border-radius: 999px;
+  transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   Practice Mode Segmented Control (48px Touch Height)
+   ========================================================================== */
+.mode-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 20px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+
+.mode-btn {
+  min-height: var(--touch-min);
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.mode-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--accent);
+  border-color: var(--border-hairline);
+}
+
+/* ==========================================================================
+   Focal Ayah Practice Card (Single-Level Surface Elevation)
+   ========================================================================== */
+.ayah-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ayah-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.ayah-index-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+
+.ayah-position {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.meta-sep {
+  color: var(--text-muted);
+}
+
+.ayah-status-text {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.ayah-status-text.is-hafal {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ayah-status-text.is-ulang {
+  color: var(--review);
+  font-weight: 600;
+}
+
+.repeat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.repeat-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.bismillah {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-arabic);
+  font-size: calc(var(--arabic-size) * 0.82);
+  line-height: 2;
+  color: var(--text-secondary);
+}
+
+/* Interactive Arabic Chunk Stage */
+.arabic-stage {
+  min-height: 156px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 4px;
+}
+
+.chunks-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px 10px;
+  direction: rtl;
+}
+
+.chunk-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-arabic);
+  font-size: var(--arabic-size);
+  line-height: var(--arabic-line-height);
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.chunk-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-hairline);
+}
+
+.chunk-btn.is-selected {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
+.chunk-btn.is-concealed {
+  background-color: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  color: transparent;
+  user-select: none;
+}
+
+.chunk-btn.is-concealed::after {
+  content: 'Ketuk untuk buka';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  direction: ltr;
+  padding: 0 10px;
+  text-align: center;
+}
+
+.chunk-btn.is-concealed:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.chunk-btn.is-revealed-cloze {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.ayah-end-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  font-family: var(--font-arabic);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  color: var(--accent);
+  user-select: none;
+}
+
+/* Mode Uji Ayat Cover */
+.uji-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  padding: 28px 16px;
+  background-color: var(--bg-canvas);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.uji-cover[hidden] {
+  display: none;
+}
+
+.uji-prompt {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.btn-primary-large {
+  min-height: var(--touch-lg);
+  padding: 14px 28px;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.btn-primary-large:hover {
+  background-color: var(--accent-hover);
+}
+
+/* Helper Strip (Word Meaning / Cloze Controls) */
+.helper-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--bg-canvas);
+  border-radius: var(--radius-sm);
+  min-height: 48px;
+}
+
+.chunk-hint {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.chunk-hint strong {
+  color: var(--text-primary);
+}
+
+.chunk-hint-arab {
+  font-family: var(--font-arabic);
+  font-size: 1.35rem;
+  color: var(--accent);
+  margin-right: 8px;
+}
+
+.cloze-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cloze-controls[hidden] {
+  display: none;
+}
+
+.text-action-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 6px;
+  min-height: 40px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  transition: opacity var(--transition-fast);
+}
+
+.text-action-btn:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
+/* Translation Section */
+.translation-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.translation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.translation-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.translation-text {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+  max-width: 68ch;
+}
+
+.translation-text[hidden] {
+  display: none;
+}
+
+/* Large Touch Assessment & Navigation Buttons */
+.assessment-row,
+.nav-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.touch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--touch-lg);
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.btn-review {
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.btn-review:hover {
+  background-color: var(--review-soft);
+  border-color: var(--review-border);
+  color: var(--review);
+}
+
+.btn-review.is-active {
+  background-color: var(--review-soft);
+  border-color: var(--review-border);
+  color: var(--review);
+}
+
+.btn-mastered {
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.btn-mastered:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.btn-mastered.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-nav {
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.btn-nav:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+}
+
+.btn-nav-primary {
+  border: 1px solid transparent;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-nav-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.touch-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  min-height: var(--touch-min);
+  padding: 12px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Side Panel (Ayah Grid & Compact Settings)
+   ========================================================================== */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.meta-inline {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.select-input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.filter-btn {
+  min-height: 40px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.filter-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--accent);
+}
+
+.ayah-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ayah-tile {
+  position: relative;
+  min-height: var(--touch-min);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.ayah-tile:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.ayah-tile.is-hafal {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.ayah-tile.is-ulang {
+  background-color: var(--review-soft);
+  border-color: var(--review-border);
+  color: var(--review);
+}
+
+.ayah-tile.is-current {
+  border: 2px solid var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.ayah-tile-mark {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+.empty-filter-msg {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Settings Panel Rows */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.setting-row:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.setting-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.size-segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--bg-subtle);
+  border-radius: 8px;
+}
+
+.size-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.size-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--accent);
+}
+
+.btn-outline-sm {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-outline-sm:hover {
+  background-color: var(--bg-subtle);
+}
+
+.reset-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-danger-sm {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background-color: var(--danger);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Offline Banner & iOS Install Guide Modal
+   ========================================================================== */
+.offline-banner {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--review);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.offline-banner[hidden] {
+  display: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(15, 22, 20, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+}
+
+.modal-title {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.modal-desc {
+  margin: 0 0 16px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.modal-steps {
+  margin: 0 0 22px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.modal-close-btn {
+  width: 100%;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Tablet Portrait & Mobile)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  /* View toggling between Latihan and Daftar Ayat on compact viewports */
+  .workspace[data-active-view='latihan'] .side-panel {
+    display: none;
+  }
+
+  .workspace[data-active-view='daftar'] .stage {
+    display: none;
+  }
+
+  .ayah-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar-inner {
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 0.98rem;
+  }
+
+  .topnav {
+    gap: 14px;
+  }
+
+  .nav-link {
+    font-size: 0.875rem;
+  }
+
+  .btn-primary-compact span,
+  .btn-ghost-compact span {
+    display: none;
+  }
+
+  .btn-primary-compact,
+  .btn-ghost-compact {
+    padding: 8px 11px;
+  }
+
+  .app-shell {
+    padding: 18px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ayah-card {
+    padding: 20px 16px;
+    gap: 18px;
+  }
+
+  .mode-btn {
+    font-size: 0.8125rem;
+    padding: 8px 6px;
+  }
+
+  .assessment-row,
+  .nav-controls {
+    gap: 10px;
+  }
+
+  .touch-btn {
+    padding: 12px 12px;
+    font-size: 0.875rem;
+  }
+
+  .ayah-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

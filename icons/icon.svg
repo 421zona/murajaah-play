@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hafalan Juz 30">
+  <rect width="512" height="512" rx="112" fill="#0F6B52"/>
+  <g transform="translate(256 256)" fill="none" stroke="#F7F9F8" stroke-width="18" stroke-linejoin="round">
+    <rect x="-112" y="-112" width="224" height="224" rx="18"/>
+    <rect x="-112" y="-112" width="224" height="224" rx="18" transform="rotate(45)"/>
+  </g>
+  <circle cx="256" cy="256" r="56" fill="#F7F9F8"/>
+  <text x="256" y="274" text-anchor="middle" font-family="Georgia, serif" font-size="60" font-weight="700" fill="#0F6B52">٣٠</text>
+</svg>
