@@ -36,9 +36,10 @@ dibuka pertama kali.
 | Font Mushaf | LPMQ Isep Misbah (Kemenag) | Gratis untuk aplikasi Al-Qur'an |
 | Font Mudah dibaca | Noto Naskh Arabic (Google) | SIL Open Font License 1.1 |
 
-Atribusi juga ditampilkan di footer aplikasi. Anotasi tajwid adalah alat bantu
-belajar, **bukan pengganti bimbingan guru**; koreksi bacaan tetap merujuk pada
-guru/tilawah.
+Atribusi juga ditampilkan di footer aplikasi. Teks lisensi pihak ketiga
+lengkap ada di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Anotasi
+tajwid adalah alat bantu belajar, **bukan pengganti bimbingan guru**; koreksi
+bacaan tetap merujuk pada guru/tilawah.
 
 Data teks diambil dari mirror statis
 [`quran-json`](https://quran-json.risanb.com/) (`text/kemenag` dan
