@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadJuz30, validateJuz30, validateShell, TOTAL_SURAH, TOTAL_AYAT } from '../scripts/verify-data.mjs';
-import { TAJWEED_RULES, buildTajweedSegments, indexChunkOffsets } from '../tajwid.js';
+import { TAJWEED_RULES, clippedRuns, dominantClass, indexChunkOffsets } from '../tajwid.js';
 
 const juz = await loadJuz30();
 
@@ -70,18 +70,40 @@ test('anotasi tajwid semua ayat sah dan tidak bertumpang', () => {
   assert.ok(spans > 800, `hanya ${spans} anotasi`);
 });
 
-test('buildTajweedSegments memotong, membatasi, dan mengabaikan kelas asing', () => {
+test('anotasi tajwid menutup huruf utuh, bukan hanya harakat', () => {
+  let spans = 0;
+  for (const s of juz.surah) {
+    for (const a of s.ayat) {
+      for (const t of a.tajwid) {
+        const slice = a.arab.slice(t.start, t.end);
+        assert.match(slice, /[\u0621-\u064A]/, `${s.nama} ${a.nomor}: anotasi tanpa huruf`);
+        assert.doesNotMatch(slice, /^[\u064B-\u065F\u0670]/, `${s.nama} ${a.nomor}: anotasi dimulai harakat`);
+        spans += 1;
+      }
+    }
+  }
+  assert.ok(spans > 1000, `hanya ${spans} anotasi`);
+});
+
+test('clippedRuns memotong ke rentang teks dan mengabaikan kelas asing', () => {
   const text = 'عَمَّ';
-  const segments = buildTajweedSegments(text, 10, [
+  const runs = clippedRuns(text, 10, [
     { class: 'ghunnah', start: 9, end: 12 },
     { class: 'tidak-dikenal', start: 10, end: 11 },
   ]);
-  assert.equal(segments.map((s) => s.text).join(''), text);
-  assert.deepEqual(segments.map((s) => s.className), ['ghunnah', null]);
-  const plain = buildTajweedSegments(text, 10, []);
-  assert.deepEqual(plain, [{ text, className: null }]);
-  const clipped = buildTajweedSegments(text, 10, [{ class: 'madd-jaiz', start: 15, end: 17 }]);
-  assert.deepEqual(clipped, [{ text, className: null }]);
+  assert.deepEqual(runs, [{ className: 'ghunnah', from: 0, to: 2 }]);
+  assert.deepEqual(clippedRuns(text, 10, []), []);
+  assert.deepEqual(clippedRuns(text, 10, [{ class: 'madd-jaiz', start: 15, end: 17 }]), []);
+});
+
+test('dominantClass memilih cakupan terpanjang', () => {
+  const text = 'عَمَّ يَتَسَاۤءَلُوْنَ';
+  const classList = [
+    { class: 'madd-jaiz', start: 0, end: 3 },
+    { class: 'ghunnah', start: 0, end: 5 },
+  ];
+  assert.equal(dominantClass(text, 0, classList), 'ghunnah');
+  assert.equal(dominantClass(text, 0, []), null);
 });
 
 test('indexChunkOffsets menandai posisi potongan relatif terhadap ayat', () => {

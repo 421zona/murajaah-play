@@ -233,6 +233,44 @@ html[data-arabic-font='jelas'] {
   color: var(--tj-madd-lazim-harfi);
 }
 
+/* Pewarnaan lewat CSS Custom Highlight API: tidak memecah kata */
+::highlight(tj-ghunnah) {
+  color: var(--tj-ghunnah);
+}
+::highlight(tj-idgham-bighunnah) {
+  color: var(--tj-idgham-bighunnah);
+}
+::highlight(tj-idgham-bilaghunnah) {
+  color: var(--tj-idgham-bilaghunnah);
+}
+::highlight(tj-idgham-mimi) {
+  color: var(--tj-idgham-mimi);
+}
+::highlight(tj-ikhfa) {
+  color: var(--tj-ikhfa);
+}
+::highlight(tj-ikhfa-syafawi) {
+  color: var(--tj-ikhfa-syafawi);
+}
+::highlight(tj-iqlab) {
+  color: var(--tj-iqlab);
+}
+::highlight(tj-qalqalah) {
+  color: var(--tj-qalqalah);
+}
+::highlight(tj-madd-wajib) {
+  color: var(--tj-madd-wajib);
+}
+::highlight(tj-madd-jaiz) {
+  color: var(--tj-madd-jaiz);
+}
+::highlight(tj-madd-arid-lissukun) {
+  color: var(--tj-madd-arid-lissukun);
+}
+::highlight(tj-madd-lazim-harfi) {
+  color: var(--tj-madd-lazim-harfi);
+}
+
 .tajwid-legend summary {
   cursor: pointer;
   font-size: 0.875rem;

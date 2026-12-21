@@ -1,5 +1,5 @@
 {
-  "versi": "2.1.0",
+  "versi": "2.2.0",
   "juz": 30,
   "sumberTeks": "Mushaf Standar Indonesia (Kemenag) — rasm usmani, teks tanpa hak cipta (PMA 44/2016 Pasal 8)",
   "sumberTerjemahan": "Terjemahan Kemenag RI — QuranEnc.com edisi indonesian_affairs v1.0.1, dipublikasikan ulang tanpa perubahan",
@@ -88,7 +88,12 @@
             {
               "class": "idgham-bilaghunnah",
               "start": 19,
-              "end": 24
+              "end": 21
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 22,
+              "end": 25
             },
             {
               "class": "madd-arid-lissukun",
@@ -139,7 +144,7 @@
             {
               "class": "qalqalah",
               "start": 11,
-              "end": 12
+              "end": 13
             },
             {
               "class": "ikhfa",
@@ -148,8 +153,8 @@
             },
             {
               "class": "ikhfa",
-              "start": 25,
-              "end": 27
+              "start": 26,
+              "end": 28
             },
             {
               "class": "madd-arid-lissukun",
@@ -185,8 +190,8 @@
             },
             {
               "class": "ikhfa",
-              "start": 19,
-              "end": 21
+              "start": 20,
+              "end": 22
             }
           ]
         },
@@ -212,7 +217,7 @@
             {
               "class": "madd-wajib",
               "start": 13,
-              "end": 16
+              "end": 18
             },
             {
               "class": "ikhfa",
@@ -221,8 +226,8 @@
             },
             {
               "class": "ikhfa",
-              "start": 21,
-              "end": 23
+              "start": 22,
+              "end": 24
             }
           ]
         },
@@ -244,12 +249,12 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             },
             {
               "class": "qalqalah",
               "start": 29,
-              "end": 30
+              "end": 31
             }
           ]
         },
@@ -271,12 +276,12 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             },
             {
               "class": "madd-wajib",
               "start": 14,
-              "end": 17
+              "end": 19
             }
           ]
         },
@@ -302,7 +307,7 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             }
           ]
         }
@@ -340,7 +345,7 @@
             {
               "class": "qalqalah",
               "start": 23,
-              "end": 24
+              "end": 25
             }
           ]
         },
@@ -393,7 +398,7 @@
             {
               "class": "madd-jaiz",
               "start": 6,
-              "end": 10
+              "end": 9
             },
             {
               "class": "ikhfa",
@@ -445,7 +450,7 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             }
           ]
         },
@@ -471,7 +476,7 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             }
           ]
         },
@@ -499,7 +504,7 @@
             {
               "class": "qalqalah",
               "start": 24,
-              "end": 25
+              "end": 27
             }
           ]
         },
@@ -521,7 +526,7 @@
             {
               "class": "qalqalah",
               "start": 23,
-              "end": 24
+              "end": 25
             }
           ]
         }
@@ -635,12 +640,12 @@
             {
               "class": "qalqalah",
               "start": 4,
-              "end": 5
+              "end": 6
             },
             {
               "class": "qalqalah",
               "start": 11,
-              "end": 12
+              "end": 13
             },
             {
               "class": "ikhfa",
@@ -650,12 +655,12 @@
             {
               "class": "madd-jaiz",
               "start": 32,
-              "end": 36
+              "end": 35
             },
             {
               "class": "qalqalah",
               "start": 47,
-              "end": 48
+              "end": 49
             },
             {
               "class": "madd-arid-lissukun",
@@ -686,12 +691,12 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "qalqalah",
               "start": 10,
-              "end": 11
+              "end": 12
             },
             {
               "class": "madd-arid-lissukun",
@@ -726,7 +731,7 @@
             {
               "class": "qalqalah",
               "start": 62,
-              "end": 63
+              "end": 64
             },
             {
               "class": "madd-arid-lissukun",
@@ -821,7 +826,7 @@
             {
               "class": "qalqalah",
               "start": 2,
-              "end": 3
+              "end": 4
             }
           ]
         },
@@ -873,7 +878,7 @@
             {
               "class": "qalqalah",
               "start": 2,
-              "end": 3
+              "end": 4
             }
           ]
         },
@@ -945,12 +950,12 @@
             {
               "class": "madd-jaiz",
               "start": 5,
-              "end": 8
+              "end": 7
             },
             {
               "class": "ghunnah",
               "start": 10,
-              "end": 12
+              "end": 13
             },
             {
               "class": "ikhfa",
@@ -960,7 +965,7 @@
             {
               "class": "qalqalah",
               "start": 31,
-              "end": 32
+              "end": 33
             }
           ]
         },
@@ -982,7 +987,12 @@
             {
               "class": "idgham-bilaghunnah",
               "start": 2,
-              "end": 7
+              "end": 4
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 5,
+              "end": 8
             }
           ]
         },
@@ -1008,12 +1018,12 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "qalqalah",
               "start": 25,
-              "end": 26
+              "end": 27
             }
           ]
         },
@@ -1056,7 +1066,7 @@
             {
               "class": "qalqalah",
               "start": 2,
-              "end": 3
+              "end": 4
             }
           ]
         },
@@ -1082,6 +1092,11 @@
             {
               "class": "ikhfa",
               "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ikhfa",
+              "start": 16,
               "end": 18
             }
           ]
@@ -1104,7 +1119,7 @@
             {
               "class": "qalqalah",
               "start": 19,
-              "end": 20
+              "end": 21
             }
           ]
         },
@@ -1130,6 +1145,11 @@
             {
               "class": "ikhfa",
               "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ikhfa",
+              "start": 16,
               "end": 18
             }
           ]
@@ -1156,12 +1176,17 @@
             {
               "class": "ikhfa-syafawi",
               "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ikhfa-syafawi",
+              "start": 16,
               "end": 18
             },
             {
               "class": "ghunnah",
               "start": 20,
-              "end": 22
+              "end": 23
             }
           ]
         },
@@ -1191,7 +1216,12 @@
             {
               "class": "idgham-bilaghunnah",
               "start": 12,
-              "end": 17
+              "end": 14
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 15,
+              "end": 18
             },
             {
               "class": "ikhfa",
@@ -1205,13 +1235,13 @@
             },
             {
               "class": "iqlab",
-              "start": 45,
-              "end": 47
+              "start": 46,
+              "end": 48
             },
             {
               "class": "ghunnah",
               "start": 50,
-              "end": 52
+              "end": 53
             }
           ]
         },
@@ -1237,6 +1267,11 @@
             {
               "class": "ikhfa",
               "start": 7,
+              "end": 9
+            },
+            {
+              "class": "ikhfa",
+              "start": 10,
               "end": 12
             },
             {
@@ -1264,7 +1299,7 @@
             {
               "class": "qalqalah",
               "start": 6,
-              "end": 7
+              "end": 8
             }
           ]
         },
@@ -1286,7 +1321,7 @@
             {
               "class": "qalqalah",
               "start": 4,
-              "end": 5
+              "end": 6
             }
           ]
         },
@@ -1316,17 +1351,17 @@
             {
               "class": "qalqalah",
               "start": 29,
-              "end": 30
+              "end": 31
             },
             {
               "class": "qalqalah",
               "start": 35,
-              "end": 36
+              "end": 37
             },
             {
               "class": "qalqalah",
               "start": 41,
-              "end": 42
+              "end": 43
             }
           ]
         }
@@ -1365,12 +1400,12 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "madd-jaiz",
               "start": 5,
-              "end": 8
+              "end": 7
             },
             {
               "class": "ikhfa",
@@ -1380,7 +1415,7 @@
             {
               "class": "qalqalah",
               "start": 40,
-              "end": 41
+              "end": 42
             }
           ]
         },
@@ -1406,17 +1441,17 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "qalqalah",
               "start": 9,
-              "end": 10
+              "end": 11
             },
             {
               "class": "qalqalah",
               "start": 35,
-              "end": 36
+              "end": 37
             }
           ]
         },
@@ -1442,12 +1477,17 @@
             {
               "class": "qalqalah",
               "start": 14,
-              "end": 15
+              "end": 16
             },
             {
               "class": "idgham-bighunnah",
               "start": 26,
-              "end": 31
+              "end": 28
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 29,
+              "end": 32
             }
           ]
         },
@@ -1477,21 +1517,26 @@
             {
               "class": "madd-wajib",
               "start": 15,
-              "end": 19
+              "end": 21
             },
             {
               "class": "idgham-mimi",
               "start": 62,
-              "end": 64
+              "end": 65
             },
             {
               "class": "idgham-mimi",
-              "start": 65,
-              "end": 67
+              "start": 66,
+              "end": 68
             },
             {
               "class": "ikhfa",
               "start": 68,
+              "end": 70
+            },
+            {
+              "class": "ikhfa",
+              "start": 71,
               "end": 73
             }
           ]
@@ -1518,12 +1563,12 @@
             {
               "class": "qalqalah",
               "start": 22,
-              "end": 23
+              "end": 24
             },
             {
               "class": "qalqalah",
               "start": 34,
-              "end": 35
+              "end": 36
             }
           ]
         }
@@ -1595,7 +1640,12 @@
             {
               "class": "idgham-bighunnah",
               "start": 6,
-              "end": 11
+              "end": 8
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 9,
+              "end": 12
             },
             {
               "class": "idgham-bighunnah",
@@ -1604,8 +1654,8 @@
             },
             {
               "class": "idgham-bighunnah",
-              "start": 40,
-              "end": 42
+              "start": 41,
+              "end": 44
             }
           ]
         },
@@ -1632,6 +1682,11 @@
             {
               "class": "ikhfa",
               "start": 12,
+              "end": 14
+            },
+            {
+              "class": "ikhfa",
+              "start": 15,
               "end": 17
             }
           ]
@@ -1662,12 +1717,12 @@
             {
               "class": "iqlab",
               "start": 55,
-              "end": 57
+              "end": 58
             },
             {
               "class": "iqlab",
-              "start": 58,
-              "end": 60
+              "start": 59,
+              "end": 61
             },
             {
               "class": "madd-wajib",
@@ -1711,7 +1766,7 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "madd-jaiz",
@@ -1755,17 +1810,17 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "ghunnah",
               "start": 82,
-              "end": 84
+              "end": 85
             },
             {
               "class": "madd-wajib",
               "start": 111,
-              "end": 115
+              "end": 117
             }
           ]
         },
@@ -1795,12 +1850,12 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "madd-wajib",
               "start": 53,
-              "end": 57
+              "end": 59
             }
           ]
         },
@@ -1843,32 +1898,42 @@
             {
               "class": "ghunnah",
               "start": 32,
-              "end": 34
+              "end": 35
             },
             {
               "class": "qalqalah",
               "start": 40,
-              "end": 41
+              "end": 42
             },
             {
               "class": "ikhfa",
               "start": 42,
+              "end": 44
+            },
+            {
+              "class": "ikhfa",
+              "start": 45,
               "end": 47
             },
             {
               "class": "qalqalah",
               "start": 47,
-              "end": 48
+              "end": 49
             },
             {
               "class": "ikhfa",
               "start": 56,
+              "end": 58
+            },
+            {
+              "class": "ikhfa",
+              "start": 59,
               "end": 61
             },
             {
               "class": "madd-jaiz",
               "start": 98,
-              "end": 101
+              "end": 100
             },
             {
               "class": "idgham-bilaghunnah",
@@ -1877,8 +1942,8 @@
             },
             {
               "class": "idgham-bilaghunnah",
-              "start": 109,
-              "end": 111
+              "start": 110,
+              "end": 112
             }
           ]
         }
@@ -1982,6 +2047,11 @@
             {
               "class": "ikhfa",
               "start": 9,
+              "end": 11
+            },
+            {
+              "class": "ikhfa",
+              "start": 12,
               "end": 14
             }
           ]
@@ -2008,7 +2078,7 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             }
           ]
         },
@@ -2039,12 +2109,17 @@
             {
               "class": "idgham-bighunnah",
               "start": 9,
-              "end": 14
+              "end": 11
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 12,
+              "end": 15
             },
             {
               "class": "ghunnah",
               "start": 24,
-              "end": 26
+              "end": 27
             },
             {
               "class": "idgham-bilaghunnah",
@@ -2053,8 +2128,8 @@
             },
             {
               "class": "idgham-bilaghunnah",
-              "start": 44,
-              "end": 46
+              "start": 45,
+              "end": 48
             }
           ]
         },
@@ -2084,7 +2159,12 @@
             {
               "class": "idgham-bighunnah",
               "start": 4,
-              "end": 9
+              "end": 6
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 10
             },
             {
               "class": "idgham-bighunnah",
@@ -2093,8 +2173,8 @@
             },
             {
               "class": "idgham-bighunnah",
-              "start": 42,
-              "end": 44
+              "start": 43,
+              "end": 46
             }
           ]
         },
@@ -2124,11 +2204,21 @@
             {
               "class": "idgham-bighunnah",
               "start": 4,
-              "end": 9
+              "end": 6
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 10
             },
             {
               "class": "ikhfa",
               "start": 32,
+              "end": 34
+            },
+            {
+              "class": "ikhfa",
+              "start": 35,
               "end": 37
             },
             {
@@ -2138,8 +2228,8 @@
             },
             {
               "class": "idgham-bighunnah",
-              "start": 41,
-              "end": 43
+              "start": 42,
+              "end": 45
             }
           ]
         }
@@ -2173,7 +2263,7 @@
             {
               "class": "qalqalah",
               "start": 16,
-              "end": 17
+              "end": 18
             }
           ]
         },
@@ -2195,7 +2285,7 @@
             {
               "class": "qalqalah",
               "start": 18,
-              "end": 19
+              "end": 20
             }
           ]
         },
@@ -2217,7 +2307,7 @@
             {
               "class": "qalqalah",
               "start": 18,
-              "end": 19
+              "end": 20
             }
           ]
         },
@@ -2243,7 +2333,7 @@
             {
               "class": "qalqalah",
               "start": 18,
-              "end": 19
+              "end": 20
             }
           ]
         },
@@ -2269,7 +2359,7 @@
             {
               "class": "qalqalah",
               "start": 6,
-              "end": 7
+              "end": 8
             }
           ]
         },
@@ -2295,7 +2385,7 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "ikhfa",
@@ -2331,7 +2421,7 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             },
             {
               "class": "madd-arid-lissukun",
@@ -2362,7 +2452,7 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             },
             {
               "class": "madd-arid-lissukun",
@@ -2445,17 +2535,27 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "ikhfa-syafawi",
               "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ikhfa-syafawi",
+              "start": 16,
               "end": 18
             },
             {
               "class": "idgham-bilaghunnah",
               "start": 32,
-              "end": 37
+              "end": 34
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 35,
+              "end": 38
             },
             {
               "class": "madd-arid-lissukun",
@@ -2522,12 +2622,12 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "qalqalah",
               "start": 9,
-              "end": 10
+              "end": 11
             }
           ]
         },
@@ -2557,12 +2657,12 @@
             {
               "class": "ghunnah",
               "start": 18,
-              "end": 20
+              "end": 21
             },
             {
               "class": "qalqalah",
               "start": 43,
-              "end": 44
+              "end": 45
             },
             {
               "class": "madd-arid-lissukun",
@@ -2628,11 +2728,16 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             },
             {
               "class": "ikhfa",
               "start": 11,
+              "end": 13
+            },
+            {
+              "class": "ikhfa",
+              "start": 14,
               "end": 16
             }
           ]
@@ -2659,7 +2764,12 @@
             {
               "class": "idgham-bilaghunnah",
               "start": 18,
-              "end": 23
+              "end": 20
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 21,
+              "end": 24
             }
           ]
         },
@@ -2685,7 +2795,7 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             }
           ]
         },
@@ -2707,7 +2817,7 @@
             {
               "class": "ghunnah",
               "start": 4,
-              "end": 6
+              "end": 7
             }
           ]
         },
@@ -2729,12 +2839,12 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "qalqalah",
               "start": 9,
-              "end": 10
+              "end": 11
             }
           ]
         },
@@ -2847,7 +2957,7 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "madd-arid-lissukun",
@@ -2900,7 +3010,7 @@
             {
               "class": "ghunnah",
               "start": 8,
-              "end": 10
+              "end": 11
             },
             {
               "class": "madd-arid-lissukun",
@@ -2931,12 +3041,12 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "ghunnah",
               "start": 14,
-              "end": 16
+              "end": 17
             },
             {
               "class": "madd-arid-lissukun",
@@ -2967,17 +3077,17 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "ghunnah",
               "start": 17,
-              "end": 19
+              "end": 20
             },
             {
               "class": "ghunnah",
               "start": 40,
-              "end": 42
+              "end": 43
             },
             {
               "class": "madd-arid-lissukun",
@@ -3032,7 +3142,7 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "ikhfa",
@@ -3067,7 +3177,7 @@
             {
               "class": "qalqalah",
               "start": 98,
-              "end": 99
+              "end": 100
             }
           ]
         }
@@ -3105,12 +3215,22 @@
             {
               "class": "idgham-bilaghunnah",
               "start": 4,
-              "end": 9
+              "end": 6
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 7,
+              "end": 10
             },
             {
               "class": "idgham-bilaghunnah",
               "start": 22,
-              "end": 27
+              "end": 24
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 25,
+              "end": 28
             }
           ]
         },
@@ -3141,8 +3261,8 @@
             },
             {
               "class": "idgham-bighunnah",
-              "start": 23,
-              "end": 25
+              "start": 24,
+              "end": 27
             }
           ]
         },
@@ -3168,12 +3288,12 @@
             {
               "class": "ghunnah",
               "start": 11,
-              "end": 13
+              "end": 14
             },
             {
               "class": "madd-jaiz",
               "start": 20,
-              "end": 24
+              "end": 23
             }
           ]
         },
@@ -3199,17 +3319,12 @@
             {
               "class": "iqlab",
               "start": 11,
-              "end": 13
-            },
-            {
-              "class": "iqlab",
-              "start": 13,
-              "end": 15
+              "end": 16
             },
             {
               "class": "ghunnah",
               "start": 18,
-              "end": 20
+              "end": 21
             }
           ]
         },
@@ -3231,12 +3346,12 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "qalqalah",
               "start": 9,
-              "end": 10
+              "end": 11
             }
           ]
         },
@@ -3298,12 +3413,17 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "idgham-mimi",
               "start": 17,
-              "end": 22
+              "end": 19
+            },
+            {
+              "class": "idgham-mimi",
+              "start": 20,
+              "end": 23
             }
           ]
         },
@@ -3325,7 +3445,12 @@
             {
               "class": "idgham-bighunnah",
               "start": 9,
-              "end": 14
+              "end": 11
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 12,
+              "end": 15
             }
           ]
         }
@@ -3390,7 +3515,7 @@
             {
               "class": "qalqalah",
               "start": 9,
-              "end": 10
+              "end": 11
             },
             {
               "class": "madd-arid-lissukun",
@@ -3447,16 +3572,31 @@
             {
               "class": "ikhfa-syafawi",
               "start": 10,
+              "end": 12
+            },
+            {
+              "class": "ikhfa-syafawi",
+              "start": 13,
               "end": 15
             },
             {
               "class": "idgham-bighunnah",
               "start": 22,
-              "end": 27
+              "end": 24
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 25,
+              "end": 28
             },
             {
               "class": "ikhfa",
               "start": 28,
+              "end": 30
+            },
+            {
+              "class": "ikhfa",
+              "start": 31,
               "end": 33
             },
             {
@@ -3488,7 +3628,12 @@
             {
               "class": "idgham-bighunnah",
               "start": 19,
-              "end": 24
+              "end": 21
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 22,
+              "end": 25
             },
             {
               "class": "madd-arid-lissukun",
@@ -3598,21 +3743,31 @@
             {
               "class": "madd-jaiz",
               "start": 6,
-              "end": 10
+              "end": 9
             },
             {
               "class": "qalqalah",
               "start": 12,
-              "end": 13
+              "end": 14
             },
             {
               "class": "idgham-mimi",
               "start": 20,
-              "end": 25
+              "end": 22
+            },
+            {
+              "class": "idgham-mimi",
+              "start": 23,
+              "end": 26
             },
             {
               "class": "ikhfa",
               "start": 26,
+              "end": 28
+            },
+            {
+              "class": "ikhfa",
+              "start": 29,
               "end": 31
             },
             {
@@ -3622,13 +3777,18 @@
             },
             {
               "class": "idgham-bighunnah",
-              "start": 38,
-              "end": 40
+              "start": 39,
+              "end": 42
             },
             {
               "class": "idgham-mimi",
               "start": 50,
-              "end": 55
+              "end": 52
+            },
+            {
+              "class": "idgham-mimi",
+              "start": 53,
+              "end": 56
             }
           ]
         }
@@ -3740,7 +3900,12 @@
             {
               "class": "idgham-bilaghunnah",
               "start": 6,
-              "end": 11
+              "end": 8
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 9,
+              "end": 12
             },
             {
               "class": "madd-arid-lissukun",
@@ -3772,6 +3937,11 @@
             {
               "class": "ikhfa",
               "start": 18,
+              "end": 20
+            },
+            {
+              "class": "ikhfa",
+              "start": 21,
               "end": 23
             },
             {
@@ -3866,12 +4036,12 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "madd-jaiz",
               "start": 5,
-              "end": 8
+              "end": 7
             }
           ]
         },
@@ -3917,12 +4087,12 @@
             {
               "class": "ghunnah",
               "start": 2,
-              "end": 4
+              "end": 5
             },
             {
               "class": "qalqalah",
               "start": 26,
-              "end": 27
+              "end": 28
             }
           ]
         }
@@ -3991,7 +4161,7 @@
             {
               "class": "madd-jaiz",
               "start": 2,
-              "end": 5
+              "end": 4
             },
             {
               "class": "madd-arid-lissukun",
@@ -4022,7 +4192,7 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "ikhfa",
@@ -4032,7 +4202,7 @@
             {
               "class": "madd-jaiz",
               "start": 29,
-              "end": 32
+              "end": 31
             }
           ]
         },
@@ -4058,17 +4228,22 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "idgham-bighunnah",
               "start": 19,
-              "end": 24
+              "end": 21
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 22,
+              "end": 25
             },
             {
               "class": "qalqalah",
               "start": 31,
-              "end": 32
+              "end": 33
             }
           ]
         },
@@ -4094,7 +4269,7 @@
             {
               "class": "madd-jaiz",
               "start": 4,
-              "end": 7
+              "end": 6
             },
             {
               "class": "ikhfa",
@@ -4104,7 +4279,7 @@
             {
               "class": "madd-jaiz",
               "start": 29,
-              "end": 32
+              "end": 31
             }
           ]
         },
@@ -4198,12 +4373,12 @@
             {
               "class": "ghunnah",
               "start": 13,
-              "end": 15
+              "end": 16
             },
             {
               "class": "qalqalah",
               "start": 22,
-              "end": 23
+              "end": 24
             }
           ]
         },
@@ -4233,7 +4408,7 @@
             {
               "class": "ghunnah",
               "start": 46,
-              "end": 48
+              "end": 49
             }
           ]
         }
@@ -4272,12 +4447,17 @@
             {
               "class": "madd-jaiz",
               "start": 12,
-              "end": 15
+              "end": 14
             },
             {
               "class": "idgham-bighunnah",
               "start": 26,
-              "end": 31
+              "end": 28
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 29,
+              "end": 32
             }
           ]
         },
@@ -4303,7 +4483,7 @@
             {
               "class": "madd-jaiz",
               "start": 2,
-              "end": 5
+              "end": 4
             }
           ]
         },
@@ -4333,8 +4513,8 @@
             },
             {
               "class": "ikhfa",
-              "start": 16,
-              "end": 18
+              "start": 17,
+              "end": 19
             }
           ]
         },
@@ -4360,7 +4540,7 @@
             {
               "class": "ghunnah",
               "start": 18,
-              "end": 20
+              "end": 21
             }
           ]
         },
@@ -4386,17 +4566,22 @@
             {
               "class": "qalqalah",
               "start": 17,
-              "end": 18
+              "end": 19
             },
             {
               "class": "idgham-bighunnah",
               "start": 19,
-              "end": 24
+              "end": 21
             },
             {
               "class": "idgham-bighunnah",
-              "start": 25,
-              "end": 30
+              "start": 22,
+              "end": 27
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 28,
+              "end": 31
             }
           ]
         }
@@ -4466,12 +4651,12 @@
             {
               "class": "qalqalah",
               "start": 9,
-              "end": 10
+              "end": 11
             },
             {
               "class": "qalqalah",
               "start": 25,
-              "end": 26
+              "end": 28
             }
           ]
         },
@@ -4497,7 +4682,12 @@
             {
               "class": "idgham-bilaghunnah",
               "start": 11,
-              "end": 16
+              "end": 13
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 14,
+              "end": 17
             }
           ]
         }
@@ -4551,6 +4741,11 @@
             {
               "class": "ikhfa",
               "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ikhfa",
+              "start": 5,
               "end": 7
             }
           ]
@@ -4577,6 +4772,11 @@
             {
               "class": "ikhfa",
               "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ikhfa",
+              "start": 7,
               "end": 9
             }
           ]
@@ -4603,12 +4803,17 @@
             {
               "class": "ikhfa",
               "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ikhfa",
+              "start": 7,
               "end": 9
             },
             {
               "class": "ghunnah",
               "start": 15,
-              "end": 17
+              "end": 18
             }
           ]
         },
@@ -4634,6 +4839,11 @@
             {
               "class": "ikhfa",
               "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ikhfa",
+              "start": 7,
               "end": 9
             }
           ]
@@ -4672,7 +4882,7 @@
             {
               "class": "ghunnah",
               "start": 24,
-              "end": 26
+              "end": 27
             },
             {
               "class": "madd-arid-lissukun",
@@ -4699,7 +4909,7 @@
             {
               "class": "ghunnah",
               "start": 9,
-              "end": 11
+              "end": 12
             },
             {
               "class": "madd-arid-lissukun",
@@ -4726,7 +4936,7 @@
             {
               "class": "ghunnah",
               "start": 9,
-              "end": 11
+              "end": 12
             },
             {
               "class": "madd-arid-lissukun",
@@ -4757,12 +4967,17 @@
             {
               "class": "ikhfa",
               "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ikhfa",
+              "start": 5,
               "end": 7
             },
             {
               "class": "ghunnah",
               "start": 32,
-              "end": 34
+              "end": 35
             },
             {
               "class": "madd-arid-lissukun",
@@ -4793,7 +5008,7 @@
             {
               "class": "ghunnah",
               "start": 36,
-              "end": 38
+              "end": 39
             },
             {
               "class": "madd-arid-lissukun",
@@ -4820,12 +5035,12 @@
             {
               "class": "ghunnah",
               "start": 10,
-              "end": 12
+              "end": 13
             },
             {
               "class": "ghunnah",
               "start": 20,
-              "end": 22
+              "end": 23
             },
             {
               "class": "madd-arid-lissukun",
@@ -4837,6 +5052,6 @@
       ]
     }
   ],
-  "sumberTajwid": "Anotasi tajwid Kode Pintar (kodepandai/colorful-quran, MIT) dihitung ulang untuk teks Mushaf Standar Indonesia ini; bukan pengganti bimbingan guru.",
+  "sumberTajwid": "Anotasi tajwid Kode Pintar (kodepandai/colorful-quran, MIT) dihitung ulang untuk teks Mushaf Standar Indonesia; batas warna dibulatkan ke huruf utuh agar tidak memotong harakat. Bukan pengganti bimbingan guru.",
   "lisensiTajwid": "MIT — kodepandai/colorful-quran (Copyright (c) 2021 Kode Pintar)"
 }

@@ -1,9 +1,12 @@
 /**
- * tajwid.js — Segmen warna tajwid untuk teks Arab.
+ * tajwid.js — Rentang warna tajwid untuk teks Arab.
  *
  * Anotasi berasal dari Kode Pintar (kodepandai/colorful-quran, MIT) yang
  * dihitung ulang untuk teks Mushaf Standar Indonesia. Offset memakai indeks
  * karakter JavaScript (UTF-16) terhadap teks ayat penuh.
+ *
+ * Pewarnaan memakai CSS Custom Highlight API: rentang diwarnai tanpa memecah
+ * text node, sehingga huruf Arab tetap tersambung dan harakat tidak bergeser.
  */
 
 export const TAJWEED_RULES = [
@@ -22,51 +25,56 @@ export const TAJWEED_RULES = [
 ];
 
 const KNOWN = new Set(TAJWEED_RULES.map((rule) => rule.class));
+const PRIORITY = new Map(TAJWEED_RULES.map((rule, index) => [rule.class, index]));
+
+/** Browser mendukung pewarnaan rentang tanpa memecah kata? */
+export const HIGHLIGHT_SUPPORTED =
+  typeof CSS !== 'undefined' &&
+  'highlights' in CSS &&
+  typeof Highlight === 'function' &&
+  typeof Range === 'function';
 
 /**
- * Pecah teks menjadi segmen {text, className}. className null berarti tanpa
- * warna. Anotasi dipotong ke rentang teks [start, start + text.length).
+ * Potong anotasi ke rentang teks [start, start + text.length) dan kembalikan
+ * offset lokal {from, to} yang siap dijadikan Range.
  */
-export function buildTajweedSegments(text, start, annotations) {
-  if (typeof text !== 'string' || (!annotations || annotations.length === 0)) {
-    return [{ text: text || '', className: null }];
-  }
+export function clippedRuns(text, start, annotations) {
+  if (typeof text !== 'string' || !text || !Array.isArray(annotations)) return [];
   const from = Number(start) || 0;
   const to = from + text.length;
-  const clipped = [];
+  const runs = [];
   for (const item of annotations) {
     if (!item || !KNOWN.has(item.class)) continue;
     const s = Math.max(from, Number(item.start));
     const e = Math.min(to, Number(item.end));
     if (!(Number.isFinite(s) && Number.isFinite(e)) || e <= s) continue;
-    clipped.push({ className: item.class, s, e });
+    runs.push({ className: item.class, from: s - from, to: e - from });
   }
-  if (clipped.length === 0) return [{ text, className: null }];
+  runs.sort((a, b) => a.from - b.from || b.to - a.to);
+  return runs;
+}
 
-  clipped.sort((a, b) => a.s - b.s || b.e - a.e);
-  const cuts = new Set([from, to]);
-  for (const span of clipped) {
-    cuts.add(span.s);
-    cuts.add(span.e);
+/**
+ * Kelas dengan cakupan terpanjang di dalam teks ini. Dipakai hanya sebagai
+ * fallback (browser tanpa Highlight API): seluruh potongan diwarnai satu kelas
+ * agar huruf tidak terbelah, tanpa memberi petunjuk jawaban pada opsi game.
+ */
+export function dominantClass(text, start, annotations) {
+  const runs = clippedRuns(text, start, annotations);
+  if (runs.length === 0) return null;
+  const totals = new Map();
+  for (const run of runs) {
+    totals.set(run.className, (totals.get(run.className) || 0) + (run.to - run.from));
   }
-  const points = [...cuts].sort((a, b) => a - b);
-  const segments = [];
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const a = points[i];
-    const b = points[i + 1];
-    if (b <= a) continue;
-    const owner = clipped.find((span) => span.s <= a && span.e >= b);
-    segments.push({ text: text.slice(a - from, b - from), className: owner ? owner.className : null });
+  let best = null;
+  let bestLen = -1;
+  for (const [className, len] of totals) {
+    if (len > bestLen || (len === bestLen && PRIORITY.get(className) < PRIORITY.get(best))) {
+      best = className;
+      bestLen = len;
+    }
   }
-  // Gabungkan segmen bersebelahan dengan kelas yang sama.
-  const merged = [];
-  for (const seg of segments) {
-    if (!seg.text) continue;
-    const last = merged[merged.length - 1];
-    if (last && last.className === seg.className) last.text += seg.text;
-    else merged.push({ ...seg });
-  }
-  return merged;
+  return best;
 }
 
 /** Hitung offset awal/akhir setiap potongan di dalam teks ayat. */

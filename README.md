@@ -6,7 +6,7 @@ PWA statis untuk latihan hafalan **Juz 30** (37 surah, 564 ayat) dengan teks
 dibuka pertama kali.
 
 - Aplikasi: <https://421zona.github.io/murajaah-play/>
-- Data & versi: Juz 30, versi data `2.1.0`
+- Data & versi: Juz 30, versi data `2.2.0`
 
 ## Fitur
 
@@ -84,7 +84,7 @@ python3 -m http.server 8811 --bind 127.0.0.1
 
 ```bash
 npm run check   # node --check app.js sfx.js tajwid.js storage.js sw.js
-npm test        # 10 test: integritas data, potongan, tajwid, aset, font
+npm test        # 12 test: integritas data, potongan, tajwid, aset, font
 npm run verify  # validasi 37 surah / 564 ayat + rujukan aset
 ```
 
@@ -117,6 +117,12 @@ tab (service worker memakai cache versi baru). Versi cache ada di `sw.js`
   di-host lokal agar aplikasi tetap luring dan tidak memanggil Google Fonts.
 - Warna tajwid memakai `--tj-*` di `style.css`; legenda dirender dari
   `TAJWEED_RULES` di `tajwid.js` agar label dan warna tidak terduplikasi.
+- Pewarnaan memakai **CSS Custom Highlight API** (`clippedRuns` + Range).
+  Jangan kembali memecah teks Arab dengan `span` di tengah kata: sambungan
+  huruf dan posisi harakat akan rusak. Browser lama memakai fallback satu warna
+  per potongan.
+- Rentang anotasi sudah dibulatkan ke huruf utuh (huruf + harakatnya) saat data
+  dibuat; jangan memotong kembali ke tengah harakat.
 
 ## Kredit
 

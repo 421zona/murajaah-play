@@ -16,7 +16,13 @@ import {
   saveProgressState,
 } from './storage.js';
 import { SFX } from './sfx.js';
-import { buildTajweedSegments, indexChunkOffsets, TAJWEED_RULES } from './tajwid.js';
+import {
+  TAJWEED_RULES,
+  HIGHLIGHT_SUPPORTED,
+  clippedRuns,
+  dominantClass,
+  indexChunkOffsets,
+} from './tajwid.js';
 
 const DATASET_URLS = [
   './data/juz30-sample.json',
@@ -842,20 +848,81 @@ function renderSurahProgress() {
   dom.progressFill.style.width = `${pct}%`;
 }
 
-function renderArabicWithTajweed(el, text, start, ayah) {
-  el.textContent = '';
-  const annotations = AppState.tajwidColors && ayah ? ayah.tajwid : null;
-  const segments = buildTajweedSegments(text, start, annotations);
-  for (const seg of segments) {
-    if (!seg.className) {
-      el.appendChild(document.createTextNode(seg.text));
-      continue;
-    }
-    const span = document.createElement('span');
-    span.className = `tj tj-${seg.className}`;
-    span.textContent = seg.text;
-    el.appendChild(span);
+const tajweedHosts = new WeakMap();
+let tajweedRefreshQueued = false;
+
+function scheduleTajweedRefresh() {
+  if (!HIGHLIGHT_SUPPORTED || tajweedRefreshQueued) return;
+  tajweedRefreshQueued = true;
+  // Microtask, bukan requestAnimationFrame: tetap jalan di tab latar/headless.
+  queueMicrotask(() => {
+    tajweedRefreshQueued = false;
+    refreshTajweedHighlights();
+  });
+}
+
+function refreshTajweedHighlights() {
+  if (!HIGHLIGHT_SUPPORTED) return;
+  CSS.highlights.clear();
+  if (!AppState.tajwidColors) return;
+
+  const byClass = new Map();
+  for (const rule of TAJWEED_RULES) {
+    const highlight = new Highlight();
+    byClass.set(rule.class, highlight);
+    CSS.highlights.set(`tj-${rule.class}`, highlight);
   }
+
+  for (const el of document.querySelectorAll('.tj-host')) {
+    if (el.closest('.is-concealed')) continue;
+    const info = tajweedHosts.get(el);
+    if (!info) continue;
+    const node = el.firstChild;
+    if (!node || node.nodeType !== Node.TEXT_NODE || node.data.length !== info.text.length) continue;
+    for (const run of clippedRuns(info.text, info.start, info.annotations)) {
+      const highlight = byClass.get(run.className);
+      if (!highlight) continue;
+      const range = new Range();
+      range.setStart(node, run.from);
+      range.setEnd(node, run.to);
+      highlight.add(range);
+    }
+  }
+}
+
+/**
+ * Tulis teks Arab tanpa memecah kata. Pewarnaan diberikan lewat CSS Custom
+ * Highlight API agar sambungan huruf dan posisi harakat tidak berubah. Hanya
+ * browser lama (tanpa Highlight API) yang memakai fallback satu warna per
+ * potongan.
+ */
+function renderArabicWithTajweed(el, text, start, ayah) {
+  const annotations = ayah && Array.isArray(ayah.tajwid) ? ayah.tajwid : null;
+  el.classList.remove('tj-host');
+  tajweedHosts.delete(el);
+
+  if (!annotations || annotations.length === 0) {
+    el.textContent = text;
+    return;
+  }
+
+  if (!HIGHLIGHT_SUPPORTED) {
+    el.textContent = text;
+    if (!AppState.tajwidColors) return;
+    const className = dominantClass(text, start, annotations);
+    if (!className) return;
+    el.textContent = '';
+    const span = document.createElement('span');
+    span.className = `tj tj-${className}`;
+    span.textContent = text;
+    el.appendChild(span);
+    return;
+  }
+
+  el.textContent = text;
+  el.classList.add('tj-host');
+  tajweedHosts.set(el, { text, start, annotations });
+  scheduleTajweedRefresh();
 }
 
 function renderTajwidLegend() {
@@ -938,13 +1005,7 @@ function renderSusunGameplay(surah, ayah) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'option-word-btn';
-      const chunkMatch = /^chunk-(\d+)$/.exec(opt.id);
-      const chunk = chunkMatch ? ayah.potongan[Number(chunkMatch[1])] : null;
-      if (chunk) {
-        renderArabicWithTajweed(btn, chunk.arab, chunk.start, ayah);
-      } else {
-        btn.textContent = opt.arab;
-      }
+      btn.textContent = opt.arab;
       btn.setAttribute('aria-label', `Pilih potongan kata: ${opt.arab}`);
 
       if (wrongOptionId === opt.id) {

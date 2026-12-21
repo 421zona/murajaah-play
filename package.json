@@ -1,7 +1,7 @@
 {
   "name": "murajaah-play",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "PWA latihan hafalan Juz 30 — Mushaf Standar Indonesia, terjemahan Kemenag, warna tajwid, offline-first",
   "type": "module",
   "scripts": {
