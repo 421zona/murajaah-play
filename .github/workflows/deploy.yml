@@ -27,8 +27,16 @@ jobs:
       - name: Siapkan direktori statis PWA
         run: |
           mkdir -p _site
-          cp -r index.html style.css *.js data manifest.json sw.js _site/ 2>/dev/null || true
-          cp -r icons _site/ 2>/dev/null || true
+          cp -r index.html style.css app.js sfx.js storage.js sw.js manifest.json data icons fonts _site/
+
+      - name: Periksa artefak wajib
+        run: |
+          for f in index.html style.css app.js sfx.js storage.js sw.js manifest.json \
+            data/juz30-sample.json data/juz30-tengah.json data/juz30-ramah-anak.json \
+            fonts/amiri-quran-arabic-400.woff2 fonts/scheherazade-new-arabic-700.woff2; do
+            test -s "_site/$f" || { echo "::error::Artefak hilang atau kosong: $f"; exit 1; }
+          done
+          echo "Semua file wajib ada."
 
       - name: Konfigurasi GitHub Pages
         uses: actions/configure-pages@v5
