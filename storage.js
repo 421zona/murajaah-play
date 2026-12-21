@@ -20,6 +20,7 @@ export function createDefaultPersistedState() {
     mode: 'susun', // 'susun' | 'baca' | 'potongan' | 'uji'
     showTranslation: true,
     arabicSize: 'md', // 'sm' | 'md' | 'lg'
+    arabicFont: 'mushaf', // 'mushaf' | 'jelas'
     theme: 'light', // 'light' | 'dark'
     soundMuted: false,
     surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
@@ -38,6 +39,7 @@ function sanitizeState(raw) {
 
   const validModes = new Set(['susun', 'baca', 'potongan', 'uji']);
   const validSizes = new Set(['sm', 'md', 'lg']);
+  const validFonts = new Set(['mushaf', 'jelas']);
   const validThemes = new Set(['light', 'dark']);
   const validStatuses = new Set(['belum', 'ulang', 'hafal']);
 
@@ -127,6 +129,7 @@ function sanitizeState(raw) {
         ? raw.showTranslation
         : base.showTranslation,
     arabicSize: validSizes.has(raw.arabicSize) ? raw.arabicSize : base.arabicSize,
+    arabicFont: validFonts.has(raw.arabicFont) ? raw.arabicFont : base.arabicFont,
     theme: validThemes.has(raw.theme) ? raw.theme : base.theme,
     soundMuted:
       typeof raw.soundMuted === 'boolean' ? raw.soundMuted : base.soundMuted,
@@ -175,6 +178,7 @@ export function saveProgressState(state) {
       mode: state.mode,
       showTranslation: state.showTranslation,
       arabicSize: state.arabicSize,
+      arabicFont: state.arabicFont,
       theme: state.theme,
       soundMuted: state.soundMuted,
       surahSort: state.surahSort,
@@ -213,6 +217,7 @@ export function exportProgressToFile(state) {
       mode: clean.mode,
       showTranslation: clean.showTranslation,
       arabicSize: clean.arabicSize,
+      arabicFont: clean.arabicFont,
       theme: clean.theme,
       soundMuted: clean.soundMuted,
       surahSort: clean.surahSort,

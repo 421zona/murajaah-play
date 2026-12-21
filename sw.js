@@ -4,8 +4,8 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v10';
-const FONT_CACHE_NAME = 'hafalan-juz30-fonts-v3';
+const CACHE_NAME = 'hafalan-juz30-cache-v11';
+const FONT_CACHE_NAME = 'hafalan-juz30-fonts-v4';
 
 const PRECACHE_ASSETS = [
   './',
@@ -17,6 +17,8 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './fonts/scheherazade-new-arabic-700.woff2',
   './fonts/amiri-quran-arabic-400.woff2',
+  './fonts/lpmq-isep-misbah.ttf',
+  './fonts/noto-naskh-arabic-regular.ttf',
   './data/juz30-sample.json',
   './data/juz30-tengah.json',
   './data/juz30-ramah-anak.json',

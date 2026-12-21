@@ -30,19 +30,40 @@ test('setiap ayat punya teks Arab, terjemahan, dan potongan lengkap', () => {
       for (const p of a.potongan) {
         assert.ok(p.arab && p.arti, `surah ${s.nama} ayat ${a.nomor} potongan tidak lengkap`);
       }
+      const joined = a.potongan.map((p) => p.arab).join(' ').replace(/\s+/g, ' ').trim();
+      assert.equal(joined, a.arab.replace(/\s+/g, ' ').trim(), `surah ${s.nama} ayat ${a.nomor} potongan tidak utuh`);
     });
   }
 });
 
-test('setiap file data mencantumkan sumber teks', () => {
+test('setiap file data mencantumkan sumber teks, terjemahan, URL, dan lisensi', () => {
   for (const { rel, data } of juz.files) {
-    assert.ok(data.sumberTeks || data.sumber, `${rel} tanpa sumber`);
+    assert.ok(data.sumberTeks, `${rel} tanpa sumberTeks`);
+    assert.ok(data.sumberTerjemahan, `${rel} tanpa sumberTerjemahan`);
+    assert.ok(data.sumberUrl, `${rel} tanpa sumberUrl`);
+    assert.ok(data.lisensi, `${rel} tanpa lisensi`);
+    assert.ok(data.sumberTeks.includes('Mushaf Standar Indonesia'), `${rel} sumberTeks bukan MSI`);
+    assert.ok(data.sumberTerjemahan.includes('Kemenag'), `${rel} sumberTerjemahan bukan Kemenag`);
   }
 });
 
 test('aset yang dirujuk index.html dan precache sw.js tersedia', async () => {
   const errors = await validateShell();
   assert.deepEqual(errors, []);
+});
+
+test('font Arab lokal (LPMQ + Noto Naskh) tersedia dan dipakai CSS', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { existsSync } = await import('node:fs');
+  const path = await import('node:path');
+  const { ROOT } = await import('../scripts/verify-data.mjs');
+  const css = await readFile(path.join(ROOT, 'style.css'), 'utf8');
+  assert.ok(css.includes("url('./fonts/lpmq-isep-misbah.ttf')"), 'CSS tidak memuat LPMQ');
+  assert.ok(css.includes("url('./fonts/noto-naskh-arabic-regular.ttf')"), 'CSS tidak memuat Noto Naskh');
+  assert.ok(css.includes("html[data-arabic-font='jelas']"), 'CSS tanpa aturan gaya jelas');
+  for (const file of ['fonts/lpmq-isep-misbah.ttf', 'fonts/noto-naskh-arabic-regular.ttf']) {
+    assert.ok(existsSync(path.join(ROOT, file)), `${file} tidak ada`);
+  }
 });
 
 test('validator menolak data yang rusak', () => {

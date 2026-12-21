@@ -182,6 +182,7 @@ const AppState = {
   activeView: 'latihan', // 'latihan' | 'daftar'
   showTranslation: persisted.showTranslation,
   arabicSize: persisted.arabicSize,
+  arabicFont: persisted.arabicFont,
   theme: persisted.theme,
   soundMuted: persisted.soundMuted,
   surahSort: persisted.surahSort || 'ramah-anak', // 'mushaf' | 'ramah-anak'
@@ -556,6 +557,7 @@ const dom = {
 
   btnToggleTranslation: document.getElementById('btn-toggle-translation'),
   ayahTranslation: document.getElementById('ayah-translation'),
+  ayahNote: document.getElementById('ayah-note'),
 
   btnMarkUlang: document.getElementById('btn-mark-ulang'),
   btnMarkHafal: document.getElementById('btn-mark-hafal'),
@@ -567,7 +569,8 @@ const dom = {
   ayahGrid: document.getElementById('ayah-grid'),
   ayahGridEmpty: document.getElementById('ayah-grid-empty'),
 
-  sizeButtons: document.querySelectorAll('.size-btn'),
+  sizeButtons: document.querySelectorAll('.size-btn[data-size]'),
+  fontButtons: document.querySelectorAll('.font-btn'),
   btnThemePanel: document.getElementById('btn-theme-panel'),
   btnResetProgress: document.getElementById('btn-reset-progress'),
   btnResetConfirm: document.getElementById('btn-reset-confirm'),
@@ -624,6 +627,7 @@ function createHeartSvg(isActive) {
 function applyPreferencesToDOM() {
   dom.html.dataset.theme = AppState.theme;
   dom.html.dataset.arabicSize = AppState.arabicSize;
+  dom.html.dataset.arabicFont = AppState.arabicFont;
 
   const isDark = AppState.theme === 'dark';
   if (dom.themeColorMeta) {
@@ -634,6 +638,12 @@ function applyPreferencesToDOM() {
 
   dom.sizeButtons.forEach((btn) => {
     const active = btn.dataset.size === AppState.arabicSize;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  dom.fontButtons.forEach((btn) => {
+    const active = btn.dataset.font === AppState.arabicFont;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -1051,6 +1061,10 @@ function renderAyahCard() {
   // Terjemahan
   dom.ayahTranslation.textContent = ayah.terjemahan;
   dom.ayahTranslation.hidden = !AppState.showTranslation;
+  if (dom.ayahNote) {
+    dom.ayahNote.textContent = ayah.catatan || '';
+    dom.ayahNote.hidden = !AppState.showTranslation || !ayah.catatan;
+  }
   dom.btnToggleTranslation.textContent = AppState.showTranslation
     ? 'Sembunyikan'
     : 'Tampilkan';
@@ -1320,6 +1334,7 @@ async function handleImportFileSelected(event) {
     AppState.mode = restored.mode;
     AppState.showTranslation = restored.showTranslation;
     AppState.arabicSize = restored.arabicSize;
+    AppState.arabicFont = restored.arabicFont;
     AppState.theme = restored.theme;
     AppState.soundMuted = restored.soundMuted;
     AppState.surahSort = restored.surahSort || 'ramah-anak';
@@ -1548,6 +1563,16 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       SFX.playTap();
       AppState.arabicSize = btn.dataset.size;
+      persistState();
+      applyPreferencesToDOM();
+    });
+  });
+
+  // Gaya huruf Arab (Mushaf / Mudah dibaca)
+  dom.fontButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      AppState.arabicFont = btn.dataset.font;
       persistState();
       applyPreferencesToDOM();
     });

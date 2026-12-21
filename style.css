@@ -21,6 +21,24 @@
   font-display: swap;
 }
 
+/* Font resmi Mushaf Standar Indonesia (Kemenag) — gratis untuk aplikasi Qur'an */
+@font-face {
+  font-family: 'LPMQ Isep Misbah';
+  src: url('./fonts/lpmq-isep-misbah.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Naskh modern untuk mode "Mudah dibaca" (Noto, SIL OFL) */
+@font-face {
+  font-family: 'Noto Naskh Arabic Local';
+  src: url('./fonts/noto-naskh-arabic-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* 60-30-10 Palette — Light Mode (Cool Alabaster & Forest Emerald) */
   --bg-canvas: #f7f9f8;
@@ -57,8 +75,10 @@
   /* Typography */
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
-  --font-arabic: 'Scheherazade New Local', 'Scheherazade New',
-    'Amiri Quran Local', 'Amiri Quran', 'LPMQ Isep Misbah', 'Amiri', serif;
+  --font-arabic: 'LPMQ Isep Misbah', 'Scheherazade New Local',
+    'Amiri Quran Local', 'Amiri', serif;
+  --font-arabic-easy: 'Noto Naskh Arabic Local', 'Noto Naskh Arabic',
+    'Scheherazade New Local', 'Amiri Quran Local', serif;
 
   /* Dynamic Arabic Size Scale (minimal 28px–32px di mobile/iPad, harakat sangat jelas) */
   --arabic-size: clamp(2rem, 4.6vw, 2.95rem);
@@ -115,6 +135,36 @@ html[data-arabic-size='md'] {
 
 html[data-arabic-size='lg'] {
   --arabic-size: clamp(2.35rem, 5.4vw, 3.55rem);
+}
+
+/* Gaya huruf Arab: "mushaf" (LPMQ, standar Kemenag) atau "jelas" (Noto Naskh) */
+html[data-arabic-font='jelas'] {
+  --font-arabic: var(--font-arabic-easy);
+}
+
+.site-footer {
+  max-width: 72rem;
+  margin: 2rem auto 1rem;
+  padding: 1rem 1.5rem 0;
+  border-top: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.site-footer strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.translation-note {
+  margin: 0.4rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
 }
 
 /* Base Reset */

@@ -67,6 +67,11 @@ export function validateJuz30({ files, surah }) {
         for (const p of a.potongan) {
           if (!p.arab || !p.arti) errors.push(`${label} ayat ${a.nomor}: potongan tanpa arab/arti`);
         }
+        const joined = a.potongan.map((p) => p.arab).join(' ').replace(/\s+/g, ' ').trim();
+        const full = a.arab.replace(/\s+/g, ' ').trim();
+        if (joined !== full) {
+          errors.push(`${label} ayat ${a.nomor}: potongan tidak menyusun teks arab utuh`);
+        }
       }
     });
   }
@@ -74,7 +79,10 @@ export function validateJuz30({ files, surah }) {
     errors.push(`total ayat ${totalAyat}, seharusnya ${TOTAL_AYAT}`);
   }
   for (const { rel, data } of files) {
-    if (!(data.sumberTeks || data.sumber)) errors.push(`${rel}: sumber teks kosong`);
+    if (!data.sumberTeks) errors.push(`${rel}: sumberTeks kosong`);
+    if (!data.sumberTerjemahan) errors.push(`${rel}: sumberTerjemahan kosong`);
+    if (!data.sumberUrl) errors.push(`${rel}: sumberUrl kosong`);
+    if (!data.lisensi) errors.push(`${rel}: lisensi kosong`);
   }
   return errors;
 }
