@@ -72,6 +72,20 @@
   --arabic-card-placed-bg: #eef7f1;
   --arabic-ink: #0b3b2e;
 
+  /* Warna hukum tajwid (kontras di latar terang) */
+  --tj-ghunnah: #b45309;
+  --tj-idgham-bighunnah: #0f766e;
+  --tj-idgham-bilaghunnah: #7c3aed;
+  --tj-idgham-mimi: #be185d;
+  --tj-ikhfa: #1d4ed8;
+  --tj-ikhfa-syafawi: #0e7490;
+  --tj-iqlab: #b91c1c;
+  --tj-qalqalah: #15803d;
+  --tj-madd-wajib: #9f1239;
+  --tj-madd-jaiz: #a16207;
+  --tj-madd-arid-lissukun: #6d28d9;
+  --tj-madd-lazim-harfi: #4d7c0f;
+
   /* Typography */
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
@@ -123,6 +137,20 @@
   --arabic-card-border: #3a564c;
   --arabic-card-placed-bg: #19382e;
   --arabic-ink: #f8f0db;
+
+  /* Warna tajwid versi gelap (lebih terang) */
+  --tj-ghunnah: #fbbf24;
+  --tj-idgham-bighunnah: #5eead4;
+  --tj-idgham-bilaghunnah: #c4b5fd;
+  --tj-idgham-mimi: #f9a8d4;
+  --tj-ikhfa: #93c5fd;
+  --tj-ikhfa-syafawi: #67e8f9;
+  --tj-iqlab: #fca5a5;
+  --tj-qalqalah: #86efac;
+  --tj-madd-wajib: #fda4af;
+  --tj-madd-jaiz: #fde047;
+  --tj-madd-arid-lissukun: #c4b5fd;
+  --tj-madd-lazim-harfi: #bef264;
 }
 
 html[data-arabic-size='sm'] {
@@ -164,6 +192,83 @@ html[data-arabic-font='jelas'] {
   border-left: 2px solid var(--border-hairline);
   color: var(--text-muted);
   font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* Warna hukum tajwid */
+.tj-ghunnah {
+  color: var(--tj-ghunnah);
+}
+.tj-idgham-bighunnah {
+  color: var(--tj-idgham-bighunnah);
+}
+.tj-idgham-bilaghunnah {
+  color: var(--tj-idgham-bilaghunnah);
+}
+.tj-idgham-mimi {
+  color: var(--tj-idgham-mimi);
+}
+.tj-ikhfa {
+  color: var(--tj-ikhfa);
+}
+.tj-ikhfa-syafawi {
+  color: var(--tj-ikhfa-syafawi);
+}
+.tj-iqlab {
+  color: var(--tj-iqlab);
+}
+.tj-qalqalah {
+  color: var(--tj-qalqalah);
+}
+.tj-madd-wajib {
+  color: var(--tj-madd-wajib);
+}
+.tj-madd-jaiz {
+  color: var(--tj-madd-jaiz);
+}
+.tj-madd-arid-lissukun {
+  color: var(--tj-madd-arid-lissukun);
+}
+.tj-madd-lazim-harfi {
+  color: var(--tj-madd-lazim-harfi);
+}
+
+.tajwid-legend summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tajwid-legend-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.tajwid-legend-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.tj-swatch {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.tajwid-legend-note {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 
@@ -1036,6 +1141,10 @@ a:focus-visible {
   border: 1px dashed var(--border-strong);
   color: transparent;
   user-select: none;
+}
+
+.chunk-btn.is-concealed .tj {
+  color: transparent;
 }
 
 .chunk-btn.is-concealed::after {

@@ -1,5 +1,5 @@
 {
-  "versi": "2.0",
+  "versi": "2.1.0",
   "juz": 30,
   "sumberTeks": "Mushaf Standar Indonesia (Kemenag) — rasm usmani, teks tanpa hak cipta (PMA 44/2016 Pasal 8)",
   "sumberTerjemahan": "Terjemahan Kemenag RI — QuranEnc.com edisi indonesian_affairs v1.0.1, dipublikasikan ulang tanpa perubahan",
@@ -29,6 +29,13 @@
               "arab": "غَرْقًاۙ",
               "arti": "dengan keras"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            }
           ]
         },
         {
@@ -43,6 +50,13 @@
             {
               "arab": "نَشْطًاۙ",
               "arti": "perlahan-lahan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 5,
+              "end": 7
             }
           ]
         },
@@ -59,6 +73,13 @@
               "arab": "سَبْحًاۙ",
               "arti": "cepat"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 17,
+              "end": 18
+            }
           ]
         },
         {
@@ -73,6 +94,13 @@
             {
               "arab": "سَبْقًاۙ",
               "arti": "dengan kencang"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 16,
+              "end": 17
             }
           ]
         },
@@ -90,7 +118,8 @@
               "arab": "اَمْرًاۘ",
               "arti": "urusan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 6,
@@ -109,7 +138,8 @@
               "arab": "الرَّاجِفَةُۙ",
               "arti": "goncangan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 7,
@@ -124,7 +154,8 @@
               "arab": "الرَّادِفَةُ ۗ",
               "arti": "yang mengiringi"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 8,
@@ -143,6 +174,18 @@
               "arab": "وَّاجِفَةٌۙ",
               "arti": "berdebar/sangat takut"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 6,
+              "end": 11
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 19,
+              "end": 24
+            }
           ]
         },
         {
@@ -157,6 +200,13 @@
             {
               "arab": "خَاشِعَةٌ  ۘ",
               "arti": "takut/tertunduk"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 2,
+              "end": 3
             }
           ]
         },
@@ -186,6 +236,13 @@
               "arab": "الْحَافِرَةِۗ",
               "arti": "keadaan semula"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 17,
+              "end": 19
+            }
           ]
         },
         {
@@ -208,6 +265,23 @@
             {
               "arab": "نَّخِرَةً ۗ",
               "arti": "hancur"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 20,
+              "end": 22
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 23,
+              "end": 25
             }
           ]
         },
@@ -236,6 +310,18 @@
               "arab": "خَاسِرَةٌ  ۘ",
               "arti": "kerugian"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 18,
+              "end": 20
+            },
+            {
+              "class": "ikhfa",
+              "start": 21,
+              "end": 23
+            }
           ]
         },
         {
@@ -259,6 +345,23 @@
               "arab": "وَّاحِدَةٌۙ",
               "arti": "satu/satu kali"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "qalqalah",
+              "start": 18,
+              "end": 19
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 22,
+              "end": 27
+            }
           ]
         },
         {
@@ -277,6 +380,13 @@
             {
               "arab": "بِالسَّاهِرَةِۗ",
               "arti": "di permukaan bumi"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa-syafawi",
+              "start": 10,
+              "end": 15
             }
           ]
         },
@@ -300,6 +410,13 @@
             {
               "arab": "مُوْسٰىۘ",
               "arti": "Musa"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 24,
+              "end": 26
             }
           ]
         },
@@ -332,7 +449,8 @@
               "arab": "طُوًىۚ",
               "arti": "Tuwa"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 17,
@@ -358,6 +476,18 @@
             {
               "arab": "طَغٰىۖ",
               "arti": "melampui batas"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 6,
+              "end": 7
+            },
+            {
+              "class": "ghunnah",
+              "start": 28,
+              "end": 30
             }
           ]
         },
@@ -390,6 +520,18 @@
               "arab": "تَزَكّٰىۙ",
               "arti": "kamu membersihkan diri"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 20,
+              "end": 25
+            },
+            {
+              "class": "ikhfa",
+              "start": 27,
+              "end": 32
+            }
           ]
         },
         {
@@ -413,7 +555,8 @@
               "arab": "فَتَخْشٰىۚ",
               "arti": "maka (supaya) kamu takut"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 20,
@@ -432,6 +575,13 @@
               "arab": "الْكُبْرٰىۖ",
               "arti": "yang besar"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 25,
+              "end": 26
+            }
           ]
         },
         {
@@ -447,7 +597,8 @@
               "arab": "وَعَصٰىۖ",
               "arti": "dan dia mendurhakai"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 22,
@@ -466,6 +617,18 @@
               "arab": "يَسْعٰىۖ",
               "arti": "dia berusaha/berjalan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 8,
+              "end": 9
+            }
           ]
         },
         {
@@ -480,6 +643,13 @@
             {
               "arab": "فَنَادٰىۖ",
               "arti": "lalu dia berseru"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 13,
+              "end": 14
             }
           ]
         },
@@ -504,7 +674,8 @@
               "arab": "الْاَعْلٰىۖ",
               "arti": "paling tinggi"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 25,
@@ -530,6 +701,13 @@
             {
               "arab": "وَالْاُوْلٰىۗ",
               "arti": "dan dunia"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 46,
+              "end": 48
             }
           ]
         },
@@ -562,6 +740,28 @@
               "arab": "يَّخْشٰى ۗ ࣖ",
               "arti": "takut"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 22,
+              "end": 23
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 26,
+              "end": 31
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 34,
+              "end": 39
+            }
           ]
         },
         {
@@ -593,6 +793,18 @@
               "arab": "بَنٰىهَاۗ",
               "arti": "Dia telah membinanya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 4,
+              "end": 8
+            },
+            {
+              "class": "madd-wajib",
+              "start": 39,
+              "end": 41
+            }
           ]
         },
         {
@@ -612,7 +824,8 @@
               "arab": "فَسَوّٰىهَاۙ",
               "arti": "lalu Dia sempurnakannya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 29,
@@ -635,7 +848,8 @@
               "arab": "ضُحٰىهَاۖ",
               "arti": "paginya/siangnya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 30,
@@ -658,7 +872,8 @@
               "arab": "دَحٰىهَاۗ",
               "arti": "Dia haparkannya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 31,
@@ -681,6 +896,13 @@
               "arab": "وَمَرْعٰىهَاۖ",
               "arti": "dan padang rumput/tumbuh-tumbuhannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 19,
+              "end": 21
+            }
           ]
         },
         {
@@ -696,7 +918,8 @@
               "arab": "اَرْسٰىهَاۙ",
               "arti": "Dia pancangkannya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 33,
@@ -714,6 +937,18 @@
             {
               "arab": "وَلِاَنْعَامِكُمْۗ",
               "arti": "dan untuk binatang ternakmu"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 5,
+              "end": 7
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 8,
+              "end": 10
             }
           ]
         },
@@ -737,6 +972,23 @@
             {
               "arab": "الْكُبْرٰىۖ",
               "arti": "besar"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "ghunnah",
+              "start": 24,
+              "end": 26
+            },
+            {
+              "class": "qalqalah",
+              "start": 35,
+              "end": 36
             }
           ]
         },
@@ -765,6 +1017,13 @@
               "arab": "سَعٰىۙ",
               "arti": "ia telah kerjakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 24,
+              "end": 28
+            }
           ]
         },
         {
@@ -788,6 +1047,13 @@
               "arab": "يَّرٰى",
               "arti": "ia melihat"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 28,
+              "end": 33
+            }
           ]
         },
         {
@@ -807,6 +1073,18 @@
               "arab": "طَغٰىۖ",
               "arti": "melampui batas"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ikhfa",
+              "start": 11,
+              "end": 16
+            }
           ]
         },
         {
@@ -825,6 +1103,13 @@
             {
               "arab": "الدُّنْيَاۙ",
               "arti": "dunia"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 25,
+              "end": 29
             }
           ]
         },
@@ -848,6 +1133,13 @@
             {
               "arab": "الْمَأْوٰىۗ",
               "arti": "tempat tinggal"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
             }
           ]
         },
@@ -892,6 +1184,18 @@
               "arab": "الْهَوٰىۙ",
               "arti": "keinginan/hawa nafsu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ghunnah",
+              "start": 46,
+              "end": 48
+            }
           ]
         },
         {
@@ -914,6 +1218,18 @@
             {
               "arab": "الْمَأْوٰىۗ",
               "arti": "tempat tinggal"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ghunnah",
+              "start": 13,
+              "end": 15
             }
           ]
         },
@@ -942,7 +1258,8 @@
               "arab": "مُرْسٰىهَاۗ",
               "arti": "kedatangannya/terjadinya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 43,
@@ -965,6 +1282,18 @@
               "arab": "ذِكْرٰىهَاۗ",
               "arti": "mengingat/menyebut"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 9,
+              "end": 13
+            },
+            {
+              "class": "ikhfa",
+              "start": 16,
+              "end": 21
+            }
           ]
         },
         {
@@ -983,6 +1312,13 @@
             {
               "arab": "مُنْتَهٰىهَاۗ",
               "arti": "kesudahannya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 16,
+              "end": 20
             }
           ]
         },
@@ -1010,6 +1346,33 @@
             {
               "arab": "يَّخْشٰىهَاۗ",
               "arti": "ia takut kepadanya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 7,
+              "end": 10
+            },
+            {
+              "class": "ikhfa",
+              "start": 12,
+              "end": 16
+            },
+            {
+              "class": "ikhfa",
+              "start": 19,
+              "end": 23
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 28,
+              "end": 33
             }
           ]
         },
@@ -1054,6 +1417,18 @@
               "arab": "ضُحٰىهَا ࣖ",
               "arti": "pagi harinya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 44,
+              "end": 47
+            }
           ]
         }
       ]
@@ -1081,7 +1456,8 @@
               "arab": "وَتَوَلّٰىٓۙ",
               "arti": "dan dia berpaling"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 2,
@@ -1099,6 +1475,18 @@
             {
               "arab": "الْاَعْمٰىۗ",
               "arti": "seorang buta"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 2,
+              "end": 7
+            },
+            {
+              "class": "madd-wajib",
+              "start": 7,
+              "end": 9
             }
           ]
         },
@@ -1123,6 +1511,13 @@
               "arab": "يَزَّكّٰىٓۙ",
               "arti": "ia membersihkan diri"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 8,
+              "end": 9
+            }
           ]
         },
         {
@@ -1146,6 +1541,13 @@
               "arab": "الذِّكْرٰىۗ",
               "arti": "pengajaran"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 20,
+              "end": 24
+            }
           ]
         },
         {
@@ -1165,6 +1567,13 @@
               "arab": "اسْتَغْنٰىۙ",
               "arti": "merasa kaya/cukup"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            }
           ]
         },
         {
@@ -1183,6 +1592,13 @@
             {
               "arab": "تَصَدّٰىۗ",
               "arti": "menghadapi/layani"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 4,
+              "end": 8
             }
           ]
         },
@@ -1207,7 +1623,8 @@
               "arab": "يَزَّكّٰىۗ",
               "arti": "ia membersihkan diri"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 8,
@@ -1230,6 +1647,23 @@
               "arab": "يَسْعٰىۙ",
               "arti": "berjalan/bersegera"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ikhfa",
+              "start": 11,
+              "end": 16
+            },
+            {
+              "class": "madd-wajib",
+              "start": 16,
+              "end": 18
+            }
           ]
         },
         {
@@ -1245,7 +1679,8 @@
               "arab": "يَخْشٰىۙ",
               "arti": "ia takut"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 10,
@@ -1263,6 +1698,13 @@
             {
               "arab": "تَلَهّٰىۚ",
               "arti": "kamu mengabaikannya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 4,
+              "end": 8
             }
           ]
         },
@@ -1283,6 +1725,18 @@
               "arab": "تَذْكِرَةٌ ۚ",
               "arti": "peringatan/pengajaran"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 5,
+              "end": 8
+            },
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            }
           ]
         },
         {
@@ -1301,6 +1755,18 @@
             {
               "arab": "ذَكَرَهٗ ۘ",
               "arti": "ia mengingat/memperhatikannya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 4,
+              "end": 9
+            },
+            {
+              "class": "madd-wajib",
+              "start": 9,
+              "end": 11
             }
           ]
         },
@@ -1321,6 +1787,13 @@
               "arab": "مُّكَرَّمَةٍۙ",
               "arti": "dimuliakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 9,
+              "end": 14
+            }
           ]
         },
         {
@@ -1335,6 +1808,18 @@
             {
               "arab": "مُّطَهَّرَةٍ ۢ ۙ",
               "arti": "disucikan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 0,
+              "end": 2
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 11,
+              "end": 16
             }
           ]
         },
@@ -1351,7 +1836,8 @@
               "arab": "سَفَرَةٍۙ",
               "arti": "para utusan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 16,
@@ -1365,6 +1851,18 @@
             {
               "arab": "بَرَرَةٍۗ",
               "arti": "yang berbakti"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "iqlab",
+              "start": 5,
+              "end": 7
+            },
+            {
+              "class": "iqlab",
+              "start": 8,
+              "end": 10
             }
           ]
         },
@@ -1389,6 +1887,18 @@
               "arab": "اَكْفَرَهٗۗ",
               "arti": "kekafirannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 12,
+              "end": 16
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 22,
+              "end": 25
+            }
           ]
         },
         {
@@ -1412,7 +1922,8 @@
               "arab": "خَلَقَهٗۗ",
               "arti": "Dia menciptakannya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 19,
@@ -1436,6 +1947,18 @@
               "arab": "فَقَدَّرَهٗۗ",
               "arti": "lalu Dia menentukannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 2,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 8,
+              "end": 9
+            }
           ]
         },
         {
@@ -1456,6 +1979,13 @@
               "arab": "يَسَّرَهٗۙ",
               "arti": "Dia memudahkannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            }
           ]
         },
         {
@@ -1474,6 +2004,18 @@
             {
               "arab": "فَاَقْبَرَهٗۙ",
               "arti": "lalu Dia memasukkannya dalam kubur"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 20,
+              "end": 21
             }
           ]
         },
@@ -1497,6 +2039,23 @@
             {
               "arab": "اَنْشَرَهٗۗ",
               "arti": "Dia membangkitkan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-wajib",
+              "start": 14,
+              "end": 16
+            },
+            {
+              "class": "ikhfa",
+              "start": 21,
+              "end": 25
             }
           ]
         },
@@ -1525,6 +2084,23 @@
               "arab": "اَمَرَهٗۗ",
               "arti": "Dia perintahkan kepadanya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 9,
+              "end": 11
+            },
+            {
+              "class": "qalqalah",
+              "start": 16,
+              "end": 17
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 23,
+              "end": 26
+            }
           ]
         },
         {
@@ -1547,6 +2123,18 @@
             {
               "arab": "طَعَامِهٖٓ ۙ",
               "arti": "makanannya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 6,
+              "end": 10
+            },
+            {
+              "class": "ikhfa",
+              "start": 18,
+              "end": 22
             }
           ]
         },
@@ -1571,6 +2159,23 @@
               "arab": "صَبًّاۙ",
               "arti": "tercurah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 11,
+              "end": 12
+            },
+            {
+              "class": "madd-wajib",
+              "start": 22,
+              "end": 24
+            }
           ]
         },
         {
@@ -1594,6 +2199,18 @@
               "arab": "شَقًّاۙ",
               "arti": "belahan (sebaik-baiknya)"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 10,
+              "end": 11
+            }
           ]
         },
         {
@@ -1613,6 +2230,18 @@
               "arab": "حَبًّاۙ",
               "arti": "biji-bijian"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "iqlab",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "iqlab",
+              "start": 6,
+              "end": 8
+            }
           ]
         },
         {
@@ -1627,6 +2256,18 @@
             {
               "arab": "وَّقَضْبًاۙ",
               "arti": "dan sayur-sayuran"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 9
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 10,
+              "end": 12
             }
           ]
         },
@@ -1643,6 +2284,18 @@
               "arab": "وَّنَخْلًاۙ",
               "arti": "dan korma"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 11,
+              "end": 13
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 14,
+              "end": 16
+            }
           ]
         },
         {
@@ -1658,6 +2311,13 @@
               "arab": "غُلْبًا",
               "arti": "subur/lebat"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 7,
+              "end": 10
+            }
           ]
         },
         {
@@ -1672,6 +2332,18 @@
             {
               "arab": "وَّاَبًّا",
               "arti": "dan ruput-rumputan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 9,
+              "end": 14
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 15,
+              "end": 17
             }
           ]
         },
@@ -1692,6 +2364,18 @@
               "arab": "وَلِاَنْعَامِكُمْۗ",
               "arti": "dan bagi binatang ternakmu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 5,
+              "end": 7
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 8,
+              "end": 10
+            }
           ]
         },
         {
@@ -1710,6 +2394,18 @@
             {
               "arab": "الصَّاۤخَّةُ ۖ",
               "arti": "suara memekakan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 22,
+              "end": 24
             }
           ]
         },
@@ -1738,6 +2434,13 @@
               "arab": "اَخِيْهِۙ",
               "arti": "saudaranya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 34,
+              "end": 36
+            }
           ]
         },
         {
@@ -1753,6 +2456,18 @@
               "arab": "وَاَبِيْهِۙ",
               "arti": "dan bapaknya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 16,
+              "end": 18
+            }
           ]
         },
         {
@@ -1767,6 +2482,13 @@
             {
               "arab": "وَبَنِيْهِۗ",
               "arti": "dan anak-anaknya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 20,
+              "end": 22
             }
           ]
         },
@@ -1799,6 +2521,28 @@
               "arab": "يُّغْنِيْهِۗ",
               "arti": "menyibukkan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 13,
+              "end": 18
+            },
+            {
+              "class": "ikhfa",
+              "start": 35,
+              "end": 40
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 42,
+              "end": 47
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 52,
+              "end": 54
+            }
           ]
         },
         {
@@ -1818,6 +2562,18 @@
               "arab": "مُّسْفِرَةٌۙ",
               "arti": "gembira ria"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 6,
+              "end": 11
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 19,
+              "end": 24
+            }
           ]
         },
         {
@@ -1832,6 +2588,18 @@
             {
               "arab": "مُّسْتَبْشِرَةٌ ۚ",
               "arti": "gembira-ria"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 12
+            },
+            {
+              "class": "qalqalah",
+              "start": 17,
+              "end": 18
             }
           ]
         },
@@ -1856,6 +2624,13 @@
               "arab": "غَبَرَةٌۙ",
               "arti": "tertutup debu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 8,
+              "end": 13
+            }
           ]
         },
         {
@@ -1871,7 +2646,8 @@
               "arab": "قَتَرَةٌ ۗ",
               "arti": "kegelapan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 42,
@@ -1893,6 +2669,13 @@
             {
               "arab": "الْفَجَرَةُ ࣖ",
               "arti": "durhaka"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 3,
+              "end": 7
             }
           ]
         }
@@ -1925,7 +2708,8 @@
               "arab": "كُوِّرَتْۖ",
               "arti": "digulung"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 2,
@@ -1943,6 +2727,18 @@
             {
               "arab": "انْكَدَرَتْۖ",
               "arti": "berjatuhan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "ikhfa",
+              "start": 21,
+              "end": 25
             }
           ]
         },
@@ -1963,7 +2759,8 @@
               "arab": "سُيِّرَتْۖ",
               "arti": "dijalankan/dihancurkan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 4,
@@ -1982,7 +2779,8 @@
               "arab": "عُطِّلَتْۖ",
               "arti": "dibiarkan/ditinggalkan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 5,
@@ -2001,7 +2799,8 @@
               "arab": "حُشِرَتْۖ",
               "arti": "dikumpulkan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 6,
@@ -2020,7 +2819,8 @@
               "arab": "سُجِّرَتْۖ",
               "arti": "dijadikan meluap"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 7,
@@ -2038,6 +2838,13 @@
             {
               "arab": "زُوِّجَتْۖ",
               "arti": "dijodohkan/dipertemukan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
             }
           ]
         },
@@ -2058,7 +2865,8 @@
               "arab": "سُىِٕلَتْۖ",
               "arti": "ditanya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 9,
@@ -2076,6 +2884,23 @@
             {
               "arab": "قُتِلَتْۚ",
               "arti": "ia dibunuh"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "iqlab",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "iqlab",
+              "start": 12,
+              "end": 13
+            },
+            {
+              "class": "ikhfa",
+              "start": 13,
+              "end": 18
             }
           ]
         },
@@ -2096,7 +2921,8 @@
               "arab": "نُشِرَتْۖ",
               "arti": "disebarkan/dibuka"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 11,
@@ -2114,6 +2940,13 @@
             {
               "arab": "كُشِطَتْۖ",
               "arti": "dibuka/tabirnya/dilenyapkan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 15,
+              "end": 17
             }
           ]
         },
@@ -2134,7 +2967,8 @@
               "arab": "سُعِّرَتْۖ",
               "arti": "dinyalakan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 13,
@@ -2152,6 +2986,13 @@
             {
               "arab": "اُزْلِفَتْۖ",
               "arti": "didekatkan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 13,
+              "end": 15
             }
           ]
         },
@@ -2176,6 +3017,18 @@
               "arab": "اَحْضَرَتْۗ",
               "arti": "ia sediakan/kerjakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 13,
+              "end": 18
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 19,
+              "end": 22
+            }
           ]
         },
         {
@@ -2195,6 +3048,23 @@
               "arab": "بِالْخُنَّسِۙ",
               "arti": "dengan bintang-bintang"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            },
+            {
+              "class": "ghunnah",
+              "start": 23,
+              "end": 25
+            }
           ]
         },
         {
@@ -2209,6 +3079,13 @@
             {
               "arab": "الْكُنَّسِۙ",
               "arti": "berlindung/terbenam"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 16,
+              "end": 18
             }
           ]
         },
@@ -2229,7 +3106,8 @@
               "arab": "عَسْعَسَۙ",
               "arti": "hampir habis/pergi"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 18,
@@ -2247,6 +3125,13 @@
             {
               "arab": "تَنَفَّسَۙ",
               "arti": "menyingsing/mulai terang"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 7,
+              "end": 8
             }
           ]
         },
@@ -2270,6 +3155,23 @@
             {
               "arab": "كَرِيْمٍۙ",
               "arti": "mulia"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ikhfa",
+              "start": 23,
+              "end": 28
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 30,
+              "end": 32
             }
           ]
         },
@@ -2302,6 +3204,18 @@
               "arab": "مَكِيْنٍۙ",
               "arti": "kedudukan tinggi"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 15,
+              "end": 19
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 38,
+              "end": 40
+            }
           ]
         },
         {
@@ -2321,6 +3235,28 @@
               "arab": "اَمِيْنٍۗ",
               "arti": "dipercaya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 0,
+              "end": 2
+            },
+            {
+              "class": "ikhfa",
+              "start": 6,
+              "end": 11
+            },
+            {
+              "class": "ghunnah",
+              "start": 11,
+              "end": 13
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 19,
+              "end": 21
+            }
           ]
         },
         {
@@ -2339,6 +3275,23 @@
             {
               "arab": "بِمَجْنُوْنٍۚ",
               "arti": "orang gila"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa-syafawi",
+              "start": 15,
+              "end": 20
+            },
+            {
+              "class": "qalqalah",
+              "start": 22,
+              "end": 23
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 26,
+              "end": 28
             }
           ]
         },
@@ -2362,6 +3315,18 @@
             {
               "arab": "الْمُبِيْنِۚ",
               "arti": "nyata/terang"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 6,
+              "end": 7
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 35,
+              "end": 37
             }
           ]
         },
@@ -2390,6 +3355,13 @@
               "arab": "بِضَنِيْنٍۚ",
               "arti": "dengan kikir"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 33,
+              "end": 35
+            }
           ]
         },
         {
@@ -2417,6 +3389,18 @@
               "arab": "رَّجِيْمٍۚ",
               "arti": "terkutuk"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 26,
+              "end": 31
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 34,
+              "end": 36
+            }
           ]
         },
         {
@@ -2432,6 +3416,13 @@
             {
               "arab": "تَذْهَبُوْنَۗ",
               "arti": "kamu pergi"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 17,
+              "end": 19
             }
           ]
         },
@@ -2460,6 +3451,18 @@
               "arab": "لِّلْعٰلَمِيْنَۙ",
               "arti": "bagi semesta alam"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 21,
+              "end": 26
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 35,
+              "end": 37
+            }
           ]
         },
         {
@@ -2486,6 +3489,33 @@
             {
               "arab": "يَّسْتَقِيْمَۗ",
               "arti": "menempuh jalan yang lurus"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 4,
+              "end": 9
+            },
+            {
+              "class": "madd-wajib",
+              "start": 9,
+              "end": 11
+            },
+            {
+              "class": "ikhfa",
+              "start": 16,
+              "end": 20
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 25,
+              "end": 30
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 37,
+              "end": 39
             }
           ]
         },
@@ -2526,6 +3556,33 @@
               "arab": "الْعٰلَمِيْنَ ࣖ",
               "arti": "semesta alam"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 24,
+              "end": 27
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 29,
+              "end": 34
+            },
+            {
+              "class": "madd-wajib",
+              "start": 37,
+              "end": 39
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 65,
+              "end": 67
+            }
           ]
         }
       ]
@@ -2557,6 +3614,18 @@
               "arab": "انْفَطَرَتْۙ",
               "arti": "terbelah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ikhfa",
+              "start": 19,
+              "end": 23
+            }
           ]
         },
         {
@@ -2575,6 +3644,13 @@
             {
               "arab": "انْتَثَرَتْۙ",
               "arti": "jatuh bertaburan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 22,
+              "end": 26
             }
           ]
         },
@@ -2595,7 +3671,8 @@
               "arab": "فُجِّرَتْۙ",
               "arti": "dijadikan meluap"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 4,
@@ -2614,7 +3691,8 @@
               "arab": "بُعْثِرَتْۙ",
               "arti": "di bongkar"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 5,
@@ -2640,6 +3718,13 @@
             {
               "arab": "وَاَخَّرَتْۗ",
               "arti": "dan ditinggalkan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 13,
+              "end": 18
             }
           ]
         },
@@ -2672,6 +3757,23 @@
               "arab": "الْكَرِيْمِۙ",
               "arti": "Mulia/Pemurah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 0,
+              "end": 3
+            },
+            {
+              "class": "ikhfa",
+              "start": 17,
+              "end": 21
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 54,
+              "end": 56
+            }
           ]
         },
         {
@@ -2695,7 +3797,8 @@
               "arab": "فَعَدَلَكَۙ",
               "arti": "lalu Dia menjadikan kamu seimbang"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 8,
@@ -2726,6 +3829,23 @@
               "arab": "رَكَّبَكَۗ",
               "arti": "Dia menyusunmu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 2,
+              "end": 6
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 18,
+              "end": 23
+            },
+            {
+              "class": "madd-wajib",
+              "start": 28,
+              "end": 30
+            }
           ]
         },
         {
@@ -2749,6 +3869,13 @@
               "arab": "بِالدِّيْنِۙ",
               "arti": "pada hari pembalasan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 33,
+              "end": 35
+            }
           ]
         },
         {
@@ -2768,6 +3895,18 @@
               "arab": "لَحٰفِظِيْنَۙ",
               "arti": "sungguh ada penjaga"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 27,
+              "end": 29
+            }
           ]
         },
         {
@@ -2782,6 +3921,23 @@
             {
               "arab": "كٰتِبِيْنَۙ",
               "arti": "yang mencatat"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 5,
+              "end": 7
+            },
+            {
+              "class": "ikhfa",
+              "start": 8,
+              "end": 10
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 15,
+              "end": 17
             }
           ]
         },
@@ -2801,6 +3957,13 @@
             {
               "arab": "تَفْعَلُوْنَ",
               "arti": "kamu kerjakan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 25,
+              "end": 27
             }
           ]
         },
@@ -2825,6 +3988,23 @@
               "arab": "نَعِيْمٍۙ",
               "arti": "kesenangan/kenikmatan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 11,
+              "end": 12
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 30,
+              "end": 32
+            }
           ]
         },
         {
@@ -2848,6 +4028,18 @@
               "arab": "جَحِيْمٍ",
               "arti": "neraka"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 5,
+              "end": 7
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 32,
+              "end": 34
+            }
           ]
         },
         {
@@ -2866,6 +4058,13 @@
             {
               "arab": "الدِّيْنِ",
               "arti": "pembalasan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 26,
+              "end": 28
             }
           ]
         },
@@ -2889,6 +4088,18 @@
             {
               "arab": "بِغَاۤىِٕبِيْنَۗ",
               "arti": "dengan gaib/meloloskan diri"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 23,
+              "end": 26
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 30,
+              "end": 32
             }
           ]
         },
@@ -2916,6 +4127,23 @@
             {
               "arab": "الدِّيْنِۙ",
               "arti": "pembalasan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 33,
+              "end": 35
             }
           ]
         },
@@ -2947,6 +4175,28 @@
             {
               "arab": "الدِّيْنِۗ",
               "arti": "pembalasan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 8,
+              "end": 11
+            },
+            {
+              "class": "qalqalah",
+              "start": 13,
+              "end": 14
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 37,
+              "end": 39
             }
           ]
         },
@@ -2991,6 +4241,33 @@
               "arab": "لِّلّٰهِ ࣖ",
               "arti": "bagi Allah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 24,
+              "end": 29
+            },
+            {
+              "class": "ikhfa",
+              "start": 34,
+              "end": 39
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 41,
+              "end": 44
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 46,
+              "end": 48
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 68,
+              "end": 73
+            }
           ]
         }
       ]
@@ -3017,6 +4294,18 @@
             {
               "arab": "لِّلْمُطَفِّفِيْنَۙ",
               "arti": "bagi orang-orang yang curang"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 4,
+              "end": 9
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 21,
+              "end": 23
             }
           ]
         },
@@ -3049,6 +4338,18 @@
               "arab": "يَسْتَوْفُوْنَۖ",
               "arti": "mereka minta dipenuhi"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 37,
+              "end": 39
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 54,
+              "end": 56
+            }
           ]
         },
         {
@@ -3075,6 +4376,13 @@
             {
               "arab": "يُخْسِرُوْنَۗ",
               "arti": "mengurangi"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 47,
+              "end": 49
             }
           ]
         },
@@ -3103,6 +4411,38 @@
               "arab": "مَّبْعُوْثُوْنَۙ",
               "arti": "orang-orang yang dibangkitkan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "madd-wajib",
+              "start": 17,
+              "end": 21
+            },
+            {
+              "class": "ghunnah",
+              "start": 28,
+              "end": 30
+            },
+            {
+              "class": "idgham-mimi",
+              "start": 33,
+              "end": 38
+            },
+            {
+              "class": "qalqalah",
+              "start": 39,
+              "end": 40
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 47,
+              "end": 49
+            }
           ]
         },
         {
@@ -3117,6 +4457,13 @@
             {
               "arab": "عَظِيْمٍۙ",
               "arti": "yang besar"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 13,
+              "end": 15
             }
           ]
         },
@@ -3144,6 +4491,18 @@
             {
               "arab": "الْعٰلَمِيْنَۗ",
               "arti": "semesta alam"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 19,
+              "end": 21
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 43,
+              "end": 45
             }
           ]
         },
@@ -3177,6 +4536,23 @@
               "arab": "سِجِّيْنٍۗ",
               "arti": "sijjin"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 5,
+              "end": 8
+            },
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 45,
+              "end": 47
+            }
           ]
         },
         {
@@ -3200,6 +4576,23 @@
               "arab": "سِجِّيْنٌۗ",
               "arti": "sijjin"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 26,
+              "end": 28
+            }
           ]
         },
         {
@@ -3214,6 +4607,18 @@
             {
               "arab": "مَّرْقُوْمٌۗ",
               "arti": "tertulis"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 4,
+              "end": 9
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 14,
+              "end": 16
             }
           ]
         },
@@ -3233,6 +4638,23 @@
             {
               "arab": "لِّلْمُكَذِّبِيْنَۙ",
               "arti": "bagi orang-orang yang mendustakan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 4,
+              "end": 9
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 17,
+              "end": 22
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 34,
+              "end": 36
             }
           ]
         },
@@ -3256,6 +4678,13 @@
             {
               "arab": "الدِّيْنِۗ",
               "arti": "pembalasan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 39,
+              "end": 41
             }
           ]
         },
@@ -3292,6 +4721,18 @@
               "arab": "اَثِيْمٍۙ",
               "arti": "orang yang berbuat dosa"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 18,
+              "end": 22
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 48,
+              "end": 50
+            }
           ]
         },
         {
@@ -3326,6 +4767,13 @@
             {
               "arab": "الْاَوَّلِيْنَۗ",
               "arti": "orang-orang dahulu"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 61,
+              "end": 63
             }
           ]
         },
@@ -3366,6 +4814,18 @@
               "arab": "يَكْسِبُوْنَ",
               "arti": "mereka usahakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-mimi",
+              "start": 35,
+              "end": 40
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 60,
+              "end": 62
+            }
           ]
         },
         {
@@ -3398,6 +4858,33 @@
               "arab": "لَّمَحْجُوْبُوْنَۗ",
               "arti": "benar-benar tertutup"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 5,
+              "end": 8
+            },
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 20,
+              "end": 25
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 43,
+              "end": 48
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 59,
+              "end": 61
+            }
           ]
         },
         {
@@ -3420,6 +4907,23 @@
             {
               "arab": "الْجَحِيْمِۗ",
               "arti": "neraka"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ghunnah",
+              "start": 8,
+              "end": 10
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 33,
+              "end": 35
             }
           ]
         },
@@ -3456,6 +4960,28 @@
               "arab": "تُكَذِّبُوْنَۗ",
               "arti": "kamu mendustakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ikhfa",
+              "start": 31,
+              "end": 35
+            },
+            {
+              "class": "ikhfa-syafawi",
+              "start": 35,
+              "end": 40
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 52,
+              "end": 54
+            }
           ]
         },
         {
@@ -3488,6 +5014,28 @@
               "arab": "عِلِّيِّيْنَۗ",
               "arti": "illiyyin"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 5,
+              "end": 8
+            },
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "qalqalah",
+              "start": 26,
+              "end": 27
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 49,
+              "end": 51
+            }
           ]
         },
         {
@@ -3511,6 +5059,23 @@
               "arab": "عِلِّيُّوْنَۗ",
               "arti": "illiyyin"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 29,
+              "end": 31
+            }
           ]
         },
         {
@@ -3526,6 +5091,18 @@
               "arab": "مَّرْقُوْمٌۙ",
               "arti": "tertulis"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 4,
+              "end": 9
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 14,
+              "end": 16
+            }
           ]
         },
         {
@@ -3540,6 +5117,13 @@
             {
               "arab": "الْمُقَرَّبُوْنَۗ",
               "arti": "(mailaikat) yang didekatkan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 24,
+              "end": 26
             }
           ]
         },
@@ -3564,6 +5148,23 @@
               "arab": "نَعِيْمٍۙ",
               "arti": "kenikmatan/kesenangan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 11,
+              "end": 12
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 30,
+              "end": 32
+            }
           ]
         },
         {
@@ -3582,6 +5183,23 @@
             {
               "arab": "يَنْظُرُوْنَۙ",
               "arti": "mereka melihat/memandang"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 13,
+              "end": 16
+            },
+            {
+              "class": "ikhfa",
+              "start": 23,
+              "end": 27
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 29,
+              "end": 31
             }
           ]
         },
@@ -3610,6 +5228,18 @@
               "arab": "النَّعِيْمِۚ",
               "arti": "kesenangan/kenikmatan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 38,
+              "end": 40
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 43,
+              "end": 45
+            }
           ]
         },
         {
@@ -3632,6 +5262,23 @@
             {
               "arab": "مَّخْتُوْمٍۙ",
               "arti": "dicap/dilak"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 13,
+              "end": 18
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 23,
+              "end": 28
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 33,
+              "end": 35
             }
           ]
         },
@@ -3664,6 +5311,23 @@
               "arab": "الْمُتَنٰفِسُوْنَۗ",
               "arti": "orang-orang yang berlomba"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 13,
+              "end": 15
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 16,
+              "end": 18
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 60,
+              "end": 62
+            }
           ]
         },
         {
@@ -3682,6 +5346,18 @@
             {
               "arab": "تَسْنِيْمٍۙ",
               "arti": "tasnim"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 14,
+              "end": 19
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 23,
+              "end": 25
             }
           ]
         },
@@ -3705,6 +5381,23 @@
             {
               "arab": "الْمُقَرَّبُوْنَۗ",
               "arti": "orang-orang yang didekatkan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 9
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 36,
+              "end": 38
             }
           ]
         },
@@ -3745,6 +5438,23 @@
               "arab": "يَضْحَكُوْنَۖ",
               "arti": "menertawakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 19,
+              "end": 20
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 72,
+              "end": 74
+            }
           ]
         },
         {
@@ -3767,6 +5477,13 @@
             {
               "arab": "يَتَغَامَزُوْنَۖ",
               "arti": "mereka saling mengedipkan mata"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 35,
+              "end": 37
             }
           ]
         },
@@ -3799,6 +5516,33 @@
               "arab": "فَكِهِيْنَۖ",
               "arti": "riang gembira"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 9,
+              "end": 13
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 17,
+              "end": 20
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 24,
+              "end": 29
+            },
+            {
+              "class": "ikhfa",
+              "start": 41,
+              "end": 45
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 59,
+              "end": 61
+            }
           ]
         },
         {
@@ -3830,6 +5574,28 @@
               "arab": "لَضَاۤلُّوْنَۙ",
               "arti": "orang-orang sesat"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 24,
+              "end": 27
+            },
+            {
+              "class": "ghunnah",
+              "start": 31,
+              "end": 33
+            },
+            {
+              "class": "madd-wajib",
+              "start": 42,
+              "end": 44
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 56,
+              "end": 58
+            }
           ]
         },
         {
@@ -3852,6 +5618,18 @@
             {
               "arab": "حٰفِظِيْنَۗ",
               "arti": "penjaga-penjaga"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 36,
+              "end": 38
             }
           ]
         },
@@ -3884,6 +5662,13 @@
               "arab": "يَضْحَكُوْنَۙ",
               "arti": "menertawakan mereka"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 58,
+              "end": 60
+            }
           ]
         },
         {
@@ -3902,6 +5687,23 @@
             {
               "arab": "يَنْظُرُوْنَۗ",
               "arti": "mereka memandang/melihat"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 13,
+              "end": 16
+            },
+            {
+              "class": "ikhfa",
+              "start": 23,
+              "end": 27
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 29,
+              "end": 31
             }
           ]
         },
@@ -3934,6 +5736,13 @@
               "arab": "يَفْعَلُوْنَ ࣖ",
               "arti": "mereka kerjakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 46,
+              "end": 48
+            }
           ]
         }
       ]
@@ -3965,6 +5774,18 @@
               "arab": "انْشَقَّتْۙ",
               "arti": "terbelah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ikhfa",
+              "start": 19,
+              "end": 23
+            }
           ]
         },
         {
@@ -3984,7 +5805,8 @@
               "arab": "وَحُقَّتْۙ",
               "arti": "dan ia semestinya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 3,
@@ -4003,7 +5825,8 @@
               "arab": "مُدَّتْۙ",
               "arti": "dipanjangkan/diratakan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 4,
@@ -4026,7 +5849,8 @@
               "arab": "وَتَخَلَّتْۙ",
               "arti": "dan ia menjadi sunyi/kosong"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 5,
@@ -4045,7 +5869,8 @@
               "arab": "وَحُقَّتْۗ",
               "arti": "dan ia semestinya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 6,
@@ -4085,6 +5910,43 @@
               "arab": "فَمُلٰقِيْهِۚ",
               "arti": "maka menemuinya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 0,
+              "end": 3
+            },
+            {
+              "class": "ikhfa",
+              "start": 17,
+              "end": 21
+            },
+            {
+              "class": "ghunnah",
+              "start": 27,
+              "end": 29
+            },
+            {
+              "class": "qalqalah",
+              "start": 57,
+              "end": 58
+            },
+            {
+              "class": "ikhfa",
+              "start": 59,
+              "end": 61
+            },
+            {
+              "class": "ikhfa",
+              "start": 62,
+              "end": 64
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 71,
+              "end": 73
+            }
           ]
         },
         {
@@ -4112,6 +5974,13 @@
               "arab": "بِيَمِيْنِهٖۙ",
               "arti": "sebelah kanannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            }
           ]
         },
         {
@@ -4135,6 +6004,18 @@
               "arab": "يَّسِيْرًاۙ",
               "arti": "mudah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 24,
+              "end": 26
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 27,
+              "end": 29
+            }
           ]
         },
         {
@@ -4157,6 +6038,18 @@
             {
               "arab": "مَسْرُوْرًاۗ",
               "arti": "dengan gembira"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 5,
+              "end": 9
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 16,
+              "end": 21
             }
           ]
         },
@@ -4189,6 +6082,18 @@
               "arab": "ظَهْرِهٖۙ",
               "arti": "punggungnya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "madd-wajib",
+              "start": 36,
+              "end": 38
+            }
           ]
         },
         {
@@ -4208,6 +6113,13 @@
               "arab": "ثُبُوْرًاۙ",
               "arti": "kebinasaan/kecelakaan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 11,
+              "end": 12
+            }
           ]
         },
         {
@@ -4223,7 +6135,8 @@
               "arab": "سَعِيْرًاۗ",
               "arti": "api yang menyala-nyala"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 13,
@@ -4249,6 +6162,18 @@
             {
               "arab": "مَسْرُوْرًاۗ",
               "arti": "bergembira"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 16,
+              "end": 20
             }
           ]
         },
@@ -4276,6 +6201,33 @@
             {
               "arab": "يَّحُوْرَ ۛ",
               "arti": "dia akan kembali"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 16,
+              "end": 21
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 22,
+              "end": 27
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 30,
+              "end": 32
             }
           ]
         },
@@ -4308,6 +6260,13 @@
               "arab": "بَصِيْرًاۗ",
               "arti": "melihat"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 9,
+              "end": 11
+            }
           ]
         },
         {
@@ -4326,6 +6285,18 @@
             {
               "arab": "بِالشَّفَقِۙ",
               "arti": "dengan cahaya merah di waktu senja"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
             }
           ]
         },
@@ -4346,7 +6317,8 @@
               "arab": "وَسَقَۙ",
               "arti": "menyelubungi"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 18,
@@ -4365,7 +6337,8 @@
               "arab": "اتَّسَقَۙ",
               "arti": "sempurna terang"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 19,
@@ -4389,6 +6362,18 @@
               "arab": "طَبَقٍۗ",
               "arti": "setingkat"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "ikhfa",
+              "start": 24,
+              "end": 29
+            }
           ]
         },
         {
@@ -4411,6 +6396,13 @@
             {
               "arab": "يُؤْمِنُوْنَۙ",
               "arti": "mereka beriman"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 25,
+              "end": 27
             }
           ]
         },
@@ -4443,6 +6435,13 @@
               "arab": "يَسْجُدُوْنَ ۗ ۩",
               "arti": "sujud"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 50,
+              "end": 52
+            }
           ]
         },
         {
@@ -4465,6 +6464,13 @@
             {
               "arab": "يُكَذِّبُوْنَۖ",
               "arti": "mereka mendustakan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 35,
+              "end": 37
             }
           ]
         },
@@ -4489,6 +6495,13 @@
               "arab": "يُوْعُوْنَۖ",
               "arti": "mereka kumpulkan/simpan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 31,
+              "end": 33
+            }
           ]
         },
         {
@@ -4507,6 +6520,18 @@
             {
               "arab": "اَلِيْمٍۙ",
               "arti": "pedih"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa-syafawi",
+              "start": 11,
+              "end": 16
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 28,
+              "end": 30
             }
           ]
         },
@@ -4551,6 +6576,18 @@
               "arab": "مَمْنُوْنٍ ࣖ",
               "arti": "terputus-putus"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 60,
+              "end": 61
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 78,
+              "end": 80
+            }
           ]
         }
       ]
@@ -4582,6 +6619,18 @@
               "arab": "الْبُرُوْجِۙ",
               "arti": "gugusan bintang-bintang"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 9,
+              "end": 11
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 27,
+              "end": 29
+            }
           ]
         },
         {
@@ -4597,6 +6646,13 @@
               "arab": "الْمَوْعُوْدِۙ",
               "arti": "dijanjikan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 21,
+              "end": 23
+            }
           ]
         },
         {
@@ -4611,6 +6667,18 @@
             {
               "arab": "وَّمَشْهُوْدٍۗ",
               "arti": "dan yang disaksikan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 12
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 19,
+              "end": 21
             }
           ]
         },
@@ -4631,6 +6699,13 @@
               "arab": "الْاُخْدُوْدِۙ",
               "arti": "pembuat parit"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 25,
+              "end": 27
+            }
           ]
         },
         {
@@ -4649,6 +6724,18 @@
             {
               "arab": "الْوَقُوْدِۙ",
               "arti": "kayu bakar"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 22,
+              "end": 24
             }
           ]
         },
@@ -4672,6 +6759,13 @@
             {
               "arab": "قُعُوْدٌۙ",
               "arti": "duduk"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 24,
+              "end": 26
             }
           ]
         },
@@ -4703,6 +6797,13 @@
             {
               "arab": "شُهُوْدٌ  ۗ",
               "arti": "menyaksikan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 53,
+              "end": 55
             }
           ]
         },
@@ -4746,6 +6847,23 @@
             {
               "arab": "الْحَمِيْدِۙ",
               "arti": "Maha Terpuji"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 30,
+              "end": 33
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 35,
+              "end": 40
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 80,
+              "end": 82
             }
           ]
         },
@@ -4793,6 +6911,18 @@
             {
               "arab": "شَهِيْدٌ  ۗ",
               "arti": "Maha Menyaksikan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 72,
+              "end": 77
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 79,
+              "end": 81
             }
           ]
         },
@@ -4857,6 +6987,28 @@
               "arab": "الْحَرِيْقِۗ",
               "arti": "membakar"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ghunnah",
+              "start": 60,
+              "end": 62
+            },
+            {
+              "class": "ghunnah",
+              "start": 102,
+              "end": 104
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 132,
+              "end": 134
+            }
           ]
         },
         {
@@ -4920,6 +7072,38 @@
               "arab": "الْكَبِيْرُۗ",
               "arti": "besar"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ghunnah",
+              "start": 59,
+              "end": 61
+            },
+            {
+              "class": "ikhfa",
+              "start": 62,
+              "end": 67
+            },
+            {
+              "class": "qalqalah",
+              "start": 67,
+              "end": 68
+            },
+            {
+              "class": "ikhfa",
+              "start": 76,
+              "end": 81
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 128,
+              "end": 130
+            }
           ]
         },
         {
@@ -4942,6 +7126,23 @@
             {
               "arab": "لَشَدِيْدٌ ۗ",
               "arti": "benar-benar/sangat keras"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 8,
+              "end": 9
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 27,
+              "end": 29
             }
           ]
         },
@@ -4966,6 +7167,23 @@
               "arab": "وَيُعِيْدُۚ",
               "arti": "dan Dia mengulangi"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 15,
+              "end": 16
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 28,
+              "end": 30
+            }
           ]
         },
         {
@@ -4984,6 +7202,13 @@
             {
               "arab": "الْوَدُوْدُۙ",
               "arti": "Maha Pengasih"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 26,
+              "end": 28
             }
           ]
         },
@@ -5004,6 +7229,13 @@
               "arab": "الْمَجِيْدُۙ",
               "arti": "maha Terpuji/Mulia"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 21,
+              "end": 23
+            }
           ]
         },
         {
@@ -5022,6 +7254,18 @@
             {
               "arab": "يُرِيْدُۗ",
               "arti": "yang dikehendaki"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 6,
+              "end": 11
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 20,
+              "end": 22
             }
           ]
         },
@@ -5046,6 +7290,13 @@
               "arab": "الْجُنُوْدِۙ",
               "arti": "bala tentara"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 29,
+              "end": 31
+            }
           ]
         },
         {
@@ -5060,6 +7311,13 @@
             {
               "arab": "وَثَمُوْدَۗ",
               "arti": "dan Samud"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 17,
+              "end": 19
             }
           ]
         },
@@ -5088,6 +7346,13 @@
               "arab": "تَكْذِيْبٍۙ",
               "arti": "kedustaan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 37,
+              "end": 39
+            }
           ]
         },
         {
@@ -5110,6 +7375,28 @@
             {
               "arab": "مُّحِيْطٌۚ",
               "arti": "meliputi/mengepung"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 13,
+              "end": 18
+            },
+            {
+              "class": "madd-wajib",
+              "start": 21,
+              "end": 24
+            },
+            {
+              "class": "idgham-mimi",
+              "start": 28,
+              "end": 33
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 36,
+              "end": 38
             }
           ]
         },
@@ -5134,6 +7421,18 @@
               "arab": "مَّجِيْدٌۙ",
               "arti": "agung/mulia"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 16,
+              "end": 21
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 24,
+              "end": 26
+            }
           ]
         },
         {
@@ -5152,6 +7451,18 @@
             {
               "arab": "مَّحْفُوْظٍ ࣖ",
               "arti": "terpelihara"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 9,
+              "end": 14
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 19,
+              "end": 21
             }
           ]
         }
@@ -5180,6 +7491,13 @@
               "arab": "وَالطَّارِقِۙ",
               "arti": "dan yang datang di malam hari"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 9,
+              "end": 11
+            }
           ]
         },
         {
@@ -5203,6 +7521,18 @@
               "arab": "الطَّارِقُۙ",
               "arti": "yang datang dimalam hari"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            }
           ]
         },
         {
@@ -5217,6 +7547,18 @@
             {
               "arab": "الثَّاقِبُۙ",
               "arti": "cemerlang/menembus"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 5,
+              "end": 6
             }
           ]
         },
@@ -5249,6 +7591,23 @@
               "arab": "حَافِظٌۗ",
               "arti": "penjaga"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 2,
+              "end": 7
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 15,
+              "end": 20
+            },
+            {
+              "class": "ghunnah",
+              "start": 21,
+              "end": 23
+            }
           ]
         },
         {
@@ -5272,6 +7631,23 @@
               "arab": "خُلِقَ",
               "arti": "ia diciptakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 6,
+              "end": 10
+            },
+            {
+              "class": "ikhfa",
+              "start": 18,
+              "end": 22
+            },
+            {
+              "class": "ghunnah",
+              "start": 26,
+              "end": 28
+            }
           ]
         },
         {
@@ -5294,6 +7670,23 @@
             {
               "arab": "دَافِقٍۙ",
               "arti": "terpancar"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 9,
+              "end": 14
+            },
+            {
+              "class": "madd-wajib",
+              "start": 15,
+              "end": 17
+            },
+            {
+              "class": "ikhfa",
+              "start": 17,
+              "end": 22
             }
           ]
         },
@@ -5322,6 +7715,23 @@
               "arab": "وَالتَّرَاۤىِٕبِۗ",
               "arti": "dan tulang dada"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "iqlab",
+              "start": 12,
+              "end": 14
+            },
+            {
+              "class": "iqlab",
+              "start": 15,
+              "end": 17
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 42,
+              "end": 47
+            }
           ]
         },
         {
@@ -5345,6 +7755,18 @@
               "arab": "لَقَادِرٌۗ",
               "arti": "benar-benar berkuasa"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 16,
+              "end": 17
+            }
           ]
         },
         {
@@ -5363,6 +7785,18 @@
             {
               "arab": "السَّرَاۤىِٕرُۙ",
               "arti": "rahasia-rahasia"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 22,
+              "end": 27
             }
           ]
         },
@@ -5395,6 +7829,18 @@
               "arab": "نَاصِرٍۗ",
               "arti": "seorang penolong"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 13,
+              "end": 18
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 21,
+              "end": 26
+            }
           ]
         },
         {
@@ -5415,6 +7861,18 @@
               "arab": "الرَّجْعِۙ",
               "arti": "air/hujan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 9,
+              "end": 11
+            },
+            {
+              "class": "qalqalah",
+              "start": 25,
+              "end": 26
+            }
           ]
         },
         {
@@ -5433,6 +7891,13 @@
             {
               "arab": "الصَّدْعِۙ",
               "arti": "tumbuh-tumbuhan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 23,
+              "end": 24
             }
           ]
         },
@@ -5453,6 +7918,18 @@
               "arab": "فَصْلٌۙ",
               "arti": "terpisah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ikhfa",
+              "start": 14,
+              "end": 19
+            }
           ]
         },
         {
@@ -5472,7 +7949,8 @@
               "arab": "بِالْهَزْلِۗ",
               "arti": "dengan sia-sia/senda gurau"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 15,
@@ -5491,6 +7969,13 @@
               "arab": "كَيْدًاۙ",
               "arti": "tipu daya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            }
           ]
         },
         {
@@ -5506,7 +7991,8 @@
               "arab": "كَيْدًاۖ",
               "arti": "tipu daya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 17,
@@ -5529,7 +8015,8 @@
               "arab": "رُوَيْدًا ࣖ",
               "arti": "sedikit/sebentar"
             }
-          ]
+          ],
+          "tajwid": []
         }
       ]
     },
@@ -5564,7 +8051,8 @@
               "arab": "الْاَعْلَىۙ",
               "arti": "Maha Tinggi"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 2,
@@ -5583,7 +8071,8 @@
               "arab": "فَسَوّٰىۖ",
               "arti": "lalu Dia menyempurnakan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 3,
@@ -5602,7 +8091,8 @@
               "arab": "فَهَدٰىۖ",
               "arti": "lalu Dia memberi petunjuk"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 4,
@@ -5620,6 +8110,13 @@
             {
               "arab": "الْمَرْعٰىۖ",
               "arti": "rumput-rumputan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 8,
+              "end": 12
             }
           ]
         },
@@ -5640,6 +8137,13 @@
               "arab": "اَحْوٰىۖ",
               "arti": "kehitam-hitaman"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 15,
+              "end": 17
+            }
           ]
         },
         {
@@ -5658,6 +8162,18 @@
             {
               "arab": "تَنْسٰىٓ  ۖ",
               "arti": "kamu lupa"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 4,
+              "end": 5
+            },
+            {
+              "class": "ikhfa",
+              "start": 21,
+              "end": 25
             }
           ]
         },
@@ -5702,6 +8218,18 @@
               "arab": "يَخْفٰىۗ",
               "arti": "tersembunyi"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ghunnah",
+              "start": 29,
+              "end": 31
+            }
           ]
         },
         {
@@ -5717,7 +8245,8 @@
               "arab": "لِلْيُسْرٰىۖ",
               "arti": "untuk kemudahan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 9,
@@ -5740,6 +8269,13 @@
               "arab": "الذِّكْرٰىۗ",
               "arti": "peringatan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 12,
+              "end": 17
+            }
           ]
         },
         {
@@ -5759,6 +8295,13 @@
               "arab": "يَّخْشٰىۙ",
               "arti": "ia takut"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 15,
+              "end": 20
+            }
           ]
         },
         {
@@ -5773,6 +8316,13 @@
             {
               "arab": "الْاَشْقَىۙ",
               "arti": "orang yang celaka"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 8,
+              "end": 10
             }
           ]
         },
@@ -5796,6 +8346,18 @@
             {
               "arab": "الْكُبْرٰىۚ",
               "arti": "yang besar"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 19,
+              "end": 21
+            },
+            {
+              "class": "qalqalah",
+              "start": 31,
+              "end": 32
             }
           ]
         },
@@ -5828,6 +8390,13 @@
               "arab": "يَحْيٰىۗ",
               "arti": "ia hidup"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            }
           ]
         },
         {
@@ -5850,6 +8419,18 @@
             {
               "arab": "تَزَكّٰىۙ",
               "arti": "dia membersihkan diri"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 2,
+              "end": 3
+            },
+            {
+              "class": "ikhfa",
+              "start": 16,
+              "end": 21
             }
           ]
         },
@@ -5874,7 +8455,8 @@
               "arab": "فَصَلّٰىۗ",
               "arti": "dan dia mendirikan sholat"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 16,
@@ -5897,6 +8479,13 @@
               "arab": "الدُّنْيَاۖ",
               "arti": "dunia"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 34,
+              "end": 38
+            }
           ]
         },
         {
@@ -5915,6 +8504,18 @@
             {
               "arab": "وَّاَبْقٰىۗ",
               "arti": "dan lebih kekal"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 18,
+              "end": 23
+            },
+            {
+              "class": "qalqalah",
+              "start": 26,
+              "end": 27
             }
           ]
         },
@@ -5943,6 +8544,18 @@
               "arab": "الْاُوْلٰىۙ",
               "arti": "terdahulu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 33,
+              "end": 35
+            }
           ]
         },
         {
@@ -5961,6 +8574,18 @@
             {
               "arab": "وَمُوْسٰى ࣖ",
               "arti": "dan Musa"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 24,
+              "end": 26
             }
           ]
         }
@@ -5997,7 +8622,8 @@
               "arab": "الْغَاشِيَةِۗ",
               "arti": "peristiwa yang dahsyat"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 2,
@@ -6016,6 +8642,13 @@
               "arab": "خَاشِعَةٌ  ۙ",
               "arti": "tertunduk"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 6,
+              "end": 11
+            }
           ]
         },
         {
@@ -6030,6 +8663,13 @@
             {
               "arab": "نَّاصِبَةٌ  ۙ",
               "arti": "letih/kepayahan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 12
             }
           ]
         },
@@ -6050,7 +8690,8 @@
               "arab": "حَامِيَةً  ۙ",
               "arti": "sangat panas"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 5,
@@ -6073,7 +8714,8 @@
               "arab": "اٰنِيَةٍ ۗ",
               "arti": "sangat panas/mendidih"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 6,
@@ -6103,6 +8745,18 @@
             {
               "arab": "ضَرِيْعٍۙ",
               "arti": "pohon berduri"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 31,
+              "end": 36
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 38,
+              "end": 40
             }
           ]
         },
@@ -6135,6 +8789,18 @@
               "arab": "جُوْعٍۗ",
               "arti": "lapar"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 31,
+              "end": 36
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 36,
+              "end": 38
+            }
           ]
         },
         {
@@ -6154,6 +8820,18 @@
               "arab": "نَّاعِمَةٌ  ۙ",
               "arti": "penuh kenikmatan/berseri-seri"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 6,
+              "end": 11
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 19,
+              "end": 24
+            }
           ]
         },
         {
@@ -6169,7 +8847,8 @@
               "arab": "رَاضِيَةٌ  ۙ",
               "arti": "merasa senang"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 10,
@@ -6187,6 +8866,13 @@
             {
               "arab": "عَالِيَةٍۙ",
               "arti": "yang tinggi"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 7,
+              "end": 9
             }
           ]
         },
@@ -6211,7 +8897,8 @@
               "arab": "لَاغِيَةً ۗ",
               "arti": "sia-sia/tidak berguna"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 12,
@@ -6229,6 +8916,13 @@
             {
               "arab": "جَارِيَةٌ  ۘ",
               "arti": "mengalir"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 12,
+              "end": 17
             }
           ]
         },
@@ -6249,6 +8943,18 @@
               "arab": "مَّرْفُوْعَةٌ  ۙ",
               "arti": "yang tinggi"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 12,
+              "end": 17
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 22,
+              "end": 24
+            }
           ]
         },
         {
@@ -6263,6 +8969,18 @@
             {
               "arab": "مَّوْضُوْعَةٌ  ۙ",
               "arti": "terletak/tersedia"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 10,
+              "end": 15
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 20,
+              "end": 22
             }
           ]
         },
@@ -6279,6 +8997,13 @@
               "arab": "مَصْفُوْفَةٌ  ۙ",
               "arti": "berbaris/tersusun"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 19,
+              "end": 21
+            }
           ]
         },
         {
@@ -6293,6 +9018,18 @@
             {
               "arab": "مَبْثُوْثَةٌ  ۗ",
               "arti": "terhampar"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 16,
+              "end": 17
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 20,
+              "end": 22
             }
           ]
         },
@@ -6325,6 +9062,13 @@
               "arab": "خُلِقَتْۗ",
               "arti": "ia diciptakan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 10,
+              "end": 14
+            }
           ]
         },
         {
@@ -6347,6 +9091,13 @@
             {
               "arab": "رُفِعَتْۗ",
               "arti": "ia ditinggikan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 15,
+              "end": 17
             }
           ]
         },
@@ -6371,7 +9122,8 @@
               "arab": "نُصِبَتْۗ",
               "arti": "ia ditegakkan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 20,
@@ -6394,7 +9146,8 @@
               "arab": "سُطِحَتْۗ",
               "arti": "ia dihamparkan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 21,
@@ -6417,6 +9170,23 @@
               "arab": "مُذَكِّرٌۙ",
               "arti": "seorang pemberi peringatan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 13,
+              "end": 15
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 18,
+              "end": 21
+            },
+            {
+              "class": "ikhfa",
+              "start": 23,
+              "end": 27
+            }
           ]
         },
         {
@@ -6435,6 +9205,13 @@
             {
               "arab": "بِمُصَيْطِرٍۙ",
               "arti": "dengan berkuasa"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa-syafawi",
+              "start": 16,
+              "end": 21
             }
           ]
         },
@@ -6459,6 +9236,13 @@
               "arab": "وَكَفَرَۙ",
               "arti": "dan ia kafir"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 9,
+              "end": 14
+            }
           ]
         },
         {
@@ -6482,7 +9266,8 @@
               "arab": "الْاَكْبَرَۗ",
               "arti": "besar"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 25,
@@ -6500,6 +9285,18 @@
             {
               "arab": "اِيَابَهُمْ",
               "arti": "kembali mereka"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 14,
+              "end": 17
             }
           ]
         },
@@ -6524,6 +9321,18 @@
               "arab": "حِسَابَهُمْ ࣖ",
               "arti": "perhitungan mereka"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "ghunnah",
+              "start": 8,
+              "end": 10
+            }
           ]
         }
       ]
@@ -6547,6 +9356,13 @@
               "arab": "وَالْفَجْرِۙ",
               "arti": "demi fajar"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 7,
+              "end": 8
+            }
           ]
         },
         {
@@ -6563,7 +9379,8 @@
               "arab": "عَشْرٍۙ",
               "arti": "sepuluh"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 3,
@@ -6578,7 +9395,8 @@
               "arab": "وَالْوَتْرِۙ",
               "arti": "dan yang ganjil"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 4,
@@ -6597,7 +9415,8 @@
               "arab": "يَسْرِۚ",
               "arti": "berlalu"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 5,
@@ -6627,6 +9446,18 @@
             {
               "arab": "حِجْرٍۗ",
               "arti": "akal"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 21,
+              "end": 26
+            },
+            {
+              "class": "qalqalah",
+              "start": 34,
+              "end": 35
             }
           ]
         },
@@ -6659,6 +9490,13 @@
               "arab": "بِعَادٍۖ",
               "arti": "terhadap kaum 'Ad"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 38,
+              "end": 39
+            }
           ]
         },
         {
@@ -6677,6 +9515,13 @@
             {
               "arab": "الْعِمَادِۖ",
               "arti": "tiang/bangunan tinggi"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 20,
+              "end": 21
             }
           ]
         },
@@ -6709,6 +9554,18 @@
               "arab": "الْبِلَادِۖ",
               "arti": "negeri"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 20,
+              "end": 21
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 44,
+              "end": 45
+            }
           ]
         },
         {
@@ -6737,6 +9594,13 @@
               "arab": "بِالْوَادِۖ",
               "arti": "di lembah"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 47,
+              "end": 48
+            }
           ]
         },
         {
@@ -6755,6 +9619,13 @@
             {
               "arab": "الْاَوْتَادِۖ",
               "arti": "pasak-pasak (bala tentara)"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 26,
+              "end": 27
             }
           ]
         },
@@ -6779,6 +9650,13 @@
               "arab": "الْبِلَادِۖ",
               "arti": "negeri-negeri itu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 30,
+              "end": 31
+            }
           ]
         },
         {
@@ -6797,6 +9675,13 @@
             {
               "arab": "الْفَسَادَۖ",
               "arti": "kerusakan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 29,
+              "end": 30
             }
           ]
         },
@@ -6825,6 +9710,13 @@
               "arab": "عَذَابٍۖ",
               "arti": "azab"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 38,
+              "end": 39
+            }
           ]
         },
         {
@@ -6843,6 +9735,18 @@
             {
               "arab": "لَبِالْمِرْصَادِۗ",
               "arti": "benar-benar mengawasi"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 27,
+              "end": 28
             }
           ]
         },
@@ -6895,6 +9799,28 @@
               "arab": "اَكْرَمَنِۗ",
               "arti": "Dia telah memuliakanku"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "ikhfa",
+              "start": 14,
+              "end": 18
+            },
+            {
+              "class": "qalqalah",
+              "start": 33,
+              "end": 34
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 93,
+              "end": 97
+            }
           ]
         },
         {
@@ -6943,6 +9869,28 @@
               "arab": "اَهَانَنِۚ",
               "arti": "Dia menghinaku"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 7,
+              "end": 10
+            },
+            {
+              "class": "qalqalah",
+              "start": 21,
+              "end": 22
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 77,
+              "end": 81
+            }
           ]
         },
         {
@@ -6971,6 +9919,13 @@
               "arab": "الْيَتِيْمَۙ",
               "arti": "anak yatim"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 37,
+              "end": 39
+            }
           ]
         },
         {
@@ -6998,6 +9953,13 @@
               "arab": "الْمِسْكِيْنِۙ",
               "arti": "orang miskin"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-arid-lissukun",
+              "start": 42,
+              "end": 44
+            }
           ]
         },
         {
@@ -7021,6 +9983,23 @@
               "arab": "لَّمًّاۙ",
               "arti": "loba"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 30,
+              "end": 32
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 33,
+              "end": 35
+            },
+            {
+              "class": "ghunnah",
+              "start": 37,
+              "end": 39
+            }
           ]
         },
         {
@@ -7043,6 +10022,23 @@
             {
               "arab": "جَمًّاۗ",
               "arti": "berlebihan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 26,
+              "end": 29
+            },
+            {
+              "class": "ikhfa",
+              "start": 30,
+              "end": 32
+            },
+            {
+              "class": "ghunnah",
+              "start": 33,
+              "end": 35
             }
           ]
         },
@@ -7075,6 +10071,23 @@
               "arab": "دَكًّاۙ",
               "arti": "goncangan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 5,
+              "end": 8
+            },
+            {
+              "class": "ikhfa",
+              "start": 34,
+              "end": 37
+            },
+            {
+              "class": "ikhfa",
+              "start": 38,
+              "end": 40
+            }
           ]
         },
         {
@@ -7101,6 +10114,23 @@
             {
               "arab": "صَفًّاۚ",
               "arti": "baris"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 5,
+              "end": 7
+            },
+            {
+              "class": "ikhfa",
+              "start": 32,
+              "end": 35
+            },
+            {
+              "class": "ikhfa",
+              "start": 36,
+              "end": 38
             }
           ]
         },
@@ -7145,6 +10175,43 @@
               "arab": "الذِّكْرٰىۗ",
               "arti": "ingat/mengingat"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 5,
+              "end": 8
+            },
+            {
+              "class": "iqlab",
+              "start": 20,
+              "end": 22
+            },
+            {
+              "class": "iqlab",
+              "start": 23,
+              "end": 25
+            },
+            {
+              "class": "ghunnah",
+              "start": 30,
+              "end": 32
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 46,
+              "end": 51
+            },
+            {
+              "class": "ikhfa",
+              "start": 67,
+              "end": 71
+            },
+            {
+              "class": "ghunnah",
+              "start": 79,
+              "end": 81
+            }
           ]
         },
         {
@@ -7168,7 +10235,8 @@
               "arab": "لِحَيَاتِيْۚ",
               "arti": "untuk hidupku"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 25,
@@ -7195,6 +10263,18 @@
               "arab": "اَحَدٌ ۙ",
               "arti": "seorang/satu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 11,
+              "end": 16
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 36,
+              "end": 40
+            }
           ]
         },
         {
@@ -7218,6 +10298,13 @@
               "arab": "اَحَدٌ ۗ",
               "arti": "seorang/satu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 23,
+              "end": 27
+            }
           ]
         },
         {
@@ -7236,6 +10323,28 @@
             {
               "arab": "الْمُطْمَىِٕنَّةُۙ",
               "arti": "tenang"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 0,
+              "end": 3
+            },
+            {
+              "class": "ghunnah",
+              "start": 16,
+              "end": 18
+            },
+            {
+              "class": "qalqalah",
+              "start": 29,
+              "end": 30
+            },
+            {
+              "class": "ghunnah",
+              "start": 36,
+              "end": 38
             }
           ]
         },
@@ -7264,6 +10373,18 @@
               "arab": "مَّرْضِيَّةً ۚ",
               "arti": "diridhoi"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 7,
+              "end": 11
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 32,
+              "end": 37
+            }
           ]
         },
         {
@@ -7283,6 +10404,13 @@
               "arab": "عِبٰدِيْۙ",
               "arti": "hamba-Ku"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 3,
+              "end": 4
+            }
           ]
         },
         {
@@ -7297,6 +10425,18 @@
             {
               "arab": "جَنَّتِيْ ࣖࣖ",
               "arti": "surga-Ku"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 3,
+              "end": 4
+            },
+            {
+              "class": "ghunnah",
+              "start": 14,
+              "end": 16
             }
           ]
         }
@@ -7333,6 +10473,18 @@
               "arab": "الْبَلَدِۙ",
               "arti": "negeri"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 2,
+              "end": 5
+            },
+            {
+              "class": "qalqalah",
+              "start": 7,
+              "end": 8
+            }
           ]
         },
         {
@@ -7356,6 +10508,23 @@
               "arab": "الْبَلَدِۙ",
               "arti": "negeri"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 4,
+              "end": 8
+            },
+            {
+              "class": "iqlab",
+              "start": 11,
+              "end": 14
+            },
+            {
+              "class": "iqlab",
+              "start": 15,
+              "end": 17
+            }
           ]
         },
         {
@@ -7374,6 +10543,13 @@
             {
               "arab": "وَلَدَۙ",
               "arti": "ia lahirkan (anak)"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 12
             }
           ]
         },
@@ -7401,6 +10577,23 @@
             {
               "arab": "كَبَدٍۗ",
               "arti": "susah payah"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 4,
+              "end": 5
+            },
+            {
+              "class": "qalqalah",
+              "start": 11,
+              "end": 12
+            },
+            {
+              "class": "ikhfa",
+              "start": 22,
+              "end": 26
             }
           ]
         },
@@ -7433,6 +10626,23 @@
               "arab": "اَحَدٌ ۘ",
               "arti": "seseorang/satu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 13,
+              "end": 18
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 19,
+              "end": 24
+            },
+            {
+              "class": "qalqalah",
+              "start": 25,
+              "end": 26
+            }
           ]
         },
         {
@@ -7455,6 +10665,18 @@
             {
               "arab": "لُّبَدًاۗ",
               "arti": "banyak"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 23,
+              "end": 25
+            },
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 26,
+              "end": 28
             }
           ]
         },
@@ -7483,6 +10705,18 @@
               "arab": "اَحَدٌۗ",
               "arti": "seorang/satu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bilaghunnah",
+              "start": 13,
+              "end": 18
+            },
+            {
+              "class": "madd-jaiz",
+              "start": 26,
+              "end": 30
+            }
           ]
         },
         {
@@ -7506,6 +10740,13 @@
               "arab": "عَيْنَيْنِۙ",
               "arti": "dua buah mata"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            }
           ]
         },
         {
@@ -7521,6 +10762,18 @@
               "arab": "وَّشَفَتَيْنِۙ",
               "arti": "dan dua buah bibir"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 7,
+              "end": 9
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 10,
+              "end": 12
+            }
           ]
         },
         {
@@ -7535,6 +10788,18 @@
             {
               "arab": "النَّجْدَيْنِۙ",
               "arti": "dua jalan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 15,
+              "end": 17
+            },
+            {
+              "class": "qalqalah",
+              "start": 18,
+              "end": 19
             }
           ]
         },
@@ -7554,6 +10819,13 @@
             {
               "arab": "الْعَقَبَةَ ۖ",
               "arti": "pendakian/mendaki"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 7,
+              "end": 8
             }
           ]
         },
@@ -7578,6 +10850,18 @@
               "arab": "الْعَقَبَةُ ۗ",
               "arti": "pendakian itu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 4,
+              "end": 7
+            },
+            {
+              "class": "qalqalah",
+              "start": 9,
+              "end": 10
+            }
           ]
         },
         {
@@ -7593,7 +10877,8 @@
               "arab": "رَقَبَةٍۙ",
               "arti": "budak"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 14,
@@ -7624,6 +10909,23 @@
               "arab": "مَسْغَبَةٍۙ",
               "arti": "kelaparan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 7,
+              "end": 8
+            },
+            {
+              "class": "ikhfa",
+              "start": 12,
+              "end": 17
+            },
+            {
+              "class": "ikhfa",
+              "start": 24,
+              "end": 29
+            }
           ]
         },
         {
@@ -7642,6 +10944,23 @@
             {
               "arab": "مَقْرَبَةٍۙ",
               "arti": "dekat/kerabat"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 7,
+              "end": 9
+            },
+            {
+              "class": "ikhfa",
+              "start": 10,
+              "end": 12
+            },
+            {
+              "class": "qalqalah",
+              "start": 17,
+              "end": 18
             }
           ]
         },
@@ -7665,6 +10984,18 @@
             {
               "arab": "مَتْرَبَةٍۗ",
               "arti": "sangat payah/melarat"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 13,
+              "end": 15
+            },
+            {
+              "class": "ikhfa",
+              "start": 16,
+              "end": 18
             }
           ]
         },
@@ -7709,6 +11040,18 @@
               "arab": "بِالْمَرْحَمَةِۗ",
               "arti": "dengan kasih-sayang"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "class": "qalqalah",
+              "start": 58,
+              "end": 59
+            }
           ]
         },
         {
@@ -7727,6 +11070,13 @@
             {
               "arab": "الْمَيْمَنَةِۗ",
               "arti": "kanan"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 3,
+              "end": 7
             }
           ]
         },
@@ -7759,7 +11109,8 @@
               "arab": "الْمَشْـَٔمَةِۗ",
               "arti": "kiri"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 20,
@@ -7777,6 +11128,13 @@
             {
               "arab": "مُّؤْصَدَةٌ ࣖ",
               "arti": "tertutup rapat"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 14,
+              "end": 19
             }
           ]
         }
@@ -7805,7 +11163,8 @@
               "arab": "وَضُحٰىهَاۖ",
               "arti": "dan cahayanya pagi hari"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 2,
@@ -7824,7 +11183,8 @@
               "arab": "تَلٰىهَاۖ",
               "arti": "mengiringinya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 3,
@@ -7842,6 +11202,13 @@
             {
               "arab": "جَلّٰىهَاۖ",
               "arti": "menampakkannya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
             }
           ]
         },
@@ -7862,7 +11229,8 @@
               "arab": "يَغْشٰىهَاۖ",
               "arti": "menutupinya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 5,
@@ -7880,6 +11248,13 @@
             {
               "arab": "بَنٰىهَاۖ",
               "arti": "pembinaannya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-wajib",
+              "start": 9,
+              "end": 11
             }
           ]
         },
@@ -7900,7 +11275,8 @@
               "arab": "طَحٰىهَاۖ",
               "arti": "penghamparannya"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 7,
@@ -7918,6 +11294,13 @@
             {
               "arab": "سَوّٰىهَاۖ",
               "arti": "penyempurnaanya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "idgham-bighunnah",
+              "start": 6,
+              "end": 11
             }
           ]
         },
@@ -7937,6 +11320,13 @@
             {
               "arab": "وَتَقْوٰىهَاۖ",
               "arti": "dan ketaqwaannya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 30,
+              "end": 31
             }
           ]
         },
@@ -7961,6 +11351,18 @@
               "arab": "زَكّٰىهَاۖ",
               "arti": "mensucikannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 2,
+              "end": 3
+            },
+            {
+              "class": "ikhfa",
+              "start": 16,
+              "end": 21
+            }
           ]
         },
         {
@@ -7984,6 +11386,18 @@
               "arab": "دَسّٰىهَاۗ",
               "arti": "mengotorinya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 4,
+              "end": 5
+            },
+            {
+              "class": "ikhfa",
+              "start": 15,
+              "end": 20
+            }
           ]
         },
         {
@@ -8003,7 +11417,8 @@
               "arab": "بِطَغْوٰىهَآ  ۖ",
               "arti": "dan melampui batas"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 12,
@@ -8021,6 +11436,18 @@
             {
               "arab": "اَشْقٰىهَاۖ",
               "arti": "orang yang lebih celaka diantaranya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "iqlab",
+              "start": 6,
+              "end": 8
+            },
+            {
+              "class": "iqlab",
+              "start": 8,
+              "end": 10
             }
           ]
         },
@@ -8057,6 +11484,13 @@
               "arab": "وَسُقْيٰهَاۗ",
               "arti": "dan minumannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 52,
+              "end": 53
+            }
           ]
         },
         {
@@ -8092,6 +11526,23 @@
               "arab": "فَسَوّٰىهَاۖ",
               "arti": "dan Dia meratakannya"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa-syafawi",
+              "start": 58,
+              "end": 63
+            },
+            {
+              "class": "iqlab",
+              "start": 65,
+              "end": 67
+            },
+            {
+              "class": "iqlab",
+              "start": 67,
+              "end": 69
+            }
           ]
         },
         {
@@ -8110,6 +11561,13 @@
             {
               "arab": "عُقْبٰهَا ࣖ",
               "arti": "akibatnya"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 16,
+              "end": 17
             }
           ]
         }
@@ -8142,7 +11600,8 @@
               "arab": "يَغْشٰىۙ",
               "arti": "ia menutup"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 2,
@@ -8160,6 +11619,13 @@
             {
               "arab": "تَجَلّٰىۙ",
               "arti": "terang benderang"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
             }
           ]
         },
@@ -8184,6 +11650,13 @@
               "arab": "وَالْاُنْثٰىٓ ۙ",
               "arti": "dan perempuan"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 30,
+              "end": 34
+            }
           ]
         },
         {
@@ -8202,6 +11675,13 @@
             {
               "arab": "لَشَتّٰىۗ",
               "arti": "sungguh berbeda-beda"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
             }
           ]
         },
@@ -8226,6 +11706,13 @@
               "arab": "وَاتَّقٰىۙ",
               "arti": "dan bertaqwa"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            }
           ]
         },
         {
@@ -8241,7 +11728,8 @@
               "arab": "بِالْحُسْنٰىۙ",
               "arti": "dengan kebaikan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 7,
@@ -8256,7 +11744,8 @@
               "arab": "لِلْيُسْرٰىۗ",
               "arti": "pada yang mudah"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 8,
@@ -8279,6 +11768,23 @@
               "arab": "وَاسْتَغْنٰىۙ",
               "arti": "dan ia merasa cukup"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "iqlab",
+              "start": 11,
+              "end": 13
+            },
+            {
+              "class": "iqlab",
+              "start": 14,
+              "end": 16
+            }
           ]
         },
         {
@@ -8294,7 +11800,8 @@
               "arab": "بِالْحُسْنٰىۙ",
               "arti": "dengan kebaikan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 10,
@@ -8309,7 +11816,8 @@
               "arab": "لِلْعُسْرٰىۗ",
               "arti": "pada yang sukar"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 11,
@@ -8340,6 +11848,13 @@
               "arab": "تَرَدّٰىٓۙ",
               "arti": "ia telah binasa"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 27,
+              "end": 31
+            }
           ]
         },
         {
@@ -8358,6 +11873,13 @@
             {
               "arab": "لَلْهُدٰىۖ",
               "arti": "kesudahan/akherat"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 2,
+              "end": 4
             }
           ]
         },
@@ -8382,6 +11904,18 @@
               "arab": "وَالْاُوْلٰىۗ",
               "arti": "dan dunia itu"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "class": "madd-arid-lissukun",
+              "start": 34,
+              "end": 36
+            }
           ]
         },
         {
@@ -8400,6 +11934,23 @@
             {
               "arab": "تَلَظّٰىۚ",
               "arti": "menyala-nyala"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 4,
+              "end": 8
+            },
+            {
+              "class": "ikhfa",
+              "start": 20,
+              "end": 22
+            },
+            {
+              "class": "ikhfa",
+              "start": 23,
+              "end": 25
             }
           ]
         },
@@ -8424,6 +11975,13 @@
               "arab": "الْاَشْقَىۙ",
               "arti": "paling celaka"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "madd-jaiz",
+              "start": 13,
+              "end": 16
+            }
           ]
         },
         {
@@ -8443,7 +12001,8 @@
               "arab": "وَتَوَلّٰىۗ",
               "arti": "dan berpaling"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 17,
@@ -8457,6 +12016,13 @@
             {
               "arab": "الْاَتْقَىۙ",
               "arti": "berbakti"
+            }
+          ],
+          "tajwid": [
+            {
+              "class": "ghunnah",
+              "start": 8,
+              "end": 10
             }
           ]
         },
@@ -8481,7 +12047,8 @@
               "arab": "يَتَزَكّٰىۚ",
               "arti": "mensucikan"
             }
-          ]
+          ],
+          "tajwid": []
         },
         {
           "nomor": 19,
@@ -8512,6 +12079,28 @@
               "arab": "تُجْزٰىٓۙ",
               "arti": "patut dibalas"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "ikhfa",
+              "start": 17,
+              "end": 21
+            },
+            {
+              "class": "idgham-bighunnah",
+              "start": 26,
+              "end": 31
+            },
+            {
+              "class": "ikhfa",
+              "start": 36,
+              "end": 41
+            },
+            {
+              "class": "qalqalah",
+              "start": 41,
+              "end": 42
+            }
           ]
         },
         {
@@ -8539,6 +12128,23 @@
               "arab": "الْاَعْلٰىۚ",
               "arti": "yang Maha Tinggi"
             }
+          ],
+          "tajwid": [
+            {
+              "class": "qalqalah",
+              "start": 8,
+              "end": 9
+            },
+            {
+              "class": "madd-wajib",
+              "start": 14,
+              "end": 16
+            },
+            {
+              "class": "qalqalah",
+              "start": 21,
+              "end": 22
+            }
           ]
         },
         {
@@ -8554,9 +12160,12 @@
               "arab": "يَرْضٰى ࣖ",
               "arti": "ridha"
             }
-          ]
+          ],
+          "tajwid": []
         }
       ]
     }
-  ]
+  ],
+  "sumberTajwid": "Anotasi tajwid Kode Pintar (kodepandai/colorful-quran, MIT) dihitung ulang untuk teks Mushaf Standar Indonesia ini; bukan pengganti bimbingan guru.",
+  "lisensiTajwid": "MIT — kodepandai/colorful-quran (Copyright (c) 2021 Kode Pintar)"
 }

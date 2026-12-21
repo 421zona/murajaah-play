@@ -1,0 +1,125 @@
+# Hafalan Juz 30 — Latihan Muraja'ah
+
+PWA statis untuk latihan hafalan **Juz 30** (37 surah, 564 ayat) dengan teks
+**Mushaf Standar Indonesia**, terjemahan **Kemenag RI**, dan pewarnaan hukum
+**tajwid**. Ringan, tanpa akun, tanpa server, dan bisa dipakai luring setelah
+dibuka pertama kali.
+
+- Aplikasi: <https://421zona.github.io/murajaah-play/>
+- Data & versi: Juz 30, versi data `2.1.0`
+
+## Fitur
+
+- **Empat mode latihan**: Susun Ayat (game menyusun potongan), Baca Penuh,
+  Sembunyi Potong (cloze), dan Uji Ayat.
+- **Warna tajwid** untuk 12 hukum bacaan (ghunnah, idgham, ikhfa, iqlab,
+  qalqalah, mad wajib/jaiz/arid/lazim) dengan legenda warna dan tombol
+  aktif/mati.
+- **Terjemahan Kemenag** per ayat, termasuk catatan kaki untuk ayat yang
+  memiliki keterangan.
+- **Bismillah** ditampilkan pada awal setiap surah.
+- **Progres lokal**: skor, status hafal/ulang/belum, ayat terakhir, dan
+  preferensi disimpan di perangkat (localStorage). Tersedia ekspor/impor JSON
+  untuk cadangan.
+- **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
+  dibaca (Noto Naskh Arabic).
+- **PWA offline-first**: service worker menyimpan shell, data, ikon, dan font.
+- **Tanpa pelacakan** dan tanpa permintaan jaringan setelah aset tersimpan.
+
+## Sumber data dan lisensi
+
+| Bagian | Sumber | Lisensi / ketentuan |
+| --- | --- | --- |
+| Teks Arab | Mushaf Standar Indonesia (Kemenag), rasm usmani | Tanpa hak cipta — PMA 44/2016 Pasal 8 |
+| Terjemahan | Kemenag RI via QuranEnc.com, edisi `indonesian_affairs` v1.0.1 | QuranEnc.com: atribusi, tanpa perubahan/penambahan/penghapusan |
+| Anotasi tajwid | Kode Pintar — `kodepandai/colorful-quran` | MIT (Copyright © 2021 Kode Pintar), dihitung ulang untuk teks MSI |
+| Font Mushaf | LPMQ Isep Misbah (Kemenag) | Gratis untuk aplikasi Al-Qur'an |
+| Font Mudah dibaca | Noto Naskh Arabic (Google) | SIL Open Font License 1.1 |
+
+Atribusi juga ditampilkan di footer aplikasi. Anotasi tajwid adalah alat bantu
+belajar, **bukan pengganti bimbingan guru**; koreksi bacaan tetap merujuk pada
+guru/tilawah.
+
+Data teks diambil dari mirror statis
+[`quran-json`](https://quran-json.risanb.com/) (`text/kemenag` dan
+`translations/id-affairs`) agar dapat diverifikasi tanpa API berbayar.
+
+## Struktur
+
+```text
+index.html              UI dan pengaturan
+style.css               tema terang/gelap, font, warna tajwid
+app.js                  logika aplikasi, renderer, game, PWA
+tajwid.js               segmen warna tajwid + offset potongan
+storage.js              persistensi localStorage, ekspor/impor JSON
+sfx.js                  efek suara sintetis
+sw.js                   service worker (cache shell, data, font)
+data/juz30-*.json       teks, terjemahan, potongan, anotasi tajwid
+fonts/                  font Arab lokal (TTF/WOFF2)
+scripts/verify-data.mjs validasi data + aset shell
+tests/                  unit test (node:test)
+```
+
+Pembagian data:
+
+- `juz30-sample.json` — surah 78 (An-Naba'), level contoh.
+- `juz30-tengah.json` — surah 79–92.
+- `juz30-ramah-anak.json` — surah 93–114.
+
+Setiap ayat memuat `nomor`, `arab`, `terjemahan`, `potongan` (kata + arti),
+`tajwid` (rentang aturan), dan `catatan` bila ada.
+
+## Menjalankan lokal
+
+Tidak ada dependensi runtime. Butuh Python 3 untuk server statis dan Node.js
+untuk test.
+
+```bash
+python3 -m http.server 8811 --bind 127.0.0.1
+# buka http://127.0.0.1:8811/index.html
+```
+
+## Test dan verifikasi
+
+```bash
+npm run check   # node --check app.js sfx.js tajwid.js storage.js sw.js
+npm test        # 10 test: integritas data, potongan, tajwid, aset, font
+npm run verify  # validasi 37 surah / 564 ayat + rujukan aset
+```
+
+Test memeriksa antara lain:
+
+- 37 surah bernomor 78–114, 564 ayat, tanpa duplikasi.
+- Setiap ayat punya teks Arab, terjemahan, potongan, dan anotasi tajwid yang
+  valid serta tidak bertumpang.
+- Potongan kata menyusun kembali teks ayat secara utuh.
+- Sumber dan lisensi tercantum di setiap file data.
+- Aset yang dirujuk `index.html` dan precache `sw.js` benar-benar ada.
+- Font LPMQ dan Noto Naskh tersedia dan terhubung ke CSS.
+
+## Deploy
+
+Push ke `main` memicu `.github/workflows/deploy.yml`: menjalankan test dan
+verifikasi, menyalin artefak ke `_site`, lalu menerbitkan ke GitHub Pages.
+
+Jika halaman masih menampilkan versi lama setelah deploy, tutup lalu buka ulang
+tab (service worker memakai cache versi baru). Versi cache ada di `sw.js`
+(`CACHE_NAME`).
+
+## Catatan pemeliharaan
+
+- Menambah atau mengubah aset shell wajib memperbarui
+  `PRECACHE_ASSETS` dan menaikkan `CACHE_NAME`.
+- Menambah data baru harus memperbarui `TOTAL_SURAH`, `TOTAL_AYAT`, dan
+  `DATA_FILES` di `scripts/verify-data.mjs`, lalu menjalankan `npm test`.
+- Kompresi gambar/font: font TTF LPMQ (~204 KB) dan Noto (~178 KB) sengaja
+  di-host lokal agar aplikasi tetap luring dan tidak memanggil Google Fonts.
+- Warna tajwid memakai `--tj-*` di `style.css`; legenda dirender dari
+  `TAJWEED_RULES` di `tajwid.js` agar label dan warna tidak terduplikasi.
+
+## Kredit
+
+- Teks & terjemahan: Kementerian Agama Republik Indonesia.
+- Anotasi tajwid: [Kode Pintar](https://github.com/kodepandai/colorful-quran) (MIT).
+- Font Mushaf: LPMQ Kemenag. Font alternatif: Google Noto (SIL OFL).
+- QuranEnc.com untuk distribusi terjemahan Kemenag.

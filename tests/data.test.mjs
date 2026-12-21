@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadJuz30, validateJuz30, validateShell, TOTAL_SURAH, TOTAL_AYAT } from '../scripts/verify-data.mjs';
+import { TAJWEED_RULES, buildTajweedSegments, indexChunkOffsets } from '../tajwid.js';
 
 const juz = await loadJuz30();
 
@@ -36,15 +37,62 @@ test('setiap ayat punya teks Arab, terjemahan, dan potongan lengkap', () => {
   }
 });
 
-test('setiap file data mencantumkan sumber teks, terjemahan, URL, dan lisensi', () => {
+test('setiap file data mencantumkan sumber teks, terjemahan, tajwid, URL, dan lisensi', () => {
   for (const { rel, data } of juz.files) {
     assert.ok(data.sumberTeks, `${rel} tanpa sumberTeks`);
     assert.ok(data.sumberTerjemahan, `${rel} tanpa sumberTerjemahan`);
     assert.ok(data.sumberUrl, `${rel} tanpa sumberUrl`);
     assert.ok(data.lisensi, `${rel} tanpa lisensi`);
+    assert.ok(data.sumberTajwid, `${rel} tanpa sumberTajwid`);
+    assert.ok(data.lisensiTajwid, `${rel} tanpa lisensiTajwid`);
     assert.ok(data.sumberTeks.includes('Mushaf Standar Indonesia'), `${rel} sumberTeks bukan MSI`);
     assert.ok(data.sumberTerjemahan.includes('Kemenag'), `${rel} sumberTerjemahan bukan Kemenag`);
+    assert.ok(data.lisensiTajwid.includes('MIT'), `${rel} anotasi tajwid bukan MIT`);
   }
+});
+
+test('anotasi tajwid semua ayat sah dan tidak bertumpang', () => {
+  let spans = 0;
+  const known = new Set(TAJWEED_RULES.map((rule) => rule.class));
+  for (const s of juz.surah) {
+    for (const a of s.ayat) {
+      assert.ok(Array.isArray(a.tajwid), `${s.nama} ${a.nomor}: tajwid tidak ada`);
+      let prevEnd = 0;
+      for (const t of a.tajwid) {
+        assert.ok(known.has(t.class), `kelas ${t.class} tidak dikenal`);
+        assert.ok(t.start >= 0 && t.start < t.end && t.end <= a.arab.length, `${s.nama} ${a.nomor}: offset salah`);
+        assert.ok(t.start >= prevEnd, `${s.nama} ${a.nomor}: anotasi bertumpang`);
+        prevEnd = t.end;
+        spans += 1;
+      }
+    }
+  }
+  assert.ok(spans > 800, `hanya ${spans} anotasi`);
+});
+
+test('buildTajweedSegments memotong, membatasi, dan mengabaikan kelas asing', () => {
+  const text = 'عَمَّ';
+  const segments = buildTajweedSegments(text, 10, [
+    { class: 'ghunnah', start: 9, end: 12 },
+    { class: 'tidak-dikenal', start: 10, end: 11 },
+  ]);
+  assert.equal(segments.map((s) => s.text).join(''), text);
+  assert.deepEqual(segments.map((s) => s.className), ['ghunnah', null]);
+  const plain = buildTajweedSegments(text, 10, []);
+  assert.deepEqual(plain, [{ text, className: null }]);
+  const clipped = buildTajweedSegments(text, 10, [{ class: 'madd-jaiz', start: 15, end: 17 }]);
+  assert.deepEqual(clipped, [{ text, className: null }]);
+});
+
+test('indexChunkOffsets menandai posisi potongan relatif terhadap ayat', () => {
+  const ayah = {
+    arab: 'عَمَّ يَتَسَاۤءَلُوْنَ',
+    potongan: [{ arab: 'عَمَّ' }, { arab: 'يَتَسَاۤءَلُوْنَ' }],
+  };
+  indexChunkOffsets(ayah);
+  assert.equal(ayah.potongan[0].start, 0);
+  assert.equal(ayah.potongan[0].end, 5);
+  assert.equal(ayah.arab.slice(ayah.potongan[1].start, ayah.potongan[1].end), 'يَتَسَاۤءَلُوْنَ');
 });
 
 test('aset yang dirujuk index.html dan precache sw.js tersedia', async () => {

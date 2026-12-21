@@ -33,7 +33,7 @@ jobs:
       - name: Siapkan direktori statis PWA
         run: |
           mkdir -p _site
-          cp -r index.html style.css app.js sfx.js storage.js sw.js manifest.json data icons fonts _site/
+          cp -r index.html style.css app.js tajwid.js sfx.js storage.js sw.js manifest.json data icons fonts _site/
 
       - name: Periksa artefak wajib
         run: |

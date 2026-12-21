@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v11';
+const CACHE_NAME = 'hafalan-juz30-cache-v12';
 const FONT_CACHE_NAME = 'hafalan-juz30-fonts-v4';
 
 const PRECACHE_ASSETS = [
@@ -12,6 +12,7 @@ const PRECACHE_ASSETS = [
   './index.html',
   './style.css',
   './app.js',
+  './tajwid.js',
   './storage.js',
   './sfx.js',
   './manifest.json',

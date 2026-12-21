@@ -16,6 +16,7 @@ import {
   saveProgressState,
 } from './storage.js';
 import { SFX } from './sfx.js';
+import { buildTajweedSegments, indexChunkOffsets, TAJWEED_RULES } from './tajwid.js';
 
 const DATASET_URLS = [
   './data/juz30-sample.json',
@@ -156,6 +157,12 @@ const DatasetLoader = (() => {
       (a, b) => a.nomor - b.nomor
     );
 
+    for (const surah of mergedSurah) {
+      for (const ayah of surah.ayat) {
+        indexChunkOffsets(ayah);
+      }
+    }
+
     return {
       juz: 30,
       surah: mergedSurah,
@@ -183,6 +190,7 @@ const AppState = {
   showTranslation: persisted.showTranslation,
   arabicSize: persisted.arabicSize,
   arabicFont: persisted.arabicFont,
+  tajwidColors: persisted.tajwidColors,
   theme: persisted.theme,
   soundMuted: persisted.soundMuted,
   surahSort: persisted.surahSort || 'ramah-anak', // 'mushaf' | 'ramah-anak'
@@ -571,6 +579,8 @@ const dom = {
 
   sizeButtons: document.querySelectorAll('.size-btn[data-size]'),
   fontButtons: document.querySelectorAll('.font-btn'),
+  tajwidButtons: document.querySelectorAll('.tajwid-btn'),
+  tajwidLegendList: document.getElementById('tajwid-legend-list'),
   btnThemePanel: document.getElementById('btn-theme-panel'),
   btnResetProgress: document.getElementById('btn-reset-progress'),
   btnResetConfirm: document.getElementById('btn-reset-confirm'),
@@ -644,6 +654,13 @@ function applyPreferencesToDOM() {
 
   dom.fontButtons.forEach((btn) => {
     const active = btn.dataset.font === AppState.arabicFont;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  dom.html.dataset.tajwid = AppState.tajwidColors ? 'on' : 'off';
+  dom.tajwidButtons.forEach((btn) => {
+    const active = (btn.dataset.tajwid === 'on') === AppState.tajwidColors;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -825,6 +842,41 @@ function renderSurahProgress() {
   dom.progressFill.style.width = `${pct}%`;
 }
 
+function renderArabicWithTajweed(el, text, start, ayah) {
+  el.textContent = '';
+  const annotations = AppState.tajwidColors && ayah ? ayah.tajwid : null;
+  const segments = buildTajweedSegments(text, start, annotations);
+  for (const seg of segments) {
+    if (!seg.className) {
+      el.appendChild(document.createTextNode(seg.text));
+      continue;
+    }
+    const span = document.createElement('span');
+    span.className = `tj tj-${seg.className}`;
+    span.textContent = seg.text;
+    el.appendChild(span);
+  }
+}
+
+function renderTajwidLegend() {
+  if (!dom.tajwidLegendList) return;
+  dom.tajwidLegendList.textContent = '';
+  for (const rule of TAJWEED_RULES) {
+    const item = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = `tj-swatch tj-${rule.class}`;
+    swatch.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = rule.label;
+    const hint = document.createElement('span');
+    hint.textContent = ` — ${rule.hint}`;
+    text.append(name, hint);
+    item.append(swatch, text);
+    dom.tajwidLegendList.appendChild(item);
+  }
+}
+
 function renderSusunGameplay(surah, ayah) {
   const { placedCount, lives, status, options, feedbackText, feedbackType, wrongOptionId } =
     AppState.game;
@@ -847,7 +899,7 @@ function renderSusunGameplay(surah, ayah) {
     if (i < placedCount) {
       const span = document.createElement('span');
       span.className = 'placed-word';
-      span.textContent = ayah.potongan[i].arab;
+      renderArabicWithTajweed(span, ayah.potongan[i].arab, ayah.potongan[i].start, ayah);
       dom.assemblyLine.appendChild(span);
     } else {
       const slot = document.createElement('span');
@@ -886,7 +938,13 @@ function renderSusunGameplay(surah, ayah) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'option-word-btn';
-      btn.textContent = opt.arab;
+      const chunkMatch = /^chunk-(\d+)$/.exec(opt.id);
+      const chunk = chunkMatch ? ayah.potongan[Number(chunkMatch[1])] : null;
+      if (chunk) {
+        renderArabicWithTajweed(btn, chunk.arab, chunk.start, ayah);
+      } else {
+        btn.textContent = opt.arab;
+      }
       btn.setAttribute('aria-label', `Pilih potongan kata: ${opt.arab}`);
 
       if (wrongOptionId === opt.id) {
@@ -941,7 +999,7 @@ function renderChunksAndHint(ayah) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chunk-btn';
-    btn.textContent = item.arab;
+    renderArabicWithTajweed(btn, item.arab, item.start, ayah);
 
     const isConcealed =
       AppState.mode === 'potongan' &&
@@ -988,7 +1046,7 @@ function renderChunksAndHint(ayah) {
     arabSpan.className = 'chunk-hint-arab';
     arabSpan.setAttribute('dir', 'rtl');
     arabSpan.setAttribute('lang', 'ar');
-    arabSpan.textContent = selected.arab;
+    renderArabicWithTajweed(arabSpan, selected.arab, selected.start, ayah);
 
     const meaningStrong = document.createElement('strong');
     meaningStrong.textContent = selected.arti;
@@ -1335,6 +1393,7 @@ async function handleImportFileSelected(event) {
     AppState.showTranslation = restored.showTranslation;
     AppState.arabicSize = restored.arabicSize;
     AppState.arabicFont = restored.arabicFont;
+    AppState.tajwidColors = restored.tajwidColors;
     AppState.theme = restored.theme;
     AppState.soundMuted = restored.soundMuted;
     AppState.surahSort = restored.surahSort || 'ramah-anak';
@@ -1575,6 +1634,17 @@ function bindEvents() {
       AppState.arabicFont = btn.dataset.font;
       persistState();
       applyPreferencesToDOM();
+    });
+  });
+
+  // Warna tajwid aktif / mati
+  dom.tajwidButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      AppState.tajwidColors = btn.dataset.tajwid === 'on';
+      persistState();
+      applyPreferencesToDOM();
+      renderAyahCard();
     });
   });
 
@@ -1870,6 +1940,7 @@ async function initializeDataset(forceRefresh = false) {
 }
 
 applyPreferencesToDOM();
+renderTajwidLegend();
 bindEvents();
 initPWA();
 initializeDataset();

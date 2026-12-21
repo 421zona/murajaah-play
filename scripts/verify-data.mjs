@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TAJWEED_RULES } from '../tajwid.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA_FILES = [
@@ -73,6 +74,21 @@ export function validateJuz30({ files, surah }) {
           errors.push(`${label} ayat ${a.nomor}: potongan tidak menyusun teks arab utuh`);
         }
       }
+      if (!Array.isArray(a.tajwid)) {
+        errors.push(`${label} ayat ${a.nomor}: anotasi tajwid tidak ada`);
+      } else {
+        let prevEnd = -1;
+        for (const t of a.tajwid) {
+          if (!TAJWEED_RULES.some((rule) => rule.class === t.class)) {
+            errors.push(`${label} ayat ${a.nomor}: kelas tajwid tak dikenal ${t.class}`);
+          }
+          if (!(Number.isInteger(t.start) && Number.isInteger(t.end) && t.start >= 0 && t.start < t.end && t.end <= a.arab.length)) {
+            errors.push(`${label} ayat ${a.nomor}: offset tajwid di luar teks`);
+          }
+          if (t.start < prevEnd) errors.push(`${label} ayat ${a.nomor}: anotasi tajwid bertumpang`);
+          prevEnd = Math.max(prevEnd, t.end);
+        }
+      }
     });
   }
   if (totalAyat !== TOTAL_AYAT) {
@@ -83,6 +99,8 @@ export function validateJuz30({ files, surah }) {
     if (!data.sumberTerjemahan) errors.push(`${rel}: sumberTerjemahan kosong`);
     if (!data.sumberUrl) errors.push(`${rel}: sumberUrl kosong`);
     if (!data.lisensi) errors.push(`${rel}: lisensi kosong`);
+    if (!data.sumberTajwid) errors.push(`${rel}: sumberTajwid kosong`);
+    if (!data.lisensiTajwid) errors.push(`${rel}: lisensiTajwid kosong`);
   }
   return errors;
 }

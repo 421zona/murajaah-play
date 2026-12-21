@@ -21,6 +21,7 @@ export function createDefaultPersistedState() {
     showTranslation: true,
     arabicSize: 'md', // 'sm' | 'md' | 'lg'
     arabicFont: 'mushaf', // 'mushaf' | 'jelas'
+    tajwidColors: true, // warna hukum tajwid aktif
     theme: 'light', // 'light' | 'dark'
     soundMuted: false,
     surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
@@ -130,6 +131,8 @@ function sanitizeState(raw) {
         : base.showTranslation,
     arabicSize: validSizes.has(raw.arabicSize) ? raw.arabicSize : base.arabicSize,
     arabicFont: validFonts.has(raw.arabicFont) ? raw.arabicFont : base.arabicFont,
+    tajwidColors:
+      typeof raw.tajwidColors === 'boolean' ? raw.tajwidColors : base.tajwidColors,
     theme: validThemes.has(raw.theme) ? raw.theme : base.theme,
     soundMuted:
       typeof raw.soundMuted === 'boolean' ? raw.soundMuted : base.soundMuted,
@@ -179,6 +182,7 @@ export function saveProgressState(state) {
       showTranslation: state.showTranslation,
       arabicSize: state.arabicSize,
       arabicFont: state.arabicFont,
+      tajwidColors: state.tajwidColors,
       theme: state.theme,
       soundMuted: state.soundMuted,
       surahSort: state.surahSort,
@@ -218,6 +222,7 @@ export function exportProgressToFile(state) {
       showTranslation: clean.showTranslation,
       arabicSize: clean.arabicSize,
       arabicFont: clean.arabicFont,
+      tajwidColors: clean.tajwidColors,
       theme: clean.theme,
       soundMuted: clean.soundMuted,
       surahSort: clean.surahSort,
