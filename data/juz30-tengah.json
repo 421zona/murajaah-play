@@ -1,6 +1,6 @@
 {
   "juz": 30,
-  "sumber": "Teks Utsmani (Mushaf Madinah) & Terjemahan Kemenag RI — Surah 79 s.d. 92",
+  "sumberTeks": "Teks Utsmani (Mushaf Madinah) & Terjemahan Kemenag RI — Surah 79 s.d. 92",
   "surah": [
     {
       "id": "an-naziat", "nomor": 79, "nama": "An-Nazi'at", "namaArab": "النَّازِعَاتِ", "artiNama": "Malaikat yang Mencabut", "golongan": "Makkiyah", "jumlahAyat": 46, "bismillah": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
