@@ -24,6 +24,12 @@ jobs:
       - name: Checkout repositori
         uses: actions/checkout@v4
 
+      - name: Verifikasi data dan test
+        run: |
+          node --version
+          npm test
+          npm run verify
+
       - name: Siapkan direktori statis PWA
         run: |
           mkdir -p _site
