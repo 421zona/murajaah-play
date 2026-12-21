@@ -73,7 +73,7 @@
   --arabic-ink: #0b3b2e;
 
   /* Warna hukum tajwid (kontras di latar terang) */
-  --tj-ghunnah: #b45309;
+  --tj-ghunnah: #c2410c;
   --tj-idgham-bighunnah: #0f766e;
   --tj-idgham-bilaghunnah: #7c3aed;
   --tj-idgham-mimi: #be185d;
@@ -81,9 +81,9 @@
   --tj-ikhfa-syafawi: #0e7490;
   --tj-iqlab: #b91c1c;
   --tj-qalqalah: #15803d;
-  --tj-madd-wajib: #9f1239;
+  --tj-madd-wajib: #7f1d1d;
   --tj-madd-jaiz: #a16207;
-  --tj-madd-arid-lissukun: #6d28d9;
+  --tj-madd-arid-lissukun: #a21caf;
   --tj-madd-lazim-harfi: #4d7c0f;
 
   /* Typography */
@@ -139,17 +139,17 @@
   --arabic-ink: #f8f0db;
 
   /* Warna tajwid versi gelap (lebih terang) */
-  --tj-ghunnah: #fbbf24;
+  --tj-ghunnah: #fdba74;
   --tj-idgham-bighunnah: #5eead4;
   --tj-idgham-bilaghunnah: #c4b5fd;
   --tj-idgham-mimi: #f9a8d4;
   --tj-ikhfa: #93c5fd;
   --tj-ikhfa-syafawi: #67e8f9;
-  --tj-iqlab: #fca5a5;
+  --tj-iqlab: #f87171;
   --tj-qalqalah: #86efac;
-  --tj-madd-wajib: #fda4af;
+  --tj-madd-wajib: #fecdd3;
   --tj-madd-jaiz: #fde047;
-  --tj-madd-arid-lissukun: #c4b5fd;
+  --tj-madd-arid-lissukun: #f0abfc;
   --tj-madd-lazim-harfi: #bef264;
 }
 
