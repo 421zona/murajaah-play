@@ -1,12 +1,12 @@
 {
   "name": "murajaah-play",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.2.0",
+  "description": "PWA latihan hafalan Juz 30 — Mushaf Standar Indonesia, terjemahan Kemenag, warna tajwid, offline-first",
   "type": "module",
-  "description": "PWA statis latihan muraja'ah Juz 30. Tanpa dependency runtime.",
   "scripts": {
-    "validate": "node scripts/validate-data.mjs",
-    "test": "node --test",
-    "serve": "python3 -m http.server 3000"
+    "check": "node --check app.js && node --check tajwid.js && node --check sfx.js && node --check storage.js && node --check sw.js",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify-data.mjs"
   }
 }

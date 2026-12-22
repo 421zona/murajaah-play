@@ -21,6 +21,24 @@
   font-display: swap;
 }
 
+/* Font resmi Mushaf Standar Indonesia (Kemenag) — gratis untuk aplikasi Qur'an */
+@font-face {
+  font-family: 'LPMQ Isep Misbah';
+  src: url('./fonts/lpmq-isep-misbah.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Naskh modern untuk mode "Mudah dibaca" (Noto, SIL OFL) */
+@font-face {
+  font-family: 'Noto Naskh Arabic Local';
+  src: url('./fonts/noto-naskh-arabic-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* 60-30-10 Palette — Light Mode (Cool Alabaster & Forest Emerald) */
   --bg-canvas: #f7f9f8;
@@ -54,11 +72,27 @@
   --arabic-card-placed-bg: #eef7f1;
   --arabic-ink: #0b3b2e;
 
+  /* Warna hukum tajwid (kontras di latar terang) */
+  --tj-ghunnah: #c2410c;
+  --tj-idgham-bighunnah: #0f766e;
+  --tj-idgham-bilaghunnah: #7c3aed;
+  --tj-idgham-mimi: #be185d;
+  --tj-ikhfa: #1d4ed8;
+  --tj-ikhfa-syafawi: #0e7490;
+  --tj-iqlab: #b91c1c;
+  --tj-qalqalah: #15803d;
+  --tj-madd-wajib: #7f1d1d;
+  --tj-madd-jaiz: #a16207;
+  --tj-madd-arid-lissukun: #a21caf;
+  --tj-madd-lazim-harfi: #4d7c0f;
+
   /* Typography */
   --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
-  --font-arabic: 'Scheherazade New Local', 'Scheherazade New',
-    'Amiri Quran Local', 'Amiri Quran', 'LPMQ Isep Misbah', 'Amiri', serif;
+  --font-arabic: 'LPMQ Isep Misbah', 'Scheherazade New Local',
+    'Amiri Quran Local', 'Amiri', serif;
+  --font-arabic-easy: 'Noto Naskh Arabic Local', 'Noto Naskh Arabic',
+    'Scheherazade New Local', 'Amiri Quran Local', serif;
 
   /* Dynamic Arabic Size Scale (minimal 28px–32px di mobile/iPad, harakat sangat jelas) */
   --arabic-size: clamp(2rem, 4.6vw, 2.95rem);
@@ -103,6 +137,20 @@
   --arabic-card-border: #3a564c;
   --arabic-card-placed-bg: #19382e;
   --arabic-ink: #f8f0db;
+
+  /* Warna tajwid versi gelap (lebih terang) */
+  --tj-ghunnah: #fdba74;
+  --tj-idgham-bighunnah: #5eead4;
+  --tj-idgham-bilaghunnah: #c4b5fd;
+  --tj-idgham-mimi: #f9a8d4;
+  --tj-ikhfa: #93c5fd;
+  --tj-ikhfa-syafawi: #67e8f9;
+  --tj-iqlab: #f87171;
+  --tj-qalqalah: #86efac;
+  --tj-madd-wajib: #fecdd3;
+  --tj-madd-jaiz: #fde047;
+  --tj-madd-arid-lissukun: #f0abfc;
+  --tj-madd-lazim-harfi: #bef264;
 }
 
 html[data-arabic-size='sm'] {
@@ -115,6 +163,151 @@ html[data-arabic-size='md'] {
 
 html[data-arabic-size='lg'] {
   --arabic-size: clamp(2.35rem, 5.4vw, 3.55rem);
+}
+
+/* Gaya huruf Arab: "mushaf" (LPMQ, standar Kemenag) atau "jelas" (Noto Naskh) */
+html[data-arabic-font='jelas'] {
+  --font-arabic: var(--font-arabic-easy);
+}
+
+.site-footer {
+  max-width: 72rem;
+  margin: 2rem auto 1rem;
+  padding: 1rem 1.5rem 0;
+  border-top: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.site-footer strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.translation-note {
+  margin: 0.4rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* Warna hukum tajwid */
+.tj-ghunnah {
+  color: var(--tj-ghunnah);
+}
+.tj-idgham-bighunnah {
+  color: var(--tj-idgham-bighunnah);
+}
+.tj-idgham-bilaghunnah {
+  color: var(--tj-idgham-bilaghunnah);
+}
+.tj-idgham-mimi {
+  color: var(--tj-idgham-mimi);
+}
+.tj-ikhfa {
+  color: var(--tj-ikhfa);
+}
+.tj-ikhfa-syafawi {
+  color: var(--tj-ikhfa-syafawi);
+}
+.tj-iqlab {
+  color: var(--tj-iqlab);
+}
+.tj-qalqalah {
+  color: var(--tj-qalqalah);
+}
+.tj-madd-wajib {
+  color: var(--tj-madd-wajib);
+}
+.tj-madd-jaiz {
+  color: var(--tj-madd-jaiz);
+}
+.tj-madd-arid-lissukun {
+  color: var(--tj-madd-arid-lissukun);
+}
+.tj-madd-lazim-harfi {
+  color: var(--tj-madd-lazim-harfi);
+}
+
+/* Pewarnaan lewat CSS Custom Highlight API: tidak memecah kata */
+::highlight(tj-ghunnah) {
+  color: var(--tj-ghunnah);
+}
+::highlight(tj-idgham-bighunnah) {
+  color: var(--tj-idgham-bighunnah);
+}
+::highlight(tj-idgham-bilaghunnah) {
+  color: var(--tj-idgham-bilaghunnah);
+}
+::highlight(tj-idgham-mimi) {
+  color: var(--tj-idgham-mimi);
+}
+::highlight(tj-ikhfa) {
+  color: var(--tj-ikhfa);
+}
+::highlight(tj-ikhfa-syafawi) {
+  color: var(--tj-ikhfa-syafawi);
+}
+::highlight(tj-iqlab) {
+  color: var(--tj-iqlab);
+}
+::highlight(tj-qalqalah) {
+  color: var(--tj-qalqalah);
+}
+::highlight(tj-madd-wajib) {
+  color: var(--tj-madd-wajib);
+}
+::highlight(tj-madd-jaiz) {
+  color: var(--tj-madd-jaiz);
+}
+::highlight(tj-madd-arid-lissukun) {
+  color: var(--tj-madd-arid-lissukun);
+}
+::highlight(tj-madd-lazim-harfi) {
+  color: var(--tj-madd-lazim-harfi);
+}
+
+.tajwid-legend summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tajwid-legend-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.tajwid-legend-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.tj-swatch {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.tajwid-legend-note {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
 }
 
 /* Base Reset */
@@ -986,6 +1179,10 @@ a:focus-visible {
   border: 1px dashed var(--border-strong);
   color: transparent;
   user-select: none;
+}
+
+.chunk-btn.is-concealed .tj {
+  color: transparent;
 }
 
 .chunk-btn.is-concealed::after {

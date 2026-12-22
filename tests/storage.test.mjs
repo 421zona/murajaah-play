@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseImportedProgress } from './storage.js';
+import { parseImportedProgress } from '../storage.js';
 
 test('impor menolak input bukan JSON / terlalu besar', () => {
   assert.throws(() => parseImportedProgress('bukan json'));

@@ -4,19 +4,24 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v14';
+const CACHE_NAME = 'hafalan-juz30-cache-v16';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './tajwid.js',
   './storage.js',
   './sfx.js',
   './manifest.json',
   './fonts/scheherazade-new-arabic-700.woff2',
   './fonts/amiri-quran-arabic-400.woff2',
-  './data/juz30.json',
+  './fonts/lpmq-isep-misbah.ttf',
+  './fonts/noto-naskh-arabic-regular.ttf',
+  './data/juz30-sample.json',
+  './data/juz30-tengah.json',
+  './data/juz30-ramah-anak.json',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
   './icons/pwa-192x192.png',

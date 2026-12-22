@@ -16,12 +16,67 @@ import {
   saveProgressState,
 } from './storage.js';
 import { SFX } from './sfx.js';
+import {
+  TAJWEED_RULES,
+  HIGHLIGHT_SUPPORTED,
+  clippedRuns,
+  dominantClass,
+  indexChunkOffsets,
+} from './tajwid.js';
 
-const DATASET_URL = './data/juz30.json';
+const DATASET_URLS = [
+  './data/juz30-sample.json',
+  './data/juz30-tengah.json',
+  './data/juz30-ramah-anak.json',
+];
 const MAX_LIVES = 3;
 const POINTS_PER_WORD = 10;
 const BONUS_PERFECT = 25;
 const BONUS_STANDARD = 15;
+
+/**
+ * Katalog lengkap 37 surah Juz 30 (Surah 78 An-Naba' s.d. Surah 114 An-Nas)
+ * untuk tampilan daftar pilih surat sesuai Mushaf maupun Paling Pendek / Ramah Anak.
+ */
+const JUZ30_CATALOG = [
+  { id: 'an-naba', nomor: 78, nama: "An-Naba'", namaArab: 'النَّبَإِ', jumlahAyat: 40, golongan: 'Makkiyah', artiNama: 'Berita Besar' },
+  { id: 'an-naziat', nomor: 79, nama: "An-Nazi'at", namaArab: 'النَّازِعَاتِ', jumlahAyat: 46, golongan: 'Makkiyah', artiNama: 'Malaikat yang Mencabut' },
+  { id: 'abasa', nomor: 80, nama: "'Abasa", namaArab: 'عَبَسَ', jumlahAyat: 42, golongan: 'Makkiyah', artiNama: 'Ia Bermuka Masam' },
+  { id: 'at-takwir', nomor: 81, nama: 'At-Takwir', namaArab: 'التَّكْوِيرِ', jumlahAyat: 29, golongan: 'Makkiyah', artiNama: 'Menggulung' },
+  { id: 'al-infitar', nomor: 82, nama: 'Al-Infitar', namaArab: 'الِانْفِطَارِ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Terbelah' },
+  { id: 'al-muthaffifin', nomor: 83, nama: 'Al-Muthaffifin', namaArab: 'الْمُطَفِّفِينَ', jumlahAyat: 36, golongan: 'Makkiyah', artiNama: 'Orang-Orang yang Curang' },
+  { id: 'al-insyiqaq', nomor: 84, nama: 'Al-Insyiqaq', namaArab: 'الِانْشِقَاقِ', jumlahAyat: 25, golongan: 'Makkiyah', artiNama: 'Terbelah' },
+  { id: 'al-buruj', nomor: 85, nama: 'Al-Buruj', namaArab: 'الْبُرُوجِ', jumlahAyat: 22, golongan: 'Makkiyah', artiNama: 'Gugusan Bintang' },
+  { id: 'at-tariq', nomor: 86, nama: 'At-Tariq', namaArab: 'الطَّارِقِ', jumlahAyat: 17, golongan: 'Makkiyah', artiNama: 'Yang Datang di Malam Hari' },
+  { id: 'al-ala', nomor: 87, nama: "Al-A'la", namaArab: 'الْأَعْلَىٰ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Yang Paling Tinggi' },
+  { id: 'al-ghasyiyah', nomor: 88, nama: 'Al-Ghasyiyah', namaArab: 'الْغَاشِيَةِ', jumlahAyat: 26, golongan: 'Makkiyah', artiNama: 'Hari Pembalasan' },
+  { id: 'al-fajr', nomor: 89, nama: 'Al-Fajr', namaArab: 'الْفَجْرِ', jumlahAyat: 30, golongan: 'Makkiyah', artiNama: 'Fajar' },
+  { id: 'al-balad', nomor: 90, nama: 'Al-Balad', namaArab: 'الْبَلَدِ', jumlahAyat: 20, golongan: 'Makkiyah', artiNama: 'Negeri' },
+  { id: 'asy-syams', nomor: 91, nama: 'Asy-Syams', namaArab: 'الشَّمْسِ', jumlahAyat: 15, golongan: 'Makkiyah', artiNama: 'Matahari' },
+  { id: 'al-lail', nomor: 92, nama: 'Al-Lail', namaArab: 'اللَّيْلِ', jumlahAyat: 21, golongan: 'Makkiyah', artiNama: 'Malam' },
+  { id: 'ad-duha', nomor: 93, nama: 'Ad-Duha', namaArab: 'الضُّحَىٰ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Waktu Duha' },
+  { id: 'al-insyirah', nomor: 94, nama: 'Al-Insyirah', namaArab: 'الشَّرْحِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Kelapangan' },
+  { id: 'at-tin', nomor: 95, nama: 'At-Tin', namaArab: 'التِّينِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Buah Tin' },
+  { id: 'al-alaq', nomor: 96, nama: "Al-'Alaq", namaArab: 'الْعَلَقِ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Segumpal Darah' },
+  { id: 'al-qadr', nomor: 97, nama: 'Al-Qadr', namaArab: 'الْقَدْرِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Kemuliaan' },
+  { id: 'al-bayyinah', nomor: 98, nama: 'Al-Bayyinah', namaArab: 'الْبَيِّنَةِ', jumlahAyat: 8, golongan: 'Madaniyah', artiNama: 'Bukti yang Nyata' },
+  { id: 'az-zalzalah', nomor: 99, nama: 'Az-Zalzalah', namaArab: 'الزَّلْزَلَةِ', jumlahAyat: 8, golongan: 'Madaniyah', artiNama: 'Kegoncangan' },
+  { id: 'al-adiyat', nomor: 100, nama: "Al-'Adiyat", namaArab: 'الْعَادِيَاتِ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Kuda Perang yang Berlari Kencang' },
+  { id: 'al-qariah', nomor: 101, nama: "Al-Qari'ah", namaArab: 'الْقَارِعَةِ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Hari Kiamat' },
+  { id: 'at-takatsur', nomor: 102, nama: 'At-Takatsur', namaArab: 'التَّكَاثُرِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Bermegah-Megahan' },
+  { id: 'al-asr', nomor: 103, nama: "Al-'Asr", namaArab: 'الْعَصْرِ', jumlahAyat: 3, golongan: 'Makkiyah', artiNama: 'Masa' },
+  { id: 'al-humazah', nomor: 104, nama: 'Al-Humazah', namaArab: 'الْهُمَزَةِ', jumlahAyat: 9, golongan: 'Makkiyah', artiNama: 'Pengumpat' },
+  { id: 'al-fil', nomor: 105, nama: 'Al-Fil', namaArab: 'الْفِيلِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Gajah' },
+  { id: 'quraisy', nomor: 106, nama: 'Quraisy', namaArab: 'قُرَيْشٍ', jumlahAyat: 4, golongan: 'Makkiyah', artiNama: 'Suku Quraisy' },
+  { id: 'al-maun', nomor: 107, nama: "Al-Ma'un", namaArab: 'الْمَاعُونِ', jumlahAyat: 7, golongan: 'Makkiyah', artiNama: 'Barang-Barang yang Berguna' },
+  { id: 'al-kautsar', nomor: 108, nama: 'Al-Kautsar', namaArab: 'الْكَوْثَرِ', jumlahAyat: 3, golongan: 'Makkiyah', artiNama: 'Nikmat yang Berlimpah' },
+  { id: 'al-kafirun', nomor: 109, nama: 'Al-Kafirun', namaArab: 'الْكَافِرُونَ', jumlahAyat: 6, golongan: 'Makkiyah', artiNama: 'Orang-Orang Kafir' },
+  { id: 'an-nasr', nomor: 110, nama: 'An-Nasr', namaArab: 'النَّصْرِ', jumlahAyat: 3, golongan: 'Madaniyah', artiNama: 'Pertolongan' },
+  { id: 'al-lahab', nomor: 111, nama: 'Al-Lahab', namaArab: 'الْمَسَدِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Gejolak Api' },
+  { id: 'al-ikhlas', nomor: 112, nama: 'Al-Ikhlas', namaArab: 'الْإِخْلَاصِ', jumlahAyat: 4, golongan: 'Makkiyah', artiNama: 'Memurnikan Keesaan Allah' },
+  { id: 'al-falaq', nomor: 113, nama: 'Al-Falaq', namaArab: 'الْفَلَقِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Waktu Subuh' },
+  { id: 'an-nas', nomor: 114, nama: 'An-Nas', namaArab: 'النَّاسِ', jumlahAyat: 6, golongan: 'Makkiyah', artiNama: 'Manusia' },
+];
 
 /* ============================================================================
    1. Utilitas Dasar
@@ -93,10 +148,32 @@ const DatasetLoader = (() => {
   }
 
   async function loadAll(options = {}) {
-    const payload = await loadSingle(DATASET_URL, options);
-    const surah = [...payload.surah].sort((a, b) => a.nomor - b.nomor);
-    const byId = new Map(surah.map((item) => [item.id, item]));
-    return { juz: 30, surah, byId };
+    const payloads = await Promise.all(
+      DATASET_URLS.map((url) => loadSingle(url, options))
+    );
+
+    const byId = new Map();
+    for (const payload of payloads) {
+      for (const surah of payload.surah) {
+        byId.set(surah.id, surah);
+      }
+    }
+
+    const mergedSurah = Array.from(byId.values()).sort(
+      (a, b) => a.nomor - b.nomor
+    );
+
+    for (const surah of mergedSurah) {
+      for (const ayah of surah.ayat) {
+        indexChunkOffsets(ayah);
+      }
+    }
+
+    return {
+      juz: 30,
+      surah: mergedSurah,
+      byId,
+    };
   }
 
   return { loadAll };
@@ -118,6 +195,8 @@ const AppState = {
   activeView: 'latihan', // 'latihan' | 'daftar'
   showTranslation: persisted.showTranslation,
   arabicSize: persisted.arabicSize,
+  arabicFont: persisted.arabicFont,
+  tajwidColors: persisted.tajwidColors,
   theme: persisted.theme,
   soundMuted: persisted.soundMuted,
   surahSort: persisted.surahSort || 'ramah-anak', // 'mushaf' | 'ramah-anak'
@@ -492,6 +571,7 @@ const dom = {
 
   btnToggleTranslation: document.getElementById('btn-toggle-translation'),
   ayahTranslation: document.getElementById('ayah-translation'),
+  ayahNote: document.getElementById('ayah-note'),
 
   btnMarkUlang: document.getElementById('btn-mark-ulang'),
   btnMarkHafal: document.getElementById('btn-mark-hafal'),
@@ -503,7 +583,10 @@ const dom = {
   ayahGrid: document.getElementById('ayah-grid'),
   ayahGridEmpty: document.getElementById('ayah-grid-empty'),
 
-  sizeButtons: document.querySelectorAll('.size-btn'),
+  sizeButtons: document.querySelectorAll('.size-btn[data-size]'),
+  fontButtons: document.querySelectorAll('.font-btn'),
+  tajwidButtons: document.querySelectorAll('.tajwid-btn'),
+  tajwidLegendList: document.getElementById('tajwid-legend-list'),
   btnThemePanel: document.getElementById('btn-theme-panel'),
   btnResetProgress: document.getElementById('btn-reset-progress'),
   btnResetConfirm: document.getElementById('btn-reset-confirm'),
@@ -560,6 +643,7 @@ function createHeartSvg(isActive) {
 function applyPreferencesToDOM() {
   dom.html.dataset.theme = AppState.theme;
   dom.html.dataset.arabicSize = AppState.arabicSize;
+  dom.html.dataset.arabicFont = AppState.arabicFont;
 
   const isDark = AppState.theme === 'dark';
   if (dom.themeColorMeta) {
@@ -570,6 +654,19 @@ function applyPreferencesToDOM() {
 
   dom.sizeButtons.forEach((btn) => {
     const active = btn.dataset.size === AppState.arabicSize;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  dom.fontButtons.forEach((btn) => {
+    const active = btn.dataset.font === AppState.arabicFont;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  dom.html.dataset.tajwid = AppState.tajwidColors ? 'on' : 'off';
+  dom.tajwidButtons.forEach((btn) => {
+    const active = (btn.dataset.tajwid === 'on') === AppState.tajwidColors;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -642,7 +739,7 @@ function renderSurahModalList() {
     btn.setAttribute('aria-selected', String(active));
   });
 
-  const sortedCatalog = [...(AppState.dataset?.surah || [])].sort((a, b) =>
+  const sortedCatalog = [...JUZ30_CATALOG].sort((a, b) =>
     AppState.surahSort === 'ramah-anak' ? b.nomor - a.nomor : a.nomor - b.nomor
   );
 
@@ -780,6 +877,102 @@ function renderSurahProgress() {
   dom.progressFill.style.width = `${pct}%`;
 }
 
+const tajweedHosts = new WeakMap();
+let tajweedRefreshQueued = false;
+
+function scheduleTajweedRefresh() {
+  if (!HIGHLIGHT_SUPPORTED || tajweedRefreshQueued) return;
+  tajweedRefreshQueued = true;
+  // Microtask, bukan requestAnimationFrame: tetap jalan di tab latar/headless.
+  queueMicrotask(() => {
+    tajweedRefreshQueued = false;
+    refreshTajweedHighlights();
+  });
+}
+
+function refreshTajweedHighlights() {
+  if (!HIGHLIGHT_SUPPORTED) return;
+  CSS.highlights.clear();
+  if (!AppState.tajwidColors) return;
+
+  const byClass = new Map();
+  for (const rule of TAJWEED_RULES) {
+    const highlight = new Highlight();
+    byClass.set(rule.class, highlight);
+    CSS.highlights.set(`tj-${rule.class}`, highlight);
+  }
+
+  for (const el of document.querySelectorAll('.tj-host')) {
+    if (el.closest('.is-concealed')) continue;
+    const info = tajweedHosts.get(el);
+    if (!info) continue;
+    const node = el.firstChild;
+    if (!node || node.nodeType !== Node.TEXT_NODE || node.data.length !== info.text.length) continue;
+    for (const run of clippedRuns(info.text, info.start, info.annotations)) {
+      const highlight = byClass.get(run.className);
+      if (!highlight) continue;
+      const range = new Range();
+      range.setStart(node, run.from);
+      range.setEnd(node, run.to);
+      highlight.add(range);
+    }
+  }
+}
+
+/**
+ * Tulis teks Arab tanpa memecah kata. Pewarnaan diberikan lewat CSS Custom
+ * Highlight API agar sambungan huruf dan posisi harakat tidak berubah. Hanya
+ * browser lama (tanpa Highlight API) yang memakai fallback satu warna per
+ * potongan.
+ */
+function renderArabicWithTajweed(el, text, start, ayah) {
+  const annotations = ayah && Array.isArray(ayah.tajwid) ? ayah.tajwid : null;
+  el.classList.remove('tj-host');
+  tajweedHosts.delete(el);
+
+  if (!annotations || annotations.length === 0) {
+    el.textContent = text;
+    return;
+  }
+
+  if (!HIGHLIGHT_SUPPORTED) {
+    el.textContent = text;
+    if (!AppState.tajwidColors) return;
+    const className = dominantClass(text, start, annotations);
+    if (!className) return;
+    el.textContent = '';
+    const span = document.createElement('span');
+    span.className = `tj tj-${className}`;
+    span.textContent = text;
+    el.appendChild(span);
+    return;
+  }
+
+  el.textContent = text;
+  el.classList.add('tj-host');
+  tajweedHosts.set(el, { text, start, annotations });
+  scheduleTajweedRefresh();
+}
+
+function renderTajwidLegend() {
+  if (!dom.tajwidLegendList) return;
+  dom.tajwidLegendList.textContent = '';
+  for (const rule of TAJWEED_RULES) {
+    const item = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = `tj-swatch tj-${rule.class}`;
+    swatch.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = rule.label;
+    const hint = document.createElement('span');
+    hint.textContent = ` — ${rule.hint}`;
+    text.append(name, hint);
+    item.append(swatch, text);
+    dom.tajwidLegendList.appendChild(item);
+  }
+}
+
 function renderSusunGameplay(surah, ayah) {
   const { placedCount, lives, status, options, feedbackText, feedbackType, wrongOptionId } =
     AppState.game;
@@ -802,7 +995,7 @@ function renderSusunGameplay(surah, ayah) {
     if (i < placedCount) {
       const span = document.createElement('span');
       span.className = 'placed-word';
-      span.textContent = ayah.potongan[i].arab;
+      renderArabicWithTajweed(span, ayah.potongan[i].arab, ayah.potongan[i].start, ayah);
       dom.assemblyLine.appendChild(span);
     } else {
       const slot = document.createElement('span');
@@ -896,7 +1089,7 @@ function renderChunksAndHint(ayah) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chunk-btn';
-    btn.textContent = item.arab;
+    renderArabicWithTajweed(btn, item.arab, item.start, ayah);
 
     const isConcealed =
       AppState.mode === 'potongan' &&
@@ -943,7 +1136,7 @@ function renderChunksAndHint(ayah) {
     arabSpan.className = 'chunk-hint-arab';
     arabSpan.setAttribute('dir', 'rtl');
     arabSpan.setAttribute('lang', 'ar');
-    arabSpan.textContent = selected.arab;
+    renderArabicWithTajweed(arabSpan, selected.arab, selected.start, ayah);
 
     const meaningStrong = document.createElement('strong');
     meaningStrong.textContent = selected.arti;
@@ -1016,6 +1209,10 @@ function renderAyahCard() {
   // Terjemahan
   dom.ayahTranslation.textContent = ayah.terjemahan;
   dom.ayahTranslation.hidden = !AppState.showTranslation;
+  if (dom.ayahNote) {
+    dom.ayahNote.textContent = ayah.catatan || '';
+    dom.ayahNote.hidden = !AppState.showTranslation || !ayah.catatan;
+  }
   dom.btnToggleTranslation.textContent = AppState.showTranslation
     ? 'Sembunyikan'
     : 'Tampilkan';
@@ -1285,6 +1482,8 @@ async function handleImportFileSelected(event) {
     AppState.mode = restored.mode;
     AppState.showTranslation = restored.showTranslation;
     AppState.arabicSize = restored.arabicSize;
+    AppState.arabicFont = restored.arabicFont;
+    AppState.tajwidColors = restored.tajwidColors;
     AppState.theme = restored.theme;
     AppState.soundMuted = restored.soundMuted;
     AppState.surahSort = restored.surahSort || 'ramah-anak';
@@ -1515,6 +1714,27 @@ function bindEvents() {
       AppState.arabicSize = btn.dataset.size;
       persistState();
       applyPreferencesToDOM();
+    });
+  });
+
+  // Gaya huruf Arab (Mushaf / Mudah dibaca)
+  dom.fontButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      AppState.arabicFont = btn.dataset.font;
+      persistState();
+      applyPreferencesToDOM();
+    });
+  });
+
+  // Warna tajwid aktif / mati
+  dom.tajwidButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      AppState.tajwidColors = btn.dataset.tajwid === 'on';
+      persistState();
+      applyPreferencesToDOM();
+      renderAyahCard();
     });
   });
 
@@ -1810,6 +2030,7 @@ async function initializeDataset(forceRefresh = false) {
 }
 
 applyPreferencesToDOM();
+renderTajwidLegend();
 bindEvents();
 initPWA();
 initializeDataset();

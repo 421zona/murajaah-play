@@ -21,7 +21,7 @@
 
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
 
     <!-- PWA & iOS Safari / iPadOS Meta -->
@@ -33,6 +33,22 @@
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+    <!-- Font Arab lokal (offline): Mushaf Standar Indonesia + opsi mudah dibaca -->
+    <link
+      rel="preload"
+      href="./fonts/lpmq-isep-misbah.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./fonts/noto-naskh-arabic-regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
 
     <!-- Preload Font Arab Lokal WOFF2 (Offline-First) -->
     <link
@@ -49,6 +65,8 @@
       type="font/woff2"
       crossorigin
     />
+
+    <!-- Font Arab Cadangan (Scheherazade New & Amiri Quran) dan Font UI (Plus Jakarta Sans) -->
 
     <link rel="stylesheet" href="./style.css" />
   </head>
@@ -485,6 +503,7 @@
                 </button>
               </div>
               <p id="ayah-translation" class="translation-text"></p>
+              <p id="ayah-note" class="translation-note" hidden></p>
             </div>
 
             <!-- Tombol Penilaian Mandiri (Ramah Sentuh Tablet/iPad) -->
@@ -666,6 +685,58 @@
             </div>
 
             <div class="setting-row">
+              <span class="setting-label">Gaya Huruf Arab</span>
+              <div
+                class="size-segmented"
+                role="group"
+                aria-label="Gaya huruf teks Arab"
+              >
+                <button
+                  type="button"
+                  class="size-btn font-btn is-active"
+                  data-font="mushaf"
+                  aria-pressed="true"
+                >
+                  Mushaf
+                </button>
+                <button
+                  type="button"
+                  class="size-btn font-btn"
+                  data-font="jelas"
+                  aria-pressed="false"
+                >
+                  Mudah dibaca
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Warna Tajwid</span>
+              <div
+                class="size-segmented"
+                role="group"
+                aria-label="Warna hukum tajwid"
+              >
+                <button
+                  type="button"
+                  class="size-btn tajwid-btn is-active"
+                  data-tajwid="on"
+                  aria-pressed="true"
+                >
+                  Aktif
+                </button>
+                <button
+                  type="button"
+                  class="size-btn tajwid-btn"
+                  data-tajwid="off"
+                  aria-pressed="false"
+                >
+                  Mati
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-row">
               <span class="setting-label">Tema Layar</span>
               <button
                 type="button"
@@ -704,6 +775,20 @@
                 </button>
               </div>
             </div>
+          </div>
+
+          <!-- Keterangan warna tajwid -->
+          <div class="panel-card">
+            <details class="tajwid-legend">
+              <summary>Keterangan warna tajwid</summary>
+              <ul id="tajwid-legend-list" class="tajwid-legend-list"></ul>
+              <p class="tajwid-legend-note">
+                Warna membantu mengenali hukum bacaan. Tetap perlu belajar
+                dengan guru. Potongan tanpa warna berarti tidak ada hukum dari
+                daftar ini pada potongan tersebut. Anotasi: Kode Pintar (MIT),
+                dihitung untuk teks Mushaf Standar Indonesia.
+              </p>
+            </details>
           </div>
 
           <!-- Cadangkan Progres (Simpan & Buka Catatan Lama) -->
@@ -998,6 +1083,17 @@
         </button>
       </div>
     </div>
+
+    <footer class="site-footer">
+      <p>
+        Teks Arab: <strong>Mushaf Standar Indonesia</strong> (Kemenag, rasm
+        usmani; tanpa hak cipta — PMA 44/2016 Pasal 8). Terjemahan:
+        <strong>Kemenag RI</strong> via QuranEnc.com, edisi
+        <em>indonesian_affairs</em> v1.0.1 — dimuat tanpa perubahan. Font: LPMQ
+        Isep Misbah (Kemenag) &amp; Noto Naskh Arabic (SIL OFL). Anotasi tajwid:
+        <strong>Kode Pintar</strong> (MIT).
+      </p>
+    </footer>
 
     <script type="module" src="./app.js"></script>
   </body>
