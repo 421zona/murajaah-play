@@ -1991,7 +1991,7 @@ a:focus-visible {
    ========================================================================== */
 @media (max-width: 960px) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* View toggling between Latihan and Daftar Ayat on compact viewports */
@@ -2110,6 +2110,23 @@ a:focus-visible {
   .setting-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* HP dan tablet potret: navigasi pindah ke baris kedua agar bilah atas tidak meluber. */
+@media (max-width: 900px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 8px;
+    row-gap: 0;
+  }
+
+  .topnav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 32px;
   }
 }
 
