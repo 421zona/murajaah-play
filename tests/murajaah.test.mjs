@@ -18,7 +18,7 @@ test('jadwal naik 1-3-7 hari bila diingat, kembali ke awal bila lupa', () => {
 test('data lama tanpa tanggal dan status ulang langsung jatuh tempo', () => {
   const surah = [{ id: 'a', ayat: [{ nomor: 1 }, { nomor: 2 }, { nomor: 3 }] }];
   const progress = { a: { 1: { status: 'hafal' }, 2: { status: 'belum' }, 3: { status: 'ulang' } } };
-  assert.deepEqual(antreanHariIni(progress, surah, '2026-01-01').map((x) => x.index), [0, 2]);
+  assert.deepEqual(antreanHariIni(progress, surah, '2026-01-01').map((x) => x.index), [2, 0]);
 });
 
 test('jadwal ikut tersimpan lewat impor, nilai rusak dibuang', () => {
@@ -27,4 +27,12 @@ test('jadwal ikut tersimpan lewat impor, nilai rusak dibuang', () => {
   );
   assert.deepEqual(s.progress['an-nas'][1], { status: 'hafal', repeats: 0, tingkat: 2, terakhir: '2026-01-01' });
   assert.deepEqual(s.progress['an-nas'][2], { status: 'hafal', repeats: 0 });
+});
+
+test('ayat lupa masuk sesi pertama walau banyak ayat lain terlambat', () => {
+  const ayat = Array.from({ length: 11 }, (_, i) => ({ nomor: i + 1 }));
+  const a = Object.fromEntries(ayat.map((x) => [x.nomor, { status: 'hafal', terakhir: '2026-01-01' }]));
+  a[11] = { status: 'ulang' };
+  const antrean = antreanHariIni({ a }, [{ id: 'a', ayat }], '2026-03-01');
+  assert.equal(antrean[0].index, 10);
 });

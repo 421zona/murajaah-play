@@ -238,7 +238,7 @@ function persistState() {
       index: AppState.activeAyahIndex,
     };
   }
-  saveProgressState(AppState);
+  saveProgressState(sesi ? { ...AppState, mode: sesi.modeSemula } : AppState);
 }
 
 function getCurrentSurah() {
@@ -281,6 +281,8 @@ function setAyahProgress(surahId, ayahNomor, patch) {
       : {}),
   };
   persistState();
+  if (!sesi) ringkasanSesi = '';
+  renderKartuMurajaah();
 }
 
 function markLevelCompleted(surahId, ayahNomor) {
@@ -1366,13 +1368,38 @@ function handleExportProgress() {
 
 /* Sesi "Muraja'ah hari ini": uji ingatan ayat demi ayat (Lupa / Ingat). */
 let sesi = null;
+let ringkasanSesi = '';
 
-function renderKartuMurajaah({ allowShow = false } = {}) {
+// Satu-satunya tempat yang menentukan isi kartu; selalu dihitung dari state.
+function renderKartuMurajaah() {
   if (!dom.kartuMurajaah || !AppState.dataset) return;
-  if (!allowShow && dom.kartuMurajaah.hidden) return;
   const jumlah = sesi ? 0 : antreanHariIni(AppState.progress, AppState.dataset.surah).length;
-  dom.kartuMurajaah.hidden = jumlah === 0;
-  dom.kartuMurajaahJumlah.textContent = `${jumlah} ayat menunggu diulang`;
+  const jangkar = document.querySelector('.ayah-card');
+  const sebelum = jangkar.getBoundingClientRect().top;
+
+  dom.kartuMurajaah.hidden = Boolean(sesi) || (jumlah === 0 && !ringkasanSesi);
+  dom.btnMulaiMurajaah.hidden = jumlah === 0;
+  const menunggu =
+    jumlah > BATAS_SESI
+      ? `${jumlah} ayat menunggu · per sesi ${BATAS_SESI} ayat`
+      : jumlah > 0
+        ? `${jumlah} ayat menunggu diulang`
+        : '';
+  dom.kartuMurajaahJumlah.textContent = [ringkasanSesi, menunggu].filter(Boolean).join(' ');
+
+  // Kartu muncul/hilang di atas ayat: geser balik agar tombol tidak pindah di bawah jari.
+  const selisih = jangkar.getBoundingClientRect().top - sebelum;
+  if (selisih && window.scrollY > 0) window.scrollBy({ top: selisih, behavior: 'instant' });
+}
+
+// Mengakhiri sesi (selesai, keluar, atau pindah) dan memulihkan mode latihan semula.
+function akhiriSesi() {
+  const { modeSemula } = sesi;
+  sesi = null;
+  if (AppState.mode === 'uji') AppState.mode = modeSemula;
+  if (AppState.mode === 'susun') prepareSusunForCurrentAyah();
+  else if (AppState.mode === 'potongan') prepareClozeForCurrentAyah(false);
+  persistState();
 }
 
 function renderBarSesi() {
@@ -1383,7 +1410,10 @@ function renderBarSesi() {
       AppState.activeSurahId !== item.surahId ||
       AppState.activeAyahIndex !== item.index;
     // Pengguna berpindah sendiri: sesi berakhir, jawaban yang sudah ada tetap tersimpan.
-    if (pindah) sesi = null;
+    if (pindah) {
+      akhiriSesi();
+      queueMicrotask(renderAll);
+    }
   }
   dom.barSesi.hidden = !sesi;
   document.body.classList.toggle('sedang-murajaah', Boolean(sesi));
@@ -1412,32 +1442,32 @@ function mulaiSesi() {
   const antrean = antreanHariIni(AppState.progress, AppState.dataset.surah).slice(0, BATAS_SESI);
   if (!antrean.length) return;
   SFX.playTap();
-  sesi = { antrean, posisi: 0, ingat: 0, modeSemula: AppState.mode };
-  dom.kartuMurajaah.hidden = true;
+  ringkasanSesi = '';
+  sesi = { antrean, posisi: 0, ingat: 0, modeSemula: AppState.mode, surahTuntas: null };
   tampilkanItemSesi();
 }
 
 function selesaikanSesi() {
-  const { ingat, antrean, modeSemula } = sesi;
-  sesi = null;
-  AppState.mode = modeSemula;
-  if (modeSemula === 'susun') prepareSusunForCurrentAyah();
-  else if (modeSemula === 'potongan') prepareClozeForCurrentAyah(false);
-  persistState();
+  const { ingat, antrean, surahTuntas } = sesi;
+  ringkasanSesi = `Selesai! ${ingat} dari ${antrean.length} ayat diingat.`;
+  akhiriSesi();
   renderAll();
+  window.scrollTo({ top: 0 });
   SFX.playCelebration();
-  const sisa = antreanHariIni(AppState.progress, AppState.dataset.surah).length;
-  dom.kartuMurajaah.hidden = false;
-  dom.kartuMurajaahJumlah.textContent = `Selesai! ${ingat} dari ${antrean.length} ayat diingat.`;
-  dom.btnMulaiMurajaah.hidden = sisa === 0;
+  if (surahTuntas) openCelebrationModal(surahTuntas);
 }
 
 function jawabSesi(ingat) {
   if (!sesi) return;
+  const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
-  setAyahProgress(AppState.activeSurahId, ayah.nomor, { status: ingat ? 'hafal' : 'ulang' });
+  const tuntasSebelumnya = isSurahCompleted(surah);
+  // Sama seperti tombol "Sudah Hafal": ayat ikut dihitung sebagai level selesai.
+  if (ingat) markLevelCompleted(surah.id, ayah.nomor);
+  setAyahProgress(surah.id, ayah.nomor, { status: ingat ? 'hafal' : 'ulang' });
   if (ingat) {
     sesi.ingat += 1;
+    if (!tuntasSebelumnya && isSurahCompleted(surah)) sesi.surahTuntas = surah;
     SFX.playComplete();
   } else {
     SFX.playTap();
@@ -1931,14 +1961,8 @@ function bindEvents() {
   // Keluar: jawaban yang sudah diberikan tetap tersimpan, mode semula dipulihkan.
   dom.btnSesiKeluar.addEventListener('click', () => {
     SFX.playTap();
-    const { modeSemula } = sesi;
-    sesi = null;
-    AppState.mode = modeSemula;
-    if (modeSemula === 'susun') prepareSusunForCurrentAyah();
-    else if (modeSemula === 'potongan') prepareClozeForCurrentAyah(false);
-    persistState();
+    akhiriSesi();
     renderAll();
-    renderKartuMurajaah({ allowShow: true });
   });
   dom.btnSesiLupa.addEventListener('click', () => jawabSesi(false));
   dom.btnSesiIngat.addEventListener('click', () => jawabSesi(true));
@@ -1978,6 +2002,9 @@ function bindEvents() {
         return;
       }
     }
+
+    // Selama sesi muraja'ah, pintasan papan ketik dimatikan agar tidak mengubah status/ayat.
+    if (sesi) return;
 
     if (
       event.target instanceof HTMLSelectElement ||
@@ -2184,7 +2211,7 @@ async function initializeDataset(forceRefresh = false) {
     setActiveView('latihan');
     renderAll();
     renderBackupReminder({ allowShow: true });
-    renderKartuMurajaah({ allowShow: true });
+    renderKartuMurajaah();
 
     dom.statusScreen.hidden = true;
     dom.workspace.hidden = false;

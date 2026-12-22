@@ -40,14 +40,17 @@ export function jadwalkan(entry, ingat, today = hariIni()) {
   return { status: 'hafal', tingkat, terakhir: today };
 }
 
-/** Antrean ayat jatuh tempo, yang paling terlambat lebih dulu. */
+/** Antrean ayat jatuh tempo: yang lupa ('ulang') lebih dulu, lalu yang paling terlambat. */
 export function antreanHariIni(progress, surahList, today = hariIni()) {
   const antrean = [];
   for (const surah of surahList || []) {
     surah.ayat.forEach((ayat, index) => {
-      const terlambat = hariTerlambat(progress?.[surah.id]?.[String(ayat.nomor)], today);
-      if (terlambat !== null) antrean.push({ surahId: surah.id, index, terlambat });
+      const entry = progress?.[surah.id]?.[String(ayat.nomor)];
+      const terlambat = hariTerlambat(entry, today);
+      if (terlambat !== null) {
+        antrean.push({ surahId: surah.id, index, terlambat, lupa: entry.status === 'ulang' });
+      }
     });
   }
-  return antrean.sort((a, b) => b.terlambat - a.terlambat);
+  return antrean.sort((a, b) => b.lupa - a.lupa || b.terlambat - a.terlambat);
 }

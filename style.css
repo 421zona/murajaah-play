@@ -2541,7 +2541,16 @@ a:focus-visible {
 body.sedang-murajaah .progress-block,
 body.sedang-murajaah .mode-bar,
 body.sedang-murajaah .backup-reminder,
+body.sedang-murajaah .topbar,
+body.sedang-murajaah .side-panel,
+body.sedang-murajaah .assessment-row,
+body.sedang-murajaah .nav-controls,
 body.sedang-murajaah #btn-reveal-ayah {
+  display: none;
+}
+
+/* Saat ajakan muraja'ah tampil, pengingat cadangan dibuat lebih ringkas */
+.kartu-murajaah:not([hidden]) ~ .backup-reminder .backup-reminder-text {
   display: none;
 }
 
