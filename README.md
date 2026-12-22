@@ -21,6 +21,9 @@ dibuka pertama kali.
 - **Progres lokal**: skor, status hafal/ulang/belum, ayat terakhir, dan
   preferensi disimpan di perangkat (localStorage). Tersedia ekspor/impor JSON
   untuk cadangan.
+- **Pengingat cadangan**: bila sudah 7 hari sejak ekspor terakhir (atau belum
+  pernah) dan ada progres hafalan, muncul pengingat kecil yang bisa ditutup;
+  tombol "Simpan cadangan" memakai ekspor JSON yang sama.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
   dibaca (Noto Naskh Arabic).
 - **PWA offline-first**: service worker menyimpan shell, data, ikon, dan font.
@@ -84,7 +87,7 @@ python3 -m http.server 8811 --bind 127.0.0.1
 
 ```bash
 npm run check   # node --check app.js sfx.js tajwid.js storage.js sw.js
-npm test        # 12 test: integritas data, potongan, tajwid, aset, font
+npm test        # 19 test: integritas data, potongan, tajwid, pengingat cadangan, aset, font
 npm run verify  # validasi 37 surah / 564 ayat + rujukan aset
 ```
 
