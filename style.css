@@ -55,7 +55,7 @@
   --arabic-ink: #0b3b2e;
 
   /* Typography */
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
   --font-arabic: 'Scheherazade New Local', 'Scheherazade New',
     'Amiri Quran Local', 'Amiri Quran', 'LPMQ Isep Misbah', 'Amiri', serif;

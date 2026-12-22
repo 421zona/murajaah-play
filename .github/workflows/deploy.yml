@@ -27,8 +27,11 @@ jobs:
       - name: Siapkan direktori statis PWA
         run: |
           mkdir -p _site
-          cp -r index.html style.css *.js data manifest.json sw.js _site/ 2>/dev/null || true
-          cp -r icons _site/ 2>/dev/null || true
+          cp index.html style.css app.js storage.js sfx.js manifest.json sw.js _site/
+          cp -r data fonts icons _site/
+
+      - name: Validasi data
+        run: node scripts/validate-data.mjs
 
       - name: Konfigurasi GitHub Pages
         uses: actions/configure-pages@v5
