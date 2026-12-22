@@ -4,8 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v15';
-const FONT_CACHE_NAME = 'hafalan-juz30-fonts-v4';
+const CACHE_NAME = 'hafalan-juz30-cache-v16';
 
 const PRECACHE_ASSETS = [
   './',
@@ -87,7 +86,7 @@ self.addEventListener('install', (event) => {
 
 // 2. Activate: bersihkan semua cache versi lama agar tidak terjadi bentrok versi
 self.addEventListener('activate', (event) => {
-  const allowedCaches = new Set([CACHE_NAME, FONT_CACHE_NAME]);
+  const allowedCaches = new Set([CACHE_NAME]);
   event.waitUntil(
     caches
       .keys()
@@ -110,32 +109,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-
-  // Cache-First untuk Google Fonts (Amiri Quran, Amiri, Plus Jakarta Sans)
-  if (
-    url.origin === 'https://fonts.googleapis.com' ||
-    url.origin === 'https://fonts.gstatic.com'
-  ) {
-    event.respondWith(
-      caches.open(FONT_CACHE_NAME).then((cache) =>
-        cache.match(request).then((cachedResponse) => {
-          if (cachedResponse) return cachedResponse;
-          return fetch(request)
-            .then((networkResponse) => {
-              if (
-                networkResponse &&
-                (networkResponse.status === 200 || networkResponse.type === 'opaque')
-              ) {
-                cache.put(request, networkResponse.clone());
-              }
-              return networkResponse;
-            })
-            .catch(() => cachedResponse || new Response('', { status: 504 }));
-        })
-      )
-    );
-    return;
-  }
 
   // Abaikan permintaan lintas-origin dan endpoint internal dev/proxy
   if (url.origin !== self.location.origin || isInternalDevPath(url.pathname)) {

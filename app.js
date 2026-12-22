@@ -702,6 +702,34 @@ function renderSurahSelector() {
   });
 }
 
+// Cincin progres hafalan (dekoratif; angkanya sudah ditulis di baris meta).
+// Memakai atribut SVG, bukan style inline, agar lolos CSP `style-src 'self'`.
+function createProgressRing(ratio) {
+  const percent = Math.round(Math.min(Math.max(ratio, 0), 1) * 100);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'progress-ring');
+  svg.setAttribute('viewBox', '0 0 44 44');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const addCircle = (className) => {
+    const circle = document.createElementNS(NS, 'circle');
+    circle.setAttribute('class', className);
+    circle.setAttribute('cx', '22');
+    circle.setAttribute('cy', '22');
+    circle.setAttribute('r', '20');
+    circle.setAttribute('pathLength', '100');
+    svg.appendChild(circle);
+    return circle;
+  };
+
+  addCircle('progress-ring-track');
+  if (percent > 0) {
+    addCircle('progress-ring-value').setAttribute('stroke-dasharray', `${percent} 100`);
+  }
+  return svg;
+}
+
 function renderSurahModalList() {
   if (!dom.surahPickerList) return;
 
@@ -738,6 +766,7 @@ function renderSurahModalList() {
     const numBox = document.createElement('span');
     numBox.className = 'surah-item-num tabular-nums';
     numBox.textContent = String(item.nomor);
+    numBox.prepend(createProgressRing(hafalCount / item.jumlahAyat));
 
     const textCol = document.createElement('div');
     textCol.className = 'surah-item-text';
