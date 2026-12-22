@@ -17,59 +17,11 @@ import {
 } from './storage.js';
 import { SFX } from './sfx.js';
 
-const DATASET_URLS = [
-  './data/juz30-sample.json',
-  './data/juz30-tengah.json',
-  './data/juz30-ramah-anak.json',
-];
+const DATASET_URL = './data/juz30.json';
 const MAX_LIVES = 3;
 const POINTS_PER_WORD = 10;
 const BONUS_PERFECT = 25;
 const BONUS_STANDARD = 15;
-
-/**
- * Katalog lengkap 37 surah Juz 30 (Surah 78 An-Naba' s.d. Surah 114 An-Nas)
- * untuk tampilan daftar pilih surat sesuai Mushaf maupun Paling Pendek / Ramah Anak.
- */
-const JUZ30_CATALOG = [
-  { id: 'an-naba', nomor: 78, nama: "An-Naba'", namaArab: 'النَّبَإِ', jumlahAyat: 40, golongan: 'Makkiyah', artiNama: 'Berita Besar' },
-  { id: 'an-naziat', nomor: 79, nama: "An-Nazi'at", namaArab: 'النَّازِعَاتِ', jumlahAyat: 46, golongan: 'Makkiyah', artiNama: 'Malaikat yang Mencabut' },
-  { id: 'abasa', nomor: 80, nama: "'Abasa", namaArab: 'عَبَسَ', jumlahAyat: 42, golongan: 'Makkiyah', artiNama: 'Ia Bermuka Masam' },
-  { id: 'at-takwir', nomor: 81, nama: 'At-Takwir', namaArab: 'التَّكْوِيرِ', jumlahAyat: 29, golongan: 'Makkiyah', artiNama: 'Menggulung' },
-  { id: 'al-infitar', nomor: 82, nama: 'Al-Infitar', namaArab: 'الِانْفِطَارِ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Terbelah' },
-  { id: 'al-muthaffifin', nomor: 83, nama: 'Al-Muthaffifin', namaArab: 'الْمُطَفِّفِينَ', jumlahAyat: 36, golongan: 'Makkiyah', artiNama: 'Orang-Orang yang Curang' },
-  { id: 'al-insyiqaq', nomor: 84, nama: 'Al-Insyiqaq', namaArab: 'الِانْشِقَاقِ', jumlahAyat: 25, golongan: 'Makkiyah', artiNama: 'Terbelah' },
-  { id: 'al-buruj', nomor: 85, nama: 'Al-Buruj', namaArab: 'الْبُرُوجِ', jumlahAyat: 22, golongan: 'Makkiyah', artiNama: 'Gugusan Bintang' },
-  { id: 'at-tariq', nomor: 86, nama: 'At-Tariq', namaArab: 'الطَّارِقِ', jumlahAyat: 17, golongan: 'Makkiyah', artiNama: 'Yang Datang di Malam Hari' },
-  { id: 'al-ala', nomor: 87, nama: "Al-A'la", namaArab: 'الْأَعْلَىٰ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Yang Paling Tinggi' },
-  { id: 'al-ghasyiyah', nomor: 88, nama: 'Al-Ghasyiyah', namaArab: 'الْغَاشِيَةِ', jumlahAyat: 26, golongan: 'Makkiyah', artiNama: 'Hari Pembalasan' },
-  { id: 'al-fajr', nomor: 89, nama: 'Al-Fajr', namaArab: 'الْفَجْرِ', jumlahAyat: 30, golongan: 'Makkiyah', artiNama: 'Fajar' },
-  { id: 'al-balad', nomor: 90, nama: 'Al-Balad', namaArab: 'الْبَلَدِ', jumlahAyat: 20, golongan: 'Makkiyah', artiNama: 'Negeri' },
-  { id: 'asy-syams', nomor: 91, nama: 'Asy-Syams', namaArab: 'الشَّمْسِ', jumlahAyat: 15, golongan: 'Makkiyah', artiNama: 'Matahari' },
-  { id: 'al-lail', nomor: 92, nama: 'Al-Lail', namaArab: 'اللَّيْلِ', jumlahAyat: 21, golongan: 'Makkiyah', artiNama: 'Malam' },
-  { id: 'ad-duha', nomor: 93, nama: 'Ad-Duha', namaArab: 'الضُّحَىٰ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Waktu Duha' },
-  { id: 'al-insyirah', nomor: 94, nama: 'Al-Insyirah', namaArab: 'الشَّرْحِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Kelapangan' },
-  { id: 'at-tin', nomor: 95, nama: 'At-Tin', namaArab: 'التِّينِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Buah Tin' },
-  { id: 'al-alaq', nomor: 96, nama: "Al-'Alaq", namaArab: 'الْعَلَقِ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Segumpal Darah' },
-  { id: 'al-qadr', nomor: 97, nama: 'Al-Qadr', namaArab: 'الْقَدْرِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Kemuliaan' },
-  { id: 'al-bayyinah', nomor: 98, nama: 'Al-Bayyinah', namaArab: 'الْبَيِّنَةِ', jumlahAyat: 8, golongan: 'Madaniyah', artiNama: 'Bukti yang Nyata' },
-  { id: 'az-zalzalah', nomor: 99, nama: 'Az-Zalzalah', namaArab: 'الزَّلْزَلَةِ', jumlahAyat: 8, golongan: 'Madaniyah', artiNama: 'Kegoncangan' },
-  { id: 'al-adiyat', nomor: 100, nama: "Al-'Adiyat", namaArab: 'الْعَادِيَاتِ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Kuda Perang yang Berlari Kencang' },
-  { id: 'al-qariah', nomor: 101, nama: "Al-Qari'ah", namaArab: 'الْقَارِعَةِ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Hari Kiamat' },
-  { id: 'at-takatsur', nomor: 102, nama: 'At-Takatsur', namaArab: 'التَّكَاثُرِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Bermegah-Megahan' },
-  { id: 'al-asr', nomor: 103, nama: "Al-'Asr", namaArab: 'الْعَصْرِ', jumlahAyat: 3, golongan: 'Makkiyah', artiNama: 'Masa' },
-  { id: 'al-humazah', nomor: 104, nama: 'Al-Humazah', namaArab: 'الْهُمَزَةِ', jumlahAyat: 9, golongan: 'Makkiyah', artiNama: 'Pengumpat' },
-  { id: 'al-fil', nomor: 105, nama: 'Al-Fil', namaArab: 'الْفِيلِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Gajah' },
-  { id: 'quraisy', nomor: 106, nama: 'Quraisy', namaArab: 'قُرَيْشٍ', jumlahAyat: 4, golongan: 'Makkiyah', artiNama: 'Suku Quraisy' },
-  { id: 'al-maun', nomor: 107, nama: "Al-Ma'un", namaArab: 'الْمَاعُونِ', jumlahAyat: 7, golongan: 'Makkiyah', artiNama: 'Barang-Barang yang Berguna' },
-  { id: 'al-kautsar', nomor: 108, nama: 'Al-Kautsar', namaArab: 'الْكَوْثَرِ', jumlahAyat: 3, golongan: 'Makkiyah', artiNama: 'Nikmat yang Berlimpah' },
-  { id: 'al-kafirun', nomor: 109, nama: 'Al-Kafirun', namaArab: 'الْكَافِرُونَ', jumlahAyat: 6, golongan: 'Makkiyah', artiNama: 'Orang-Orang Kafir' },
-  { id: 'an-nasr', nomor: 110, nama: 'An-Nasr', namaArab: 'النَّصْرِ', jumlahAyat: 3, golongan: 'Madaniyah', artiNama: 'Pertolongan' },
-  { id: 'al-lahab', nomor: 111, nama: 'Al-Lahab', namaArab: 'الْمَسَدِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Gejolak Api' },
-  { id: 'al-ikhlas', nomor: 112, nama: 'Al-Ikhlas', namaArab: 'الْإِخْلَاصِ', jumlahAyat: 4, golongan: 'Makkiyah', artiNama: 'Memurnikan Keesaan Allah' },
-  { id: 'al-falaq', nomor: 113, nama: 'Al-Falaq', namaArab: 'الْفَلَقِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Waktu Subuh' },
-  { id: 'an-nas', nomor: 114, nama: 'An-Nas', namaArab: 'النَّاسِ', jumlahAyat: 6, golongan: 'Makkiyah', artiNama: 'Manusia' },
-];
 
 /* ============================================================================
    1. Utilitas Dasar
@@ -141,26 +93,10 @@ const DatasetLoader = (() => {
   }
 
   async function loadAll(options = {}) {
-    const payloads = await Promise.all(
-      DATASET_URLS.map((url) => loadSingle(url, options))
-    );
-
-    const byId = new Map();
-    for (const payload of payloads) {
-      for (const surah of payload.surah) {
-        byId.set(surah.id, surah);
-      }
-    }
-
-    const mergedSurah = Array.from(byId.values()).sort(
-      (a, b) => a.nomor - b.nomor
-    );
-
-    return {
-      juz: 30,
-      surah: mergedSurah,
-      byId,
-    };
+    const payload = await loadSingle(DATASET_URL, options);
+    const surah = [...payload.surah].sort((a, b) => a.nomor - b.nomor);
+    const byId = new Map(surah.map((item) => [item.id, item]));
+    return { juz: 30, surah, byId };
   }
 
   return { loadAll };
@@ -678,7 +614,7 @@ function renderSurahModalList() {
     btn.setAttribute('aria-selected', String(active));
   });
 
-  const sortedCatalog = [...JUZ30_CATALOG].sort((a, b) =>
+  const sortedCatalog = [...(AppState.dataset?.surah || [])].sort((a, b) =>
     AppState.surahSort === 'ramah-anak' ? b.nomor - a.nomor : a.nomor - b.nomor
   );
 
