@@ -225,6 +225,14 @@
           class="stage"
           aria-label="Area latihan hafalan"
         >
+          <aside id="kartu-murajaah" class="kartu-murajaah" aria-live="polite" hidden>
+            <div>
+              <p class="kartu-murajaah-judul">Muraja'ah hari ini</p>
+              <p id="kartu-murajaah-jumlah" class="kartu-murajaah-jumlah"></p>
+            </div>
+            <button type="button" id="btn-mulai-murajaah" class="btn-mulai-murajaah">Mulai</button>
+          </aside>
+
           <!-- Pengingat Cadangan (muncul bila sudah 7 hari sejak ekspor terakhir) -->
           <aside
             id="backup-reminder"
@@ -1126,6 +1134,18 @@
         <strong>Kode Pintar</strong> (MIT).
       </p>
     </footer>
+
+    <div id="bar-sesi" class="bar-sesi" role="region" aria-label="Sesi muraja'ah" hidden>
+      <div class="bar-sesi-atas">
+        <p id="bar-sesi-info" class="bar-sesi-info" aria-live="polite"></p>
+        <button type="button" id="btn-sesi-keluar" class="btn-sesi-keluar">Keluar</button>
+      </div>
+      <div class="bar-sesi-aksi">
+        <button type="button" id="btn-sesi-lihat" class="btn-sesi is-utama">Lihat ayat</button>
+        <button type="button" id="btn-sesi-lupa" class="btn-sesi">Lupa</button>
+        <button type="button" id="btn-sesi-ingat" class="btn-sesi is-utama">Ingat</button>
+      </div>
+    </div>
 
     <script type="module" src="./app.js"></script>
   </body>

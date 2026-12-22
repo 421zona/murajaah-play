@@ -136,7 +136,14 @@ function sanitizeState(raw) {
         Number.isFinite(Number(entry.repeats)) && Number(entry.repeats) >= 0
           ? Math.floor(Number(entry.repeats))
           : 0;
-      cleanSurahMap[String(ayahKey)] = { status, repeats };
+      const clean = { status, repeats };
+      if (Number.isInteger(entry.tingkat) && entry.tingkat >= 0 && entry.tingkat <= 4) {
+        clean.tingkat = entry.tingkat;
+      }
+      if (typeof entry.terakhir === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.terakhir)) {
+        clean.terakhir = entry.terakhir;
+      }
+      cleanSurahMap[String(ayahKey)] = clean;
     }
     cleanProgress[surahId] = { ...cleanSurahMap };
   }

@@ -24,6 +24,9 @@ dibuka pertama kali.
 - **Pengingat cadangan**: bila sudah 7 hari sejak ekspor terakhir (atau belum
   pernah) dan ada progres hafalan, muncul pengingat kecil yang bisa ditutup;
   tombol "Simpan cadangan" memakai ekspor JSON yang sama.
+- **Muraja'ah hari ini**: ayat yang ditandai hafal dijadwalkan ulang setelah
+  1, 3, 7, 14, lalu 30 hari; ayat yang lupa langsung masuk antrean. Sesi
+  maksimal 10 ayat: baca dari ingatan, lihat, lalu jawab Lupa atau Ingat.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
   dibaca (Noto Naskh Arabic).
 - **PWA offline-first**: service worker menyimpan shell, data, ikon, dan font.

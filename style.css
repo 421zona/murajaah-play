@@ -2432,6 +2432,151 @@ a:focus-visible {
   }
 }
 
+/* Muraja'ah hari ini: kartu ajakan dan bar jawab di bawah layar */
+.kartu-murajaah {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.kartu-murajaah[hidden],
+.bar-sesi[hidden],
+.btn-sesi[hidden],
+.btn-mulai-murajaah[hidden] {
+  display: none;
+}
+
+.kartu-murajaah p {
+  margin: 0;
+}
+
+.kartu-murajaah-judul {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.kartu-murajaah-jumlah {
+  font-size: 0.875rem;
+}
+
+.btn-mulai-murajaah {
+  min-height: 44px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bar-sesi {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 25;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.bar-sesi-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 480px;
+  margin: 0 auto 6px;
+}
+
+.btn-sesi-keluar {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bar-sesi-info {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.bar-sesi-aksi {
+  display: flex;
+  gap: 10px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.btn-sesi {
+  flex: 1;
+  min-height: 52px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-sesi.is-utama {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Mode fokus: hanya ayat dan tombol jawab */
+body.sedang-murajaah .progress-block,
+body.sedang-murajaah .mode-bar,
+body.sedang-murajaah .backup-reminder,
+body.sedang-murajaah #btn-reveal-ayah {
+  display: none;
+}
+
+body.sedang-murajaah .app-shell {
+  padding-bottom: 160px;
+}
+
+/* HP: ringkas, agar ayat terlihat tanpa banyak menggulir */
+@media (max-width: 600px) {
+  .surah-header {
+    margin-bottom: 12px;
+  }
+
+  .surah-heading-row {
+    margin-bottom: 8px;
+  }
+
+  .score-summary-inline {
+    font-size: 0.8125rem;
+  }
+
+  .mode-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .mode-bar .mode-btn {
+    padding: 6px 2px;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
