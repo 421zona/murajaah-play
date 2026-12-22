@@ -7,6 +7,9 @@
 export const STORAGE_KEY = 'hafalan_juz30_state_v2';
 const LEGACY_STORAGE_KEY = 'hafalan_juz30_state_v1';
 const EXPORT_SCHEMA_VERSION = '1.1';
+export const BACKUP_REMINDER_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const BACKUP_REMINDER_INTERVAL_MS = BACKUP_REMINDER_DAYS * DAY_MS;
 
 export function createDefaultPersistedState() {
   return {
@@ -28,7 +31,30 @@ export function createDefaultPersistedState() {
     skor: 0,
     levelSelesai: [], // Array ID unik level selesai, mis. ["an-naba:1", "an-naba:2"]
     progress: {}, // { [surahId]: { [ayahNomor]: { status: 'belum'|'ulang'|'hafal', repeats: number } } }
+    terakhirEkspor: null, // ISO timestamp cadangan terakhir
+    pengingatCadanganDitutup: null, // ISO timestamp pengingat ditutup
   };
+}
+
+/**
+ * Mengubah nilai tanggal yang valid menjadi timestamp milidetik, atau null.
+ */
+function toTimestamp(value) {
+  if (value instanceof Date) {
+    const time = value.getTime();
+    return Number.isFinite(time) ? time : null;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim()) {
+    const time = Date.parse(value);
+    return Number.isFinite(time) ? time : null;
+  }
+  return null;
+}
+
+function toIsoTimestamp(value) {
+  const time = toTimestamp(value);
+  return time === null ? null : new Date(time).toISOString();
 }
 
 /**
@@ -143,6 +169,8 @@ function sanitizeState(raw) {
     skor,
     levelSelesai: Array.from(levelSet),
     progress: safeProgress,
+    terakhirEkspor: toIsoTimestamp(raw.terakhirEkspor),
+    pengingatCadanganDitutup: toIsoTimestamp(raw.pengingatCadanganDitutup),
   };
 }
 
@@ -189,6 +217,8 @@ export function saveProgressState(state) {
       skor: state.skor,
       levelSelesai: state.levelSelesai,
       progress: state.progress,
+      terakhirEkspor: state.terakhirEkspor,
+      pengingatCadanganDitutup: state.pengingatCadanganDitutup,
     });
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
     return true;
@@ -208,11 +238,12 @@ export function makeLevelKey(surahId, ayahNomor) {
  * Mengekspor progres hafalan ke file JSON yang dapat disimpan pengguna.
  */
 export function exportProgressToFile(state) {
+  const exportedAt = new Date().toISOString();
   const clean = sanitizeState(state);
   const payload = {
     aplikasi: 'Hafalan Juz 30',
     versi: EXPORT_SCHEMA_VERSION,
-    dieksportPada: new Date().toISOString(),
+    dieksportPada: exportedAt,
     skor: clean.skor,
     levelSelesai: clean.levelSelesai,
     ayatTerakhir: clean.ayatTerakhir,
@@ -233,7 +264,7 @@ export function exportProgressToFile(state) {
   const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = exportedAt.slice(0, 10);
   const filename = `hafalan-juz30-progres-${today}.json`;
 
   const link = document.createElement('a');
@@ -244,8 +275,63 @@ export function exportProgressToFile(state) {
   link.click();
   document.body.removeChild(link);
 
+  state.terakhirEkspor = exportedAt;
+  state.pengingatCadanganDitutup = null;
+
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   return filename;
+}
+
+/**
+ * Menentukan apakah state punya progres hafalan yang perlu dicadangkan.
+ * Status 'ulang' ikut dihitung karena itu tanda ayat sudah pernah ditandai.
+ */
+export function hasMemorizationProgress(state) {
+  if (!state || typeof state !== 'object') return false;
+  if (Array.isArray(state.levelSelesai) && state.levelSelesai.length > 0) {
+    return true;
+  }
+  if (!state.progress || typeof state.progress !== 'object') return false;
+  return Object.values(state.progress).some((ayatMap) => {
+    if (!ayatMap || typeof ayatMap !== 'object') return false;
+    return Object.values(ayatMap).some(
+      (entry) =>
+        entry && (entry.status === 'hafal' || entry.status === 'ulang')
+    );
+  });
+}
+
+/**
+ * Tampilkan pengingat bila ada progres dan sudah 7 hari sejak ekspor terakhir
+ * (atau belum pernah ekspor). Pengingat yang ditutup disembunyikan 7 hari.
+ */
+export function shouldShowBackupReminder(state, now = new Date()) {
+  if (!hasMemorizationProgress(state)) return false;
+  const nowMs = toTimestamp(now) ?? Date.now();
+  const lastExportMs = toTimestamp(state.terakhirEkspor);
+  if (
+    lastExportMs !== null &&
+    nowMs - lastExportMs < BACKUP_REMINDER_INTERVAL_MS
+  ) {
+    return false;
+  }
+  const dismissedMs = toTimestamp(state.pengingatCadanganDitutup);
+  if (
+    dismissedMs !== null &&
+    nowMs - dismissedMs < BACKUP_REMINDER_INTERVAL_MS
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Menyembunyikan pengingat selama 7 hari tanpa menghapus progres.
+ */
+export function dismissBackupReminder(state, now = new Date()) {
+  const nowMs = toTimestamp(now) ?? Date.now();
+  state.pengingatCadanganDitutup = new Date(nowMs).toISOString();
+  return state.pengingatCadanganDitutup;
 }
 
 /**

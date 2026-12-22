@@ -9,11 +9,13 @@
  */
 
 import {
+  dismissBackupReminder,
   exportProgressToFile,
   loadProgressState,
   makeLevelKey,
   parseImportedProgress,
   saveProgressState,
+  shouldShowBackupReminder,
 } from './storage.js';
 import { SFX } from './sfx.js';
 import {
@@ -203,6 +205,8 @@ const AppState = {
   skor: persisted.skor,
   levelSelesai: persisted.levelSelesai,
   progress: persisted.progress,
+  terakhirEkspor: persisted.terakhirEkspor,
+  pengingatCadanganDitutup: persisted.pengingatCadanganDitutup,
 
   // State gameplay interaktif Susun Ayat
   game: {
@@ -271,6 +275,7 @@ function setAyahProgress(surahId, ayahNomor, patch) {
     ...patch,
   };
   persistState();
+  renderBackupReminder();
 }
 
 function markLevelCompleted(surahId, ayahNomor) {
@@ -597,6 +602,11 @@ const dom = {
   btnImportProgress: document.getElementById('btn-import-progress'),
   inputImportProgress: document.getElementById('input-import-progress'),
   backupFeedback: document.getElementById('backup-feedback'),
+  backupReminder: document.getElementById('backup-reminder'),
+  backupReminderTitle: document.getElementById('backup-reminder-title'),
+  backupReminderText: document.getElementById('backup-reminder-text'),
+  btnBackupReminderExport: document.getElementById('btn-backup-reminder-export'),
+  btnCloseBackupReminder: document.getElementById('btn-close-backup-reminder'),
 
   offlineBanner: document.getElementById('offline-banner'),
   iosInstallModal: document.getElementById('ios-install-modal'),
@@ -1304,6 +1314,36 @@ function showBackupFeedback(message, isError = false) {
   dom.backupFeedback.hidden = false;
 }
 
+function renderBackupReminder() {
+  if (!dom.backupReminder) return;
+  const show = shouldShowBackupReminder(AppState);
+  dom.backupReminder.hidden = !show;
+  if (!show) return;
+
+  const pernahEkspor = Boolean(AppState.terakhirEkspor);
+  dom.backupReminderTitle.textContent = pernahEkspor
+    ? 'Sudah 7 hari sejak cadangan terakhir'
+    : 'Progres hafalanmu belum dicadangkan';
+  dom.backupReminderText.textContent = pernahEkspor
+    ? 'Simpan cadangan agar progres hafalan tidak hilang.'
+    : 'Simpan cadangan agar progres di perangkat ini aman.';
+}
+
+function handleExportProgress() {
+  SFX.playTap();
+  try {
+    const filename = exportProgressToFile(AppState);
+    persistState();
+    renderBackupReminder();
+    showBackupFeedback(
+      `Catatan hafalan berhasil disimpan ke file ${filename}.`,
+      false
+    );
+  } catch {
+    showBackupFeedback('Gagal menyimpan catatan hafalan ke file.', true);
+  }
+}
+
 function setActiveView(viewName) {
   AppState.activeView = viewName;
   dom.workspace.dataset.activeView = viewName;
@@ -1321,6 +1361,7 @@ function setActiveView(viewName) {
 
 function renderAll() {
   applyPreferencesToDOM();
+  renderBackupReminder();
   renderSurahProgress();
   renderAyahCard();
   renderAyahGrid();
@@ -1777,14 +1818,14 @@ function bindEvents() {
   });
 
   // Ekspor & Impor Progres JSON
-  dom.btnExportProgress.addEventListener('click', () => {
+  dom.btnExportProgress.addEventListener('click', handleExportProgress);
+  dom.btnBackupReminderExport.addEventListener('click', handleExportProgress);
+
+  dom.btnCloseBackupReminder.addEventListener('click', () => {
     SFX.playTap();
-    try {
-      const filename = exportProgressToFile(AppState);
-      showBackupFeedback(`Catatan hafalan berhasil disimpan ke file ${filename}.`, false);
-    } catch {
-      showBackupFeedback('Gagal menyimpan catatan hafalan ke file.', true);
-    }
+    dismissBackupReminder(AppState);
+    persistState();
+    renderBackupReminder();
   });
 
   dom.btnImportProgress.addEventListener('click', () => {

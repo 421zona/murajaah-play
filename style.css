@@ -1772,6 +1772,109 @@ a:focus-visible {
   display: none;
 }
 
+/* Pengingat cadangan kecil di atas area latihan */
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+  background-color: var(--review-soft);
+  color: var(--text-primary);
+}
+
+.backup-reminder[hidden] {
+  display: none;
+}
+
+.backup-reminder-copy {
+  min-width: 0;
+}
+
+.backup-reminder-title {
+  margin: 0 0 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.backup-reminder-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.backup-reminder-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-backup-reminder {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-backup-reminder:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-close-backup-reminder {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-close-backup-reminder:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.btn-backup-reminder:focus-visible,
+.btn-close-backup-reminder:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .backup-reminder {
+    flex-wrap: wrap;
+  }
+
+  .backup-reminder-actions {
+    width: 100%;
+  }
+
+  .btn-backup-reminder {
+    flex: 1;
+  }
+}
+
 /* ==========================================================================
    Offline Banner & iOS Install Guide Modal
    ========================================================================== */

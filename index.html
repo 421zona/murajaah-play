@@ -225,6 +225,40 @@
           class="stage"
           aria-label="Area latihan hafalan"
         >
+          <!-- Pengingat Cadangan (muncul bila sudah 7 hari sejak ekspor terakhir) -->
+          <aside
+            id="backup-reminder"
+            class="backup-reminder"
+            aria-labelledby="backup-reminder-title"
+            hidden
+          >
+            <div class="backup-reminder-copy">
+              <p id="backup-reminder-title" class="backup-reminder-title">
+                Waktunya mencadangkan progres
+              </p>
+              <p id="backup-reminder-text" class="backup-reminder-text">
+                Simpan cadangan agar progres hafalan tidak hilang.
+              </p>
+            </div>
+            <div class="backup-reminder-actions">
+              <button
+                type="button"
+                id="btn-backup-reminder-export"
+                class="btn-backup-reminder"
+              >
+                Simpan cadangan
+              </button>
+              <button
+                type="button"
+                id="btn-close-backup-reminder"
+                class="btn-close-backup-reminder"
+                aria-label="Tutup pengingat cadangan"
+              >
+                ×
+              </button>
+            </div>
+          </aside>
+
           <!-- Ringkasan Surah & Progres -->
           <div class="surah-header">
             <div class="surah-heading-row">
