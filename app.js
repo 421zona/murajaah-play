@@ -275,7 +275,6 @@ function setAyahProgress(surahId, ayahNomor, patch) {
     ...patch,
   };
   persistState();
-  renderBackupReminder();
 }
 
 function markLevelCompleted(surahId, ayahNomor) {
@@ -1314,8 +1313,11 @@ function showBackupFeedback(message, isError = false) {
   dom.backupFeedback.hidden = false;
 }
 
-function renderBackupReminder() {
+// Banner hanya boleh MUNCUL saat aplikasi dibuka (allowShow), agar tidak
+// menggeser tombol di tengah latihan. Menyembunyikan boleh kapan saja.
+function renderBackupReminder({ allowShow = false } = {}) {
   if (!dom.backupReminder) return;
+  if (!allowShow && dom.backupReminder.hidden) return;
   const show = shouldShowBackupReminder(AppState);
   dom.backupReminder.hidden = !show;
   if (!show) return;
@@ -2058,6 +2060,7 @@ async function initializeDataset(forceRefresh = false) {
     renderSurahSelector();
     setActiveView('latihan');
     renderAll();
+    renderBackupReminder({ allowShow: true });
 
     dom.statusScreen.hidden = true;
     dom.workspace.hidden = false;
