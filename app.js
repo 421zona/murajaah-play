@@ -546,6 +546,8 @@ const dom = {
   assessmentRow: document.querySelector('.assessment-row'),
   btnMarkUlang: document.getElementById('btn-mark-ulang'),
   btnMarkHafal: document.getElementById('btn-mark-hafal'),
+  markUlangLabel: document.getElementById('mark-ulang-label'),
+  markHafalLabel: document.getElementById('mark-hafal-label'),
   btnPrevAyah: document.getElementById('btn-prev-ayah'),
   btnNextAyah: document.getElementById('btn-next-ayah'),
 
@@ -596,7 +598,7 @@ const dom = {
   iosInstallModal: document.getElementById('ios-install-modal'),
   btnCloseIosModal: document.getElementById('btn-close-ios-modal'),
 
-  // Rak "Mushaf Saya"
+  // Rak "Hafalanku"
   rakInfo: document.getElementById('rak-info'),
   rakBuku: document.getElementById('rak-buku'),
   btnLanjut: document.getElementById('btn-lanjut'),
@@ -711,7 +713,7 @@ function renderSurahSelector() {
 
 // Cincin progres hafalan (dekoratif; angkanya sudah ditulis di baris meta).
 // Memakai atribut SVG, bukan style inline, agar lolos CSP `style-src 'self'`.
-/* Rak "Mushaf Saya": layar awal */
+/* Rak "Hafalanku": layar awal */
 function ayatTertulis(surahId, nomor) {
   return (
     AppState.levelSelesai.includes(makeLevelKey(surahId, nomor)) ||
@@ -744,11 +746,13 @@ function bukaSurah(surah) {
 function renderRakMushaf() {
   if (!AppState.dataset) return;
   const surahs = getOrderedPlayableSurahs();
-  const penuh = surahs.filter((s) => jumlahTertulis(s, ayatTertulis) === s.ayat.length).length;
+  const jumlah = surahs.map((s) => jumlahTertulis(s, ayatTertulis));
+  const totalAyatSelesai = jumlah.reduce((total, n) => total + n, 0);
+  const penuh = surahs.filter((s, i) => jumlah[i] === s.ayat.length).length;
   const lanjut = surahLanjut();
   const pernahMulai = AppState.levelSelesai.length > 0 || Object.keys(AppState.progress).length > 0;
 
-  dom.rakInfo.textContent = `★ ${penuh} dari ${surahs.length} surah`;
+  dom.rakInfo.textContent = `${totalAyatSelesai} ayat selesai · ★ ${penuh}/${surahs.length} surah selesai`;
   dom.lanjutAjakan.textContent = pernahMulai ? 'Lanjutkan' : 'Mulai dari sini';
   dom.lanjutSurah.textContent = `${lanjut.nama} · Ayat ${lanjut.ayat[indexUntukDibuka(lanjut)].nomor}`;
   renderRak(dom.rakBuku, { surahs, tertulis: ayatTertulis, saatDipilih: bukaSurah });
@@ -785,7 +789,7 @@ function renderSurahProgress() {
   if (!surah || !ayah) return;
 
   dom.surahTitle.textContent = `Surah ${surah.nama}`;
-  dom.surahMeta.textContent = `Surah ke-${surah.nomor} · ${surah.golongan} · ${surah.jumlahAyat} Ayat · ${surah.artiNama}`;
+  dom.surahMeta.textContent = `${surah.jumlahAyat} Ayat · ${surah.artiNama}`;
   dom.surahArabicName.textContent = `سُورَةُ ${surah.namaArab}`;
 
   let hafalCount = 0;
@@ -996,7 +1000,7 @@ function renderSusunGameplay(surah, ayah) {
     dom.btnGamePeek.disabled = false;
   } else if (status === 'won') {
     const hasNext = AppState.activeAyahIndex < surah.ayat.length - 1;
-    dom.btnGameRetry.textContent = 'Ulangi';
+    dom.btnGameRetry.textContent = 'Ulangi ayat';
     dom.btnGamePeek.textContent = hasNext
       ? 'Lanjut'
       : 'Selesai';
@@ -1106,8 +1110,8 @@ function renderHalaman(surah) {
   dom.halamanBismillah.textContent = surah.bismillah || '';
   dom.halaman.classList.toggle('is-penuh', penuh);
   dom.halamanInfo.textContent = penuh
-    ? `${surah.nama} selesai ditulis · ★ ${AppState.skor}`
-    : `${surah.nama} · ${jumlah}/${surah.ayat.length} ayat · ★ ${AppState.skor}`;
+    ? `${surah.nama} selesai ditulis · ${AppState.skor} poin`
+    : `${surah.nama} · ${jumlah}/${surah.ayat.length} ayat · ${AppState.skor} poin`;
 
   renderIsiHalaman(dom.halamanIsi, {
     surah,
@@ -1140,7 +1144,7 @@ function renderAyahCard() {
     dom.ayahStatusText.textContent = '';
   }
 
-  dom.repeatLabel.textContent = `Ulangi ×${progress.repeats}`;
+  dom.repeatLabel.textContent = `Diulang ×${progress.repeats}`;
   dom.btnRepeat.hidden = isSusunMode || !AppState.modeLengkap;
   // Di mode Susun, status hafal ditandai otomatis oleh permainan.
   dom.assessmentRow.hidden = isSusunMode;
@@ -1196,9 +1200,9 @@ function renderAyahCard() {
   const isUlang = progress.status === 'ulang';
   const isHafal = progress.status === 'hafal';
   dom.btnMarkUlang.classList.toggle('is-active', isUlang);
-  dom.btnMarkUlang.setAttribute('aria-pressed', String(isUlang));
+  dom.markUlangLabel.textContent = isUlang ? 'Batalkan tanda' : 'Tandai perlu diulang';
   dom.btnMarkHafal.classList.toggle('is-active', isHafal);
-  dom.btnMarkHafal.setAttribute('aria-pressed', String(isHafal));
+  dom.markHafalLabel.textContent = isHafal ? 'Batalkan hafal' : 'Tandai hafal';
 
   // Tombol navigasi
   dom.btnPrevAyah.disabled = AppState.activeAyahIndex === 0;
@@ -1708,7 +1712,7 @@ function cegahKetukanGandaSalahSasaran() {
 function bindEvents() {
   cegahKetukanGandaSalahSasaran();
 
-  // Rak "Mushaf Saya"
+  // Rak "Hafalanku"
   dom.btnLanjut.addEventListener('click', () => bukaSurah(surahLanjut()));
 
   dom.surahSortButtons.forEach((btn) => {
@@ -1970,7 +1974,7 @@ function bindEvents() {
   dom.btnHalaman.addEventListener('click', () => {
     SFX.playTap();
     const terbuka = dom.halaman.classList.toggle('is-terbuka');
-    dom.btnHalaman.textContent = terbuka ? 'Ringkas' : 'Lihat penuh';
+    dom.btnHalaman.textContent = terbuka ? 'Tutup halaman' : 'Buka halaman';
     dom.btnHalaman.setAttribute('aria-expanded', String(terbuka));
     gulirKeAyatAktif(dom.halamanGulir);
   });

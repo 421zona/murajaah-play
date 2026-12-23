@@ -1444,7 +1444,7 @@ a:focus-visible {
 
 .filter-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, auto); /* lebar mengikuti label */
   gap: 4px;
   padding: 4px;
   background-color: var(--bg-subtle);
@@ -2040,7 +2040,14 @@ a:focus-visible {
   }
 
   .assessment-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .assessment-row .touch-btn,
+  .celebration-btn,
+  .filter-btn {
+    white-space: normal; /* label panjang turun baris, tidak terpotong */
   }
 
   .touch-btn {
@@ -2321,12 +2328,13 @@ body[data-view='rak'] .btn-ke-rak,
   }
 }
 
-/* Rak "Mushaf Saya" */
+/* Rak "Hafalanku" */
 .rak-kepala {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 12px;
   margin-bottom: 12px;
 }
 

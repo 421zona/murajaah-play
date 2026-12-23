@@ -77,7 +77,7 @@
         <div class="topbar-left">
           <button type="button" class="btn-pilih-surat btn-ke-rak" data-view="rak">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-            <span>Mushaf Saya</span>
+            <span>Hafalanku</span>
           </button>
           <span class="brand">Hafalan Juz 30</span>
         </div>
@@ -151,11 +151,11 @@
 
       <!-- Ruang Kerja 2 Kolom (Tablet Lanskap & Desktop) -->
       <div id="workspace" class="workspace" hidden>
-        <!-- Layar awal: rak "Mushaf Saya" -->
+        <!-- Layar awal: rak "Hafalanku" -->
         <section id="rak-mushaf" class="rak" aria-labelledby="rak-judul">
           <div class="rak-kepala">
-            <h1 id="rak-judul" class="rak-judul">Mushaf Saya</h1>
-            <p id="rak-info" class="rak-info tabular-nums"></p>
+            <h1 id="rak-judul" class="rak-judul">Hafalanku</h1>
+            <p id="rak-info" class="rak-info tabular-nums" title="Satu bintang untuk satu surah yang semua ayatnya selesai."></p>
           </div>
 
           <button type="button" id="btn-lanjut" class="btn-lanjut">
@@ -223,7 +223,7 @@
               <div>
                 <h1 id="surah-title" class="surah-title">Surah An-Naba'</h1>
                 <p id="surah-meta" class="meta-line">
-                  Surah ke-78 · Makkiyah · 40 Ayat · Berita Besar
+                  40 Ayat · Berita Besar
                 </p>
               </div>
               <p
@@ -319,7 +319,7 @@
                 aria-expanded="false"
                 aria-controls="halaman-isi"
               >
-                Lihat penuh
+                Buka halaman
               </button>
             </div>
           </section>
@@ -372,7 +372,7 @@
                     <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                     <path d="M16 16h5v5" />
                   </svg>
-                  <span id="repeat-label">Ulangi ×0</span>
+                  <span id="repeat-label">Diulang ×0</span>
                 </button>
               </div>
             </div>
@@ -417,7 +417,7 @@
                   id="btn-restart-level"
                   class="text-action-btn"
                 >
-                  Ulangi Susun
+                  Mulai ulang susunan
                 </button>
               </div>
 
@@ -523,7 +523,6 @@
                 type="button"
                 id="btn-mark-ulang"
                 class="touch-btn btn-review"
-                aria-pressed="false"
               >
                 <svg
                   class="icon"
@@ -539,14 +538,13 @@
                   <path d="M12 8v4" />
                   <path d="M12 16h.01" />
                 </svg>
-                <span>Ulang Lagi</span>
+                <span id="mark-ulang-label">Tandai perlu diulang</span>
               </button>
 
               <button
                 type="button"
                 id="btn-mark-hafal"
                 class="touch-btn btn-mastered"
-                aria-pressed="false"
               >
                 <svg
                   class="icon"
@@ -560,7 +558,7 @@
                 >
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                <span>Hafal</span>
+                <span id="mark-hafal-label">Tandai hafal</span>
               </button>
             </div>
 
@@ -573,7 +571,7 @@
             <div class="panel-header">
               <h2 class="panel-title">Pilih Ayat</h2>
               <span id="dataset-source" class="meta-inline">
-                37 Surah · Luring
+                37 Surah
               </span>
             </div>
 
@@ -596,7 +594,7 @@
                 Belum
               </button>
               <button type="button" class="filter-btn" data-filter="ulang">
-                Ulang
+                Perlu diulang
               </button>
               <button type="button" class="filter-btn" data-filter="hafal">
                 Hafal
@@ -891,7 +889,7 @@
         <path d="M5 13a10 10 0 0 1 5.24-2.76" />
         <line x1="12" y1="20" x2="12.01" y2="20" />
       </svg>
-      <span>Mode Luring — Menggunakan data tersimpan di perangkat.</span>
+      <span>Kamu sedang offline — data di perangkat tetap bisa dipakai.</span>
     </div>
 
     <!-- Modal Panduan Pemasangan iOS / iPadOS Safari -->
@@ -967,7 +965,7 @@
           Masya Allah, Hebat!
         </h2>
         <p id="celebration-desc" class="celebration-desc">
-          Seluruh ayat pada surat ini berhasil kamu hafalkan dengan baik.
+          Seluruh ayat pada surah ini berhasil kamu hafalkan dengan baik.
         </p>
         <p id="celebration-meta" class="celebration-meta tabular-nums"></p>
 
@@ -977,14 +975,14 @@
             id="btn-celebration-next"
             class="touch-btn btn-nav-primary celebration-btn"
           >
-            Lanjut Surat Berikutnya
+            Lanjut ke Surah Berikutnya
           </button>
           <button
             type="button"
             id="btn-celebration-repeat"
             class="touch-btn btn-nav celebration-btn"
           >
-            Ulangi
+            Ulangi surah
           </button>
         </div>
         <button
@@ -992,7 +990,7 @@
           id="btn-celebration-close"
           class="text-action-btn celebration-dismiss"
         >
-          Lihat Mushaf Saya
+          Lihat Hafalanku
         </button>
       </div>
     </div>

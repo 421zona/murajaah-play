@@ -1,5 +1,5 @@
 /**
- * rak.js — Rak "Mushaf Saya": layar awal berisi 37 surah sebagai buku kecil
+ * rak.js — Rak "Hafalanku": layar awal berisi 37 surah sebagai buku kecil
  * yang terisi seiring ayat tertulis. Hanya tampilan; tidak menyimpan apa pun.
  */
 

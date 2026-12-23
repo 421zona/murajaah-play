@@ -27,7 +27,7 @@ dibuka pertama kali.
 - **Muraja'ah hari ini**: ayat yang ditandai hafal dijadwalkan ulang setelah
   1, 3, 7, 14, lalu 30 hari; ayat yang lupa langsung masuk antrean. Sesi
   maksimal 10 ayat: baca dari ingatan, lihat, lalu jawab Lupa atau Ingat.
-- **Mushaf Saya**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
+- **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
   yang selesai, dengan satu tombol besar untuk melanjutkan.
 - **Tampilan ramah anak**: hanya latihan Susun dan Baca. Latihan Sembunyi dan Uji
   bisa ditampilkan lewat Pengaturan → Pilihan Latihan → Lengkap.

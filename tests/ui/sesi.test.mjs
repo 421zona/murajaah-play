@@ -422,3 +422,60 @@ test('layar sempit: panah ayat tetap sebaris dan halaman tidak meluber', async (
     }
   }
 });
+
+test('label baru muat di layar 320px dan mengikuti status', async (t) => {
+  const a = await buka(t, { 1: LAMA }, { mode: 'baca', modeLengkap: true, levelSelesai: ['al-falaq:1'] });
+  await a.page.setViewportSize({ width: 320, height: 780 });
+  const periksa = async (...selektor) => {
+    // Huruf dibuat ~10% lebih lebar karena lebarnya berbeda di tiap perangkat.
+    const masalah = await a.page.evaluate((daftar) => daftar.flatMap((s) => [...document.querySelectorAll(s)]).filter((el) => {
+      el.style.letterSpacing = '0.6px';
+      const r = el.getBoundingClientRect();
+      return !r.width || el.scrollWidth > el.clientWidth || r.left < 0 || r.right > innerWidth;
+    }).map((el) => el.textContent.trim()), selektor);
+    assert.deepEqual(masalah, []);
+    assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= 320, 'halaman meluber');
+  };
+
+  assert.equal(await a.page.textContent('#rak-info'), '2 ayat selesai · ★ 0/37 surah selesai');
+  await periksa('.rak-judul', '.rak-info');
+
+  await a.page.click('.buku[data-surah="an-nas"]');
+  assert.equal(await a.page.textContent('#surah-meta'), '6 Ayat · Manusia');
+  await periksa('.btn-ke-rak', '#btn-mark-ulang', '#btn-mark-hafal', '#btn-repeat');
+  await a.page.click('#btn-mark-ulang');
+  assert.equal(await a.page.textContent('#mark-ulang-label'), 'Batalkan tanda');
+  await a.page.click('#btn-mark-hafal');
+  assert.equal(await a.page.textContent('#mark-ulang-label'), 'Tandai perlu diulang');
+  assert.equal(await a.page.textContent('#mark-hafal-label'), 'Batalkan hafal');
+  await periksa('#btn-mark-ulang', '#btn-mark-hafal');
+
+  await a.page.click('.mode-btn[data-mode="susun"]');
+  assert.match(await a.page.textContent('#halaman-info'), / · 0 poin$/);
+  await periksa('#btn-halaman');
+  // "Mulai ulang susunan" baru muncul setelah ada kata yang tersusun.
+  const kata = await a.page.evaluate(async () => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    return data.surah.find((x) => x.id === 'an-nas').ayat[1].potongan[0].arab;
+  });
+  const opsi = a.page.locator('.option-word-btn');
+  await a.page.waitForTimeout(450);
+  await opsi.nth((await opsi.allTextContents()).indexOf(kata)).click();
+  await periksa('#btn-restart-level');
+  await a.page.waitForTimeout(450);
+  await a.page.click('#btn-restart-level');
+  await a.page.click('#btn-halaman');
+  assert.equal(await a.page.textContent('#btn-halaman'), 'Tutup halaman');
+  await susunAyat(a.page, 'an-nas', 1);
+  await a.page.waitForSelector('#game-outcome-bar:not([hidden])');
+  assert.equal(await a.page.textContent('#btn-game-retry'), 'Ulangi ayat');
+  await periksa('#btn-game-retry', '#btn-game-peek');
+
+  await a.page.click('button[data-view="daftar"]');
+  await periksa('.filter-bar', '.filter-btn');
+  await a.page.evaluate(() => {
+    document.querySelector('#offline-banner').hidden = false;
+    document.querySelector('#celebration-modal').hidden = false;
+  });
+  await periksa('#offline-banner', '.celebration-btn', '.celebration-dismiss');
+});
