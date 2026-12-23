@@ -5,7 +5,7 @@
   "description": "PWA latihan hafalan Juz 30 — Mushaf Standar Indonesia, terjemahan Kemenag, warna tajwid, offline-first",
   "type": "module",
   "scripts": {
-    "check": "node --check app.js && node --check murajaah.js && node --check tajwid.js && node --check sfx.js && node --check storage.js && node --check sw.js",
+    "check": "node --check app.js && node --check halaman.js && node --check murajaah.js && node --check tajwid.js && node --check sfx.js && node --check storage.js && node --check sw.js",
     "test": "node --test tests/*.test.mjs",
     "test:ui": "node --test tests/ui/*.test.mjs",
     "verify": "node scripts/verify-data.mjs"

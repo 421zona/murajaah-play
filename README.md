@@ -27,6 +27,8 @@ dibuka pertama kali.
 - **Muraja'ah hari ini**: ayat yang ditandai hafal dijadwalkan ulang setelah
   1, 3, 7, 14, lalu 30 hari; ayat yang lupa langsung masuk antrean. Sesi
   maksimal 10 ayat: baca dari ingatan, lihat, lalu jawab Lupa atau Ingat.
+- **Halaman mushaf**: di mode Susun, ayat yang selesai disusun berpindah ke
+  halaman bergaya mushaf, sehingga surah terisi ayat demi ayat.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
   dibaca (Noto Naskh Arabic).
 - **PWA offline-first**: service worker menyimpan shell, data, ikon, dan font.

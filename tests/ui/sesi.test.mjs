@@ -1,4 +1,4 @@
-// Tes alur sesi muraja'ah di browser sungguhan. Jalankan: npm ci && npm run test:ui
+// Tes alur sesi muraja'ah dan halaman mushaf di browser sungguhan. Jalankan: npm ci && npm run test:ui
 // Memakai Chrome yang terpasang; CHROME_PATH bisa menunjuk browser lain.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -163,4 +163,60 @@ test('ringkasan sesi lama hilang setelah impor dan setelah reset', async (t) => 
   await reset.page.click('#btn-reset-confirm');
   await reset.page.click('.nav-link[data-view="latihan"]');
   assert.equal(await reset.kartu(), null);
+});
+
+/** Susun ayat aktif dengan urutan yang benar menurut dataset. */
+async function susunAyat(page, surahId, index) {
+  const potongan = await page.evaluate(async ([id, i]) => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    return data.surah.find((s) => s.id === id).ayat[i].potongan.map((p) => p.arab);
+  }, [surahId, index]);
+  for (const kata of potongan) {
+    const opsi = page.locator('.option-word-btn');
+    await opsi.nth((await opsi.allTextContents()).indexOf(kata)).click();
+  }
+}
+
+test('ayat yang selesai disusun pindah ke halaman mushaf dan tetap tersimpan', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  assert.equal(await a.page.locator('.halaman-teks').count(), 0);
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+  assert.equal(await a.tampil('.assembly-box'), false, 'ayat harus pindah, bukan tersalin');
+
+  const arab = await a.page.evaluate(async () => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    return data.surah.find((s) => s.id === 'an-nas').ayat[0].arab;
+  });
+  assert.deepEqual(await a.page.locator('.halaman-teks').allTextContents(), [arab]);
+  assert.deepEqual((await a.simpanan()).levelSelesai, ['an-nas:1']);
+
+  await a.page.click('#btn-game-peek'); // Lanjut Ayat Berikutnya
+  assert.equal(await a.page.locator('.halaman-kosong').count(), 1);
+  assert.equal(await a.tampil('.assembly-box'), true);
+  await a.page.click('.mode-btn[data-mode="baca"]');
+  assert.equal(await a.tampil('#halaman-mushaf'), false);
+});
+
+test('ayat terakhir melengkapi halaman lalu memunculkan ucapan surah selesai', async (t) => {
+  const a = await buka(t, { 1: LAMA, 2: LAMA, 3: LAMA, 4: LAMA, 5: LAMA }, {
+    mode: 'susun', activeAyahIndex: 5, ayatTerakhir: { surahId: 'an-nas', nomor: 6, index: 5 },
+  });
+  await susunAyat(a.page, 'an-nas', 5);
+  await a.page.waitForSelector('#celebration-modal:not([hidden])');
+  assert.equal(await a.page.locator('.halaman-teks').count(), 6);
+  assert.match(await a.page.textContent('#halaman-info'), /selesai ditulis/);
+});
+
+test('surah panjang langsung terbuka di ayat aktif', async (t) => {
+  const level = [1, 2, 3, 4, 5, 6].map((n) => `al-bayyinah:${n}`);
+  const a = await buka(t, {}, {
+    mode: 'susun', activeSurahId: 'al-bayyinah', activeAyahIndex: 6,
+    ayatTerakhir: { surahId: 'al-bayyinah', nomor: 7, index: 6 }, levelSelesai: level,
+  });
+  await a.page.waitForFunction(() => {
+    const kotak = document.querySelector('#halaman-gulir').getBoundingClientRect();
+    const slot = document.querySelector('.is-aktif .halaman-kosong').getBoundingClientRect();
+    return slot.top >= kotak.top && slot.bottom <= kotak.bottom;
+  });
 });
