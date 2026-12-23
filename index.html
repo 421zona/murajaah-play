@@ -356,6 +356,29 @@
             </button>
           </div>
 
+          <!-- Halaman mushaf yang terisi ayat demi ayat (mode Susun) -->
+          <section id="halaman-mushaf" class="halaman" hidden>
+            <div class="halaman-kertas">
+              <p id="halaman-judul" class="halaman-judul" lang="ar" dir="rtl"></p>
+              <div id="halaman-gulir" class="halaman-gulir">
+                <p id="halaman-bismillah" class="halaman-bismillah" lang="ar" dir="rtl"></p>
+                <div id="halaman-isi" class="halaman-isi" lang="ar" dir="rtl"></div>
+              </div>
+            </div>
+            <div class="halaman-kaki">
+              <span id="halaman-info" class="tabular-nums"></span>
+              <button
+                type="button"
+                id="btn-halaman"
+                class="text-action-btn"
+                aria-expanded="false"
+                aria-controls="halaman-isi"
+              >
+                Lihat penuh
+              </button>
+            </div>
+          </section>
+
           <!-- Kartu Latihan Ayat Fokus -->
           <article class="ayah-card" aria-live="polite">
             <div class="ayah-card-head">

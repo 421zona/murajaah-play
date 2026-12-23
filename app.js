@@ -18,6 +18,7 @@ import {
   shouldShowBackupReminder,
 } from './storage.js';
 import { SFX } from './sfx.js';
+import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { BATAS_SESI, antreanHariIni, jadwalkan } from './murajaah.js';
 import {
   TAJWEED_RULES,
@@ -480,13 +481,18 @@ function handleGameOptionTap(optionId) {
     }
   }
 
+  const asal = dom.assemblyLine.getBoundingClientRect();
   renderSurahProgress();
   renderAyahCard();
   renderAyahGrid();
 
-  if (shouldCelebrateSurah) {
-    openCelebrationModal(surah);
-  }
+  if (AppState.game.status !== 'won') return;
+  const gulirSebelum = window.scrollY;
+  dom.halaman.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  asal.y += gulirSebelum - window.scrollY;
+  terbangkanAyat(dom.halamanGulir, asal).then(() => {
+    if (shouldCelebrateSurah && getCurrentSurah() === surah) openCelebrationModal(surah);
+  });
 }
 
 function prepareClozeForCurrentAyah(randomize = false) {
@@ -609,6 +615,13 @@ const dom = {
   btnImportProgress: document.getElementById('btn-import-progress'),
   inputImportProgress: document.getElementById('input-import-progress'),
   backupFeedback: document.getElementById('backup-feedback'),
+  halaman: document.getElementById('halaman-mushaf'),
+  halamanJudul: document.getElementById('halaman-judul'),
+  halamanBismillah: document.getElementById('halaman-bismillah'),
+  halamanGulir: document.getElementById('halaman-gulir'),
+  halamanIsi: document.getElementById('halaman-isi'),
+  halamanInfo: document.getElementById('halaman-info'),
+  btnHalaman: document.getElementById('btn-halaman'),
   kartuMurajaah: document.getElementById('kartu-murajaah'),
   kartuMurajaahJumlah: document.getElementById('kartu-murajaah-jumlah'),
   btnMulaiMurajaah: document.getElementById('btn-mulai-murajaah'),
@@ -1003,6 +1016,7 @@ function renderSusunGameplay(surah, ayah) {
   const { placedCount, lives, status, options, feedbackText, feedbackType, wrongOptionId } =
     AppState.game;
   const totalChunks = ayah.potongan.length;
+  dom.susunStage.dataset.status = status;
 
   // Indikator Nyawa / Hati
   dom.livesIndicator.hidden = false;
@@ -1056,11 +1070,17 @@ function renderSusunGameplay(surah, ayah) {
 
   if (showOptions) {
     options.forEach((opt) => {
-      if (opt.used) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'option-word-btn';
       btn.textContent = opt.arab;
+      if (opt.used) {
+        // Tempatnya dipertahankan (tak terlihat) agar kata lain tidak bergeser ke bawah jari.
+        btn.disabled = true;
+        btn.classList.add('is-used');
+        dom.optionsBank.appendChild(btn);
+        return;
+      }
       btn.setAttribute('aria-label', `Pilih potongan kata: ${opt.arab}`);
 
       if (wrongOptionId === opt.id) {
@@ -1185,6 +1205,33 @@ function renderChunksAndHint(ayah) {
   }
 }
 
+/* Halaman mushaf di mode Susun: ayat yang selesai disusun "ditulis" di sini. */
+function renderHalaman(surah) {
+  const tertulis = (nomor) =>
+    AppState.levelSelesai.includes(makeLevelKey(surah.id, nomor)) ||
+    getAyahProgress(surah.id, nomor).status === 'hafal';
+  const jumlah = surah.ayat.filter((a) => tertulis(a.nomor)).length;
+  const penuh = jumlah === surah.ayat.length;
+
+  dom.halamanJudul.textContent = dom.surahArabicName.textContent;
+  dom.halaman.setAttribute('aria-label', `Halaman Surah ${surah.nama}`);
+  dom.halamanBismillah.hidden = !surah.bismillah;
+  dom.halamanBismillah.textContent = surah.bismillah || '';
+  dom.halaman.classList.toggle('is-penuh', penuh);
+  dom.halamanInfo.textContent = penuh
+    ? `${surah.nama} selesai ditulis ✓ · Skor ${AppState.skor}`
+    : `${surah.nama} · ${jumlah}/${surah.ayat.length} ayat · Skor ${AppState.skor}`;
+
+  renderIsiHalaman(dom.halamanIsi, {
+    surah,
+    tertulis,
+    indexAktif: AppState.activeAyahIndex,
+    angka: toArabicNumeral,
+    tulisTeks: (el, ayat) => renderArabicWithTajweed(el, ayat.arab, 0, ayat),
+  });
+  gulirKeAyatAktif(dom.halamanGulir);
+}
+
 function renderAyahCard() {
   const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
@@ -1210,7 +1257,8 @@ function renderAyahCard() {
   dom.btnRepeat.hidden = isSusunMode;
   dom.livesIndicator.hidden = !isSusunMode;
 
-  const showBismillah = ayah.nomor === 1 && Boolean(surah.bismillah);
+  // Di mode Susun, basmalah sudah ada di halaman mushaf.
+  const showBismillah = !isSusunMode && ayah.nomor === 1 && Boolean(surah.bismillah);
   dom.bismillahLine.hidden = !showBismillah;
   if (showBismillah) {
     dom.bismillahLine.textContent = surah.bismillah;
@@ -1224,6 +1272,8 @@ function renderAyahCard() {
 
   // Tampilkan panggung sesuai mode aktif
   dom.susunStage.hidden = !isSusunMode;
+  dom.halaman.hidden = !isSusunMode;
+  dom.workspace.dataset.mode = AppState.mode;
   dom.arabicStage.hidden = isSusunMode;
   dom.helperStrip.hidden = isSusunMode;
 
@@ -1231,6 +1281,7 @@ function renderAyahCard() {
 
   if (isSusunMode) {
     renderSusunGameplay(surah, ayah);
+    renderHalaman(surah);
   } else {
     renderChunksAndHint(ayah);
   }
@@ -1704,7 +1755,50 @@ async function handleImportFileSelected(event) {
   }
 }
 
+/**
+ * Abaikan ketukan ganda yang jatuh ke tombol lain. Setelah satu ketukan, layar bisa
+ * berganti sehingga tombol baru berada tepat di bawah jari dan ikut terpilih.
+ * Ketukan cepat berulang pada tombol yang sama tetap berlaku.
+ */
+function cegahKetukanGandaSalahSasaran() {
+  const JEDA_MS = 400;
+  // Menyusun kata memang cepat: antar kata yang berbeda, hanya ketukan kilat yang ditahan.
+  const JEDA_ANTAR_KATA_MS = 150;
+  const kataBerbeda = (a, b) =>
+    a?.matches('.option-word-btn') &&
+    b?.matches('.option-word-btn') &&
+    a.textContent !== b.textContent;
+  const JARAK_PX = 30;
+  let akhir = null;
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail === 0) return; // papan ketik, pembaca layar, atau klik dari kode
+      const tombol = event.target.closest('button');
+      const ganda =
+        akhir &&
+        tombol !== akhir.tombol &&
+        event.timeStamp - akhir.waktu <
+          (kataBerbeda(akhir.tombol, tombol) ? JEDA_ANTAR_KATA_MS : JEDA_MS) &&
+        Math.hypot(event.clientX - akhir.x, event.clientY - akhir.y) < JARAK_PX;
+      if (ganda) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      akhir = {
+        tombol: ganda ? akhir.tombol : tombol,
+        waktu: event.timeStamp,
+        x: event.clientX,
+        y: event.clientY,
+      };
+    },
+    true
+  );
+}
+
 function bindEvents() {
+  cegahKetukanGandaSalahSasaran();
+
   // Tombol Pilih Surat di pojok kiri atas header
   dom.btnOpenSurahPicker?.addEventListener('click', () => {
     SFX.playTap();
@@ -1892,6 +1986,7 @@ function bindEvents() {
       AppState.arabicSize = btn.dataset.size;
       persistState();
       applyPreferencesToDOM();
+      gulirKeAyatAktif(dom.halamanGulir);
     });
   });
 
@@ -1956,6 +2051,14 @@ function bindEvents() {
   });
 
   // Ekspor & Impor Progres JSON
+  dom.btnHalaman.addEventListener('click', () => {
+    SFX.playTap();
+    const terbuka = dom.halaman.classList.toggle('is-terbuka');
+    dom.btnHalaman.textContent = terbuka ? 'Ringkas' : 'Lihat penuh';
+    dom.btnHalaman.setAttribute('aria-expanded', String(terbuka));
+    gulirKeAyatAktif(dom.halamanGulir);
+  });
+
   dom.btnMulaiMurajaah.addEventListener('click', mulaiSesi);
   dom.btnSesiLihat.addEventListener('click', () => {
     SFX.playTap();
@@ -2219,6 +2322,9 @@ async function initializeDataset(forceRefresh = false) {
 
     dom.statusScreen.hidden = true;
     dom.workspace.hidden = false;
+    // Posisi baru bisa dihitung setelah area latihan tampil dan font Arab termuat.
+    gulirKeAyatAktif(dom.halamanGulir);
+    document.fonts?.ready.then(() => gulirKeAyatAktif(dom.halamanGulir));
   } catch (error) {
     dom.statusMessage.textContent =
       error instanceof Error

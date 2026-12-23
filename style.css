@@ -154,14 +154,17 @@
 }
 
 html[data-arabic-size='sm'] {
+  --skala-arab: 0.86;
   --arabic-size: clamp(1.75rem, 3.4vw, 2.3rem);
 }
 
 html[data-arabic-size='md'] {
+  --skala-arab: 1;
   --arabic-size: clamp(2rem, 4.6vw, 2.95rem);
 }
 
 html[data-arabic-size='lg'] {
+  --skala-arab: 1.18;
   --arabic-size: clamp(2.35rem, 5.4vw, 3.55rem);
 }
 
@@ -2429,6 +2432,223 @@ a:focus-visible {
     width: 100%;
     justify-content: center;
     gap: 32px;
+  }
+}
+
+/* Halaman mushaf (mode Susun) */
+.halaman {
+  --kertas: #fffaf0;
+  --bingkai: #b9975b;
+  --garis: rgba(185, 151, 91, 0.22);
+  --baris: calc(50px * var(--skala-arab, 1));
+  margin-bottom: 16px;
+  scroll-margin-top: 104px;
+}
+
+[data-theme='dark'] .halaman {
+  --kertas: #1a211c;
+  --bingkai: #a08650;
+  --garis: rgba(160, 134, 80, 0.2);
+}
+
+.halaman[hidden],
+.halaman-bismillah[hidden] {
+  display: none;
+}
+
+.halaman-kertas {
+  padding: 5px;
+  border: 2px solid var(--bingkai);
+  border-radius: 10px;
+  outline: 1px solid var(--bingkai);
+  outline-offset: -6px;
+  background: var(--kertas);
+}
+
+.halaman-judul {
+  margin: 0;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--bingkai);
+  border-radius: 5px 5px 0 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-arabic);
+  font-size: 1.25rem;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.halaman-gulir {
+  height: calc(var(--baris) * 3 + 10px);
+  overflow-y: auto;
+  padding: 0 14px 6px;
+}
+
+.halaman.is-terbuka .halaman-gulir {
+  height: auto;
+  min-height: 420px;
+}
+
+.halaman-bismillah,
+.halaman-isi {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: calc(1.4rem * var(--skala-arab, 1));
+  line-height: var(--baris);
+  color: var(--arabic-ink);
+  font-feature-settings: 'kern' 1, 'liga' 1, 'mark' 1, 'mkmk' 1;
+}
+
+.halaman-bismillah {
+  text-align: center;
+}
+
+/* Garis tulis di seluruh halaman, termasuk bagian yang masih kosong */
+.halaman-isi {
+  min-height: 100%;
+  text-align: justify;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--baris) - 1px),
+    var(--garis) calc(var(--baris) - 1px) var(--baris)
+  );
+}
+
+.halaman-nomor {
+  color: var(--bingkai);
+  font-size: 0.75em;
+  white-space: nowrap;
+}
+
+.halaman-kosong {
+  display: inline-block;
+  width: 88px;
+  height: 20px;
+  border-bottom: 2px dotted var(--border-strong);
+}
+
+.is-aktif > .halaman-kosong {
+  border-bottom-color: var(--accent);
+}
+
+.halaman.is-penuh .halaman-kertas {
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 8px 24px rgba(185, 151, 91, 0.3);
+}
+
+.halaman-kaki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ayat-terbang {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 35;
+  width: max-content;
+  max-width: 86vw;
+  padding: 4px 18px;
+  border-radius: var(--radius-md);
+  background: var(--arabic-card-placed-bg);
+  color: var(--arabic-ink);
+  font-family: var(--font-arabic);
+  font-size: 1.6rem;
+  line-height: 2;
+  text-align: center;
+  direction: rtl;
+  pointer-events: none;
+}
+
+/* Mode Susun: halaman mushaf menggantikan ringkasan surah */
+.workspace[data-mode='susun'] .surah-header,
+.workspace[data-mode='susun'] .assembly-label-row,
+.workspace[data-mode='susun'] .options-heading {
+  display: none;
+}
+
+.option-word-btn.is-used {
+  visibility: hidden;
+}
+
+/* Umpan balik di bawah pilihan kata agar kata tidak bergeser saat pesan berubah */
+.susun-stage .options-section {
+  order: 1;
+}
+
+.susun-stage .game-feedback {
+  order: 2;
+}
+
+.susun-stage .game-outcome-bar {
+  order: 3;
+}
+
+/* Ayat yang selesai sudah pindah ke halaman mushaf */
+.susun-stage[data-status='won'] .assembly-box,
+.susun-stage[data-status='won'] #btn-restart-level {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .workspace[data-mode='susun'] .halaman {
+    margin-bottom: 8px;
+  }
+
+  .workspace[data-mode='susun'] .ayah-index-group > :not(.ayah-position) {
+    display: none;
+  }
+
+  .workspace[data-mode='susun'] .ayah-card {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .workspace[data-mode='susun'] .ayah-card-head {
+    padding-bottom: 8px;
+  }
+
+  .workspace[data-mode='susun'] .susun-stage {
+    gap: 12px;
+  }
+
+  .workspace[data-mode='susun'] .assembly-box {
+    padding: 10px;
+  }
+
+  .workspace[data-mode='susun'] .assembly-line {
+    gap: 8px;
+    min-height: 60px;
+  }
+
+  .workspace[data-mode='susun'] .slot-blank {
+    min-width: 64px;
+    min-height: 52px;
+    padding: 4px 10px;
+  }
+
+  .workspace[data-mode='susun'] .placed-word {
+    min-height: 52px;
+    padding: 2px 12px;
+    font-size: calc(1.6rem * var(--skala-arab, 1));
+    line-height: 1.9;
+  }
+
+  .workspace[data-mode='susun'] .options-bank {
+    gap: 10px;
+  }
+
+  .workspace[data-mode='susun'] .option-word-btn {
+    min-width: 96px;
+    min-height: 60px;
+    padding: 4px 18px;
+    font-size: calc(1.75rem * var(--skala-arab, 1));
+    line-height: 2;
   }
 }
 
