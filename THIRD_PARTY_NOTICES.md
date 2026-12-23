@@ -53,3 +53,16 @@ menampilkan teks Al-Qur'an. Nama dan sumber font tidak diubah.
 - Terjemahan: Kemenag RI melalui QuranEnc.com, edisi `indonesian_affairs`
   v1.0.1. Dimuat tanpa perubahan; atribusi dan tautan sumber disertakan di
   footer aplikasi dan metadata setiap berkas data.
+
+## 5. Audio murattal (pilot 3 surah)
+
+Bacaan An-Nas, Al-Falaq, dan Al-Ikhlas (15 berkas MP3 di `audio/`) oleh qari
+**Mishary Rashid Alafasy**, dari
+[EveryAyah.com — Verse By Verse Quran Project](https://everyayah.com/), folder
+`Alafasy_128kbps`. Berkas tidak diubah.
+
+Hak cipta tetap pada qari dan pemegang haknya. EveryAyah.com tidak menerbitkan
+lisensi situs yang seragam, sehingga audio ini **tidak** dinyatakan berlisensi
+bebas. Audio dipakai untuk aplikasi pendidikan gratis/non-komersial dengan
+atribusi, dan akan dihapus bila diminta oleh pemegang hak. Lihat
+[`audio/README.md`](audio/README.md).

@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v28';
+const CACHE_NAME = 'hafalan-juz30-cache-v29';
 
 const PRECACHE_ASSETS = [
   './',
@@ -30,6 +30,21 @@ const PRECACHE_ASSETS = [
   './icons/pwa-192x192.png',
   './icons/pwa-512x512.png',
   './icons/pwa-maskable-512x512.png',
+  './audio/an-nas-1.mp3',
+  './audio/an-nas-2.mp3',
+  './audio/an-nas-3.mp3',
+  './audio/an-nas-4.mp3',
+  './audio/an-nas-5.mp3',
+  './audio/an-nas-6.mp3',
+  './audio/al-falaq-1.mp3',
+  './audio/al-falaq-2.mp3',
+  './audio/al-falaq-3.mp3',
+  './audio/al-falaq-4.mp3',
+  './audio/al-falaq-5.mp3',
+  './audio/al-ikhlas-1.mp3',
+  './audio/al-ikhlas-2.mp3',
+  './audio/al-ikhlas-3.mp3',
+  './audio/al-ikhlas-4.mp3',
 ];
 
 function isInternalDevPath(pathname) {
@@ -59,6 +74,42 @@ function isCacheableResponse(pathname, response) {
     return false;
   }
   return true;
+}
+
+/**
+ * Audio: selalu simpan berkas utuh, lalu layani permintaan Range dengan potongan 206.
+ * Safari/iOS menolak memutar media bila permintaan Range dijawab 200, dan Cache API
+ * tidak bisa menyimpan respons 206.
+ */
+async function layaniAudio(request) {
+  const cache = await caches.open(CACHE_NAME);
+  let utuh = await cache.match(request.url);
+  if (!utuh) {
+    utuh = await fetch(request.url);
+    if (utuh.status !== 200) return utuh;
+    await cache.put(request.url, utuh.clone()).catch(() => {});
+  }
+
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+  if (!range || (!range[1] && !range[2])) return utuh;
+
+  const isi = await utuh.arrayBuffer();
+  const total = isi.byteLength;
+  const awal = range[1] ? Number(range[1]) : Math.max(0, total - Number(range[2]));
+  const akhir = range[1] && range[2] ? Math.min(Number(range[2]), total - 1) : total - 1;
+  if (awal > akhir) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}` } });
+  }
+  return new Response(isi.slice(awal, akhir + 1), {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': utuh.headers.get('content-type') || 'audio/mpeg',
+      'Content-Range': `bytes ${awal}-${akhir}/${total}`,
+      'Content-Length': String(akhir - awal + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
 }
 
 // 1. Install: simpan seluruh aset inti dan dataset ke cache
@@ -115,6 +166,11 @@ self.addEventListener('fetch', (event) => {
 
   // Abaikan permintaan lintas-origin dan endpoint internal dev/proxy
   if (url.origin !== self.location.origin || isInternalDevPath(url.pathname)) {
+    return;
+  }
+
+  if (url.pathname.endsWith('.mp3')) {
+    event.respondWith(layaniAudio(request));
     return;
   }
 

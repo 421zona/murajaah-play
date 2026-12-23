@@ -35,7 +35,10 @@ dibuka pertama kali.
   halaman bergaya mushaf, sehingga surah terisi ayat demi ayat.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
   dibaca (Noto Naskh Arabic).
-- **PWA offline-first**: service worker menyimpan shell, data, ikon, dan font.
+- **Dengar ayat (pilot)**: audio per ayat untuk **3 surah saja** — An-Nas,
+  Al-Falaq, dan Al-Ikhlas. Lihat [Audio pilot](#audio-pilot).
+- **PWA offline-first**: service worker menyimpan shell, data, ikon, font, dan
+  audio pilot.
 - **Tanpa pelacakan** dan tanpa permintaan jaringan setelah aset tersimpan.
 
 ## Sumber data dan lisensi
@@ -57,6 +60,21 @@ Data teks diambil dari mirror statis
 [`quran-json`](https://quran-json.risanb.com/) (`text/kemenag` dan
 `translations/id-affairs`) agar dapat diverifikasi tanpa API berbayar.
 
+## Audio pilot
+
+Tombol **Dengar** di mode Susun dan Baca memutar bacaan ayat yang sedang aktif.
+
+- Qari: Mishary Rashid Alafasy, dari [EveryAyah.com](https://everyayah.com/)
+  (`Alafasy_128kbps`).
+- Hanya An-Nas (6 ayat), Al-Falaq (5), dan Al-Ikhlas (4): 15 berkas, sekitar
+  1,26 MB. Ini **bukan** audio seluruh Juz 30; di surah lain tombolnya tidak
+  tampil.
+- Berkas ada di `audio/` dan ikut disimpan service worker, sehingga bisa diputar
+  luring.
+- Audio tidak pernah diputar otomatis dan tidak menyorot kata, karena tidak ada
+  data waktu per kata.
+- Sumber dan catatan hak cipta: [`audio/README.md`](audio/README.md).
+
 ## Struktur
 
 ```text
@@ -69,6 +87,7 @@ sfx.js                  efek suara sintetis
 sw.js                   service worker (cache shell, data, font)
 data/juz30-*.json       teks, terjemahan, potongan, anotasi tajwid
 fonts/                  font Arab lokal (TTF/WOFF2)
+audio/                  audio per ayat, pilot 3 surah (MP3)
 scripts/verify-data.mjs validasi data + aset shell
 tests/                  unit test (node:test)
 ```

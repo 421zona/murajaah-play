@@ -31,13 +31,14 @@ jobs:
       - name: Siapkan direktori statis PWA
         run: |
           mkdir -p _site
-          cp -r index.html style.css app.js halaman.js rak.js murajaah.js tajwid.js sfx.js storage.js sw.js manifest.json data icons fonts _site/
+          cp -r index.html style.css app.js halaman.js rak.js murajaah.js tajwid.js sfx.js storage.js sw.js manifest.json data icons fonts audio _site/
 
       - name: Periksa artefak wajib
         run: |
           for f in index.html style.css app.js halaman.js rak.js murajaah.js tajwid.js sfx.js storage.js sw.js manifest.json \
             data/juz30-sample.json data/juz30-tengah.json data/juz30-ramah-anak.json \
-            fonts/amiri-quran-arabic-400.woff2 fonts/scheherazade-new-arabic-700.woff2; do
+            fonts/amiri-quran-arabic-400.woff2 fonts/scheherazade-new-arabic-700.woff2 \
+            audio/an-nas-{1..6}.mp3 audio/al-falaq-{1..5}.mp3 audio/al-ikhlas-{1..4}.mp3; do
             test -s "_site/$f" || { echo "::error::Artefak hilang atau kosong: $f"; exit 1; }
           done
           echo "Semua file wajib ada."

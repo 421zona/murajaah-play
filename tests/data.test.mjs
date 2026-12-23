@@ -122,6 +122,24 @@ test('aset yang dirujuk index.html dan precache sw.js tersedia', async () => {
   assert.deepEqual(errors, []);
 });
 
+test('15 berkas audio pilot ada, tidak kosong, dan masuk precache', async () => {
+  const { readFile, stat } = await import('node:fs/promises');
+  const path = await import('node:path');
+  const { ROOT } = await import('../scripts/verify-data.mjs');
+  const sw = await readFile(path.join(ROOT, 'sw.js'), 'utf8');
+  const { surah } = await loadJuz30();
+  let jumlah = 0;
+  for (const id of ['an-nas', 'al-falaq', 'al-ikhlas']) {
+    for (const { nomor } of surah.find((s) => s.id === id).ayat) {
+      const file = `audio/${id}-${nomor}.mp3`;
+      assert.ok((await stat(path.join(ROOT, file))).size > 0, `${file} kosong`);
+      assert.ok(sw.includes(`'./${file}'`), `${file} tidak ada di precache`);
+      jumlah += 1;
+    }
+  }
+  assert.equal(jumlah, 15);
+});
+
 test('font Arab lokal (LPMQ + Noto Naskh) tersedia dan dipakai CSS', async () => {
   const { readFile } = await import('node:fs/promises');
   const { existsSync } = await import('node:fs');

@@ -34,6 +34,8 @@ const DATASET_URLS = [
   './data/juz30-tengah.json',
   './data/juz30-ramah-anak.json',
 ];
+// Pilot audio qari: hanya surah ini yang punya berkas audio/<surah.id>-<nomor>.mp3.
+const AUDIO_PILOT = { 'an-nas': 6, 'al-falaq': 5, 'al-ikhlas': 4 };
 const MAX_LIVES = 3;
 const POINTS_PER_WORD = 10;
 const BONUS_PERFECT = 25;
@@ -514,6 +516,13 @@ const dom = {
   repeatLabel: document.getElementById('repeat-label'),
   bismillahLine: document.getElementById('bismillah-line'),
 
+  // Audio qari per ayat
+  dengar: document.getElementById('dengar'),
+  btnDengar: document.getElementById('btn-dengar'),
+  dengarLabel: document.getElementById('dengar-label'),
+  dengarStatus: document.getElementById('dengar-status'),
+  audioAyah: document.getElementById('audio-ayah'),
+
   // Susun Ayat Gameplay DOM
   susunStage: document.getElementById('susun-stage'),
   assemblyStep: document.getElementById('assembly-step'),
@@ -760,6 +769,7 @@ function renderRakMushaf() {
 
 function openCelebrationModal(surah) {
   if (!dom.celebrationModal || !surah) return;
+  hentikanAudio();
   const nextSurah = getNextPlayableSurah(surah.id);
 
   if (dom.celebrationDesc) {
@@ -1123,6 +1133,71 @@ function renderHalaman(surah) {
   gulirKeAyatAktif(dom.halamanGulir);
 }
 
+/* Audio qari per ayat (pilot). Tidak ada data waktu per kata, jadi tidak ada sorot kata. */
+let statusAudio = 'siap'; // 'siap' | 'memutar' | 'selesai' | 'gagal'
+let putaranAudio = 0; // membedakan play() yang masih berlaku dari yang sudah dihentikan
+
+function renderDengar() {
+  const surah = getCurrentSurah();
+  const ayah = getCurrentAyah();
+  if (!surah || !ayah) return;
+  // Di mode Sembunyi dan Uji (termasuk sesi muraja'ah), audio akan membocorkan jawaban.
+  const modeCocok = AppState.mode === 'susun' || AppState.mode === 'baca';
+  dom.dengar.hidden = !modeCocok || !(ayah.nomor <= AUDIO_PILOT[surah.id]);
+
+  const label = { memutar: 'Hentikan', selesai: 'Dengar lagi' }[statusAudio] || 'Dengar';
+  dom.dengarLabel.textContent = label;
+  dom.btnDengar.setAttribute('aria-label', `${label} ayat ${ayah.nomor}`);
+  dom.dengarStatus.textContent =
+    statusAudio === 'gagal' ? 'Audio belum bisa diputar. Coba lagi, ya.' : '';
+}
+
+/** Hentikan dan lepaskan audio, supaya ayat lama tidak mungkin terputar lagi. */
+function hentikanAudio(statusBaru = 'siap') {
+  putaranAudio += 1;
+  statusAudio = statusBaru;
+  if (dom.audioAyah.hasAttribute('src')) {
+    dom.audioAyah.pause();
+    dom.audioAyah.removeAttribute('src');
+    dom.audioAyah.load();
+  }
+  renderDengar();
+}
+
+function toggleDengar() {
+  if (statusAudio === 'memutar') {
+    hentikanAudio();
+    return;
+  }
+  const surah = getCurrentSurah();
+  const ayah = getCurrentAyah();
+  if (!surah || !ayah) return;
+
+  const putaran = ++putaranAudio;
+  statusAudio = 'memutar';
+  dom.audioAyah.src = `audio/${surah.id}-${ayah.nomor}.mp3`;
+  renderDengar();
+  dom.audioAyah.play().catch(() => {
+    if (putaran === putaranAudio) hentikanAudio('gagal');
+  });
+}
+
+function bindAudio() {
+  const audio = dom.audioAyah;
+  dom.btnDengar.addEventListener('click', toggleDengar);
+  // Event media datang belakangan, jadi keadaan audio saat ini selalu diperiksa ulang.
+  audio.addEventListener('ended', () => {
+    if (statusAudio === 'memutar' && audio.ended) hentikanAudio('selesai');
+  });
+  // Dijeda dari luar aplikasi, mis. ada telepon masuk atau tombol headset.
+  audio.addEventListener('pause', () => {
+    if (statusAudio === 'memutar' && audio.paused && !audio.ended) hentikanAudio();
+  });
+  audio.addEventListener('error', () => {
+    if (statusAudio === 'memutar' && audio.error) hentikanAudio('gagal');
+  });
+}
+
 function renderAyahCard() {
   const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
@@ -1173,6 +1248,7 @@ function renderAyahCard() {
   dom.helperStrip.hidden = isSusunMode;
 
   renderBarSesi();
+  renderDengar();
 
   if (isSusunMode) {
     renderSusunGameplay(surah, ayah);
@@ -1432,6 +1508,7 @@ function jawabSesi(ingat) {
 }
 
 function setActiveView(viewName, { catatRiwayat = true } = {}) {
+  hentikanAudio();
   if (viewName !== AppState.activeView) window.scrollTo({ top: 0, behavior: 'instant' });
   AppState.activeView = viewName;
   document.body.dataset.view = viewName;
@@ -1474,6 +1551,7 @@ function renderAll() {
 function goToAyah(newIndex) {
   const surah = getCurrentSurah();
   if (!surah) return;
+  hentikanAudio();
   const clamped = Math.max(0, Math.min(newIndex, surah.ayat.length - 1));
   AppState.activeAyahIndex = clamped;
   AppState.selectedChunkIndex = null;
@@ -1492,6 +1570,7 @@ function goToAyah(newIndex) {
 }
 
 function setPracticeMode(newMode) {
+  hentikanAudio();
   AppState.mode = newMode;
   AppState.selectedChunkIndex = null;
   AppState.isUjiRevealed = false;
@@ -1529,6 +1608,7 @@ function handleChunkTap(index) {
 
 function selectSurah(surahId, ayahIndex = 0) {
   if (!AppState.dataset?.byId?.has(surahId)) return;
+  hentikanAudio();
 
   AppState.activeSurahId = surahId;
   AppState.activeAyahIndex = ayahIndex;
@@ -1615,6 +1695,7 @@ async function handleImportFileSelected(event) {
   try {
     const text = await file.text();
     const restored = parseImportedProgress(text);
+    hentikanAudio();
 
     AppState.activeSurahId = restored.activeSurahId;
     AppState.activeAyahIndex = restored.activeAyahIndex;
@@ -1711,6 +1792,7 @@ function cegahKetukanGandaSalahSasaran() {
 
 function bindEvents() {
   cegahKetukanGandaSalahSasaran();
+  bindAudio();
 
   // Rak "Hafalanku"
   dom.btnLanjut.addEventListener('click', () => bukaSurah(surahLanjut()));

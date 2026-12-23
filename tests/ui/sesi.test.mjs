@@ -13,6 +13,7 @@ const KEY = 'hafalan_juz30_state_v2';
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
 };
 const LAMA = { status: 'hafal', tingkat: 0, terakhir: '2020-01-01' };
 const ULANG = { status: 'ulang' };
@@ -478,4 +479,169 @@ test('label baru muat di layar 320px dan mengikuti status', async (t) => {
     document.querySelector('#celebration-modal').hidden = false;
   });
   await periksa('#offline-banner', '.celebration-btn', '.celebration-dismiss');
+});
+
+/** Keadaan tombol Dengar dan elemen audionya. */
+const keadaanAudio = (page) => page.evaluate(() => {
+  const audio = document.querySelector('#audio-ayah');
+  const tombol = document.querySelector('#btn-dengar');
+  return {
+    src: audio.getAttribute('src'),
+    berhenti: audio.paused,
+    label: tombol.textContent.trim(),
+    aria: tombol.getAttribute('aria-label'),
+  };
+});
+const sedangMemutar = (page) => page.waitForFunction(() => {
+  const audio = document.querySelector('#audio-ayah');
+  return !audio.paused && audio.currentTime > 0;
+});
+
+test('tombol Dengar hanya tampil untuk surah pilot, di mode Baca dan Susun', async (t) => {
+  const a = await buka(t, {}, { modeLengkap: true });
+  for (const [surah, ada] of [['an-nas', true], ['al-falaq', true], ['al-ikhlas', true], ['ad-duha', false]]) {
+    await a.page.click(`.buku[data-surah="${surah}"]`);
+    for (const mode of ['baca', 'susun']) {
+      await a.page.click(`.mode-btn[data-mode="${mode}"]`);
+      assert.equal(await a.tampil('#btn-dengar'), ada, `${surah} ${mode}`);
+    }
+    await a.page.click('.btn-ke-rak');
+  }
+  // Di Sembunyi dan Uji, audio akan membocorkan jawaban.
+  await a.page.click('.buku[data-surah="an-nas"]');
+  for (const mode of ['potongan', 'uji']) {
+    await a.page.click(`.mode-btn[data-mode="${mode}"]`);
+    assert.equal(await a.tampil('#btn-dengar'), false, mode);
+  }
+});
+
+test('Dengar: tidak autoplay, bisa dihentikan, diputar sampai selesai, lalu diulang', async (t) => {
+  const a = await buka(t, {});
+  const diminta = [];
+  a.page.on('request', (r) => { if (r.url().endsWith('.mp3')) diminta.push(new URL(r.url()).pathname); });
+  await a.lanjut();
+  await a.page.waitForTimeout(300);
+  assert.deepEqual(diminta, [], 'audio tidak boleh dimuat sebelum diketuk');
+  const awal = { src: null, berhenti: true, label: 'Dengar', aria: 'Dengar ayat 1' };
+  assert.deepEqual(await keadaanAudio(a.page), awal);
+
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  assert.deepEqual([...new Set(diminta)], ['/audio/an-nas-1.mp3']);
+  assert.deepEqual(await keadaanAudio(a.page), {
+    src: 'audio/an-nas-1.mp3', berhenti: false, label: 'Hentikan', aria: 'Hentikan ayat 1',
+  });
+  await a.page.click('#btn-dengar');
+  assert.deepEqual(await keadaanAudio(a.page), awal);
+
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  await a.page.evaluate(() => {
+    const audio = document.querySelector('#audio-ayah');
+    audio.currentTime = audio.duration - 0.2;
+  });
+  await a.page.waitForFunction(() => document.querySelector('#dengar-label').textContent === 'Dengar lagi');
+  assert.equal((await keadaanAudio(a.page)).aria, 'Dengar lagi ayat 1');
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  assert.ok(await a.page.evaluate(() => document.querySelector('#audio-ayah').currentTime < 3), 'diulang dari awal');
+  assert.equal((await keadaanAudio(a.page)).label, 'Hentikan');
+  assert.equal((await a.simpanan()).progress['an-nas']?.[1]?.repeats ?? 0, 0, 'hitungan Diulang tidak berubah');
+});
+
+test('setiap perpindahan menghentikan audio', async (t) => {
+  const a = await buka(t, {});
+  await a.lanjut();
+  const pindah = {
+    ayat: () => a.page.click('#btn-next-ayah'),
+    'papan ketik': () => a.page.keyboard.press('ArrowLeft'),
+    mode: () => a.page.click('.mode-btn[data-mode="susun"]'),
+    pengaturan: async () => {
+      await a.page.click('button[data-view="daftar"]');
+      await a.page.click('button[data-view="daftar"]');
+    },
+    'tombol Kembali': async () => {
+      await a.page.goBack();
+      await a.page.click('.buku[data-surah="an-nas"]');
+    },
+    rak: async () => {
+      await a.page.click('.btn-ke-rak');
+      await a.page.click('.buku[data-surah="al-falaq"]');
+    },
+  };
+  for (const [nama, aksi] of Object.entries(pindah)) {
+    await a.page.click('#btn-dengar');
+    await sedangMemutar(a.page);
+    await aksi();
+    await a.page.waitForTimeout(100);
+    const k = await keadaanAudio(a.page);
+    assert.deepEqual([k.src, k.berhenti, k.label], [null, true, 'Dengar'], nama);
+  }
+  await a.page.click('#btn-dengar');
+  assert.equal((await keadaanAudio(a.page)).src, 'audio/al-falaq-1.mp3');
+  // Pindah seketika, sebelum play() sempat selesai, bukan kegagalan.
+  await a.page.evaluate(() => document.querySelector('#btn-next-ayah').click());
+  await a.page.waitForTimeout(100);
+  assert.equal(await a.page.textContent('#dengar-status'), '');
+  assert.equal((await keadaanAudio(a.page)).aria, 'Dengar ayat 2');
+});
+
+test('audio yang gagal dimuat memberi pesan ramah dan bisa dicoba lagi', async (t) => {
+  const a = await buka(t, {});
+  await a.page.route('**/*.mp3', (r) => r.abort());
+  await a.lanjut();
+  await a.page.click('#btn-dengar');
+  await a.page.waitForFunction(() => document.querySelector('#dengar-status').textContent !== '');
+  assert.match(await a.page.textContent('#dengar-status'), /Coba lagi/);
+  assert.equal((await keadaanAudio(a.page)).label, 'Dengar');
+  await a.page.unroute('**/*.mp3');
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  assert.equal(await a.page.textContent('#dengar-status'), '');
+});
+
+test('tombol Dengar cukup besar dan muat di layar sempit', async (t) => {
+  const a = await buka(t, {});
+  await a.lanjut();
+  for (const mode of ['baca', 'susun']) {
+    await a.page.click(`.mode-btn[data-mode="${mode}"]`);
+    for (const width of [320, 360, 390]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      const b = await a.page.locator('#btn-dengar').boundingBox();
+      assert.ok(b.height >= 44 && b.x >= 0 && b.x + b.width <= width, `${mode} ${width}px`);
+      assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `${mode} ${width}px meluber`);
+    }
+  }
+});
+
+test('service worker menyimpan audio dan melayani permintaan Range (iOS, luring)', async (t) => {
+  const context = await browser.newContext();
+  t.after(() => context.close());
+  const page = await context.newPage();
+  // Bukan halaman aplikasi: di 127.0.0.1 aplikasi sengaja melepas service worker.
+  await page.goto(`${url}manifest.json`);
+  const hasil = await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }));
+    }
+    const tersimpan = (await (await caches.open((await caches.keys())[0])).keys())
+      .filter((r) => r.url.endsWith('.mp3')).length;
+    const minta = async (range) => {
+      const r = await fetch('/audio/an-nas-1.mp3', range ? { headers: { Range: range } } : {});
+      return { status: r.status, rentang: r.headers.get('content-range'), panjang: (await r.arrayBuffer()).byteLength };
+    };
+    return {
+      tersimpan, utuh: await minta(), awal: await minta('bytes=0-1'),
+      sisa: await minta('bytes=100-'), akhir: await minta('bytes=-50'), lewat: await minta('bytes=99999999-'),
+    };
+  });
+  const total = hasil.utuh.panjang;
+  assert.equal(hasil.tersimpan, 15);
+  assert.equal(hasil.utuh.status, 200);
+  assert.deepEqual(hasil.awal, { status: 206, rentang: `bytes 0-1/${total}`, panjang: 2 });
+  assert.deepEqual(hasil.sisa, { status: 206, rentang: `bytes 100-${total - 1}/${total}`, panjang: total - 100 });
+  assert.deepEqual(hasil.akhir, { status: 206, rentang: `bytes ${total - 50}-${total - 1}/${total}`, panjang: 50 });
+  assert.equal(hasil.lewat.status, 416);
 });

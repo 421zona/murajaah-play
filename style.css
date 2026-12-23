@@ -820,6 +820,49 @@ a:focus-visible {
   font-feature-settings: 'kern' 1, 'liga' 1, 'mark' 1, 'mkmk' 1;
 }
 
+/* Tombol audio qari per ayat */
+.dengar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.dengar[hidden],
+.dengar-status:empty {
+  display: none;
+}
+
+.btn-dengar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 168px;
+  max-width: 100%;
+  min-height: var(--touch-min);
+  padding: 8px 24px;
+  border: 1.5px solid var(--accent-border);
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-dengar:hover {
+  border-color: var(--accent);
+}
+
+.dengar-status {
+  margin: 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
 /* ==========================================================================
    Interactive Gameplay Stage (Susun Ayat)
    ========================================================================== */
