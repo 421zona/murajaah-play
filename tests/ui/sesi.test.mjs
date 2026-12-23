@@ -60,6 +60,7 @@ async function buka(t, anNas, state = {}) {
   return {
     page,
     tampil: (s) => page.locator(s).isVisible(),
+    lanjut: () => page.click('#btn-lanjut'),
     mulai: () => page.click('#btn-mulai-murajaah'),
     jawab: async (...jawaban) => {
       for (const j of jawaban) {
@@ -75,16 +76,16 @@ async function buka(t, anNas, state = {}) {
   };
 }
 
-test('kartu mengikuti perubahan status tanpa menggeser tombol', async (t) => {
+test('kartu di rak mengikuti perubahan status ayat', async (t) => {
   const a = await buka(t, {});
   assert.equal(await a.kartu(), null);
-  const tombol = a.page.locator('#btn-mark-ulang');
-  await tombol.scrollIntoViewIfNeeded();
-  const sebelum = (await tombol.boundingBox()).y;
-  await tombol.click();
+  await a.lanjut();
+  await a.page.click('#btn-mark-ulang');
+  await a.page.click('.btn-ke-rak');
   assert.equal(await a.kartu(), '1 ayat menunggu diulang');
-  assert.ok(Math.abs((await tombol.boundingBox()).y - sebelum) < 3, 'tombol bergeser');
+  await a.lanjut();
   await a.page.click('#btn-mark-hafal');
+  await a.page.click('.btn-ke-rak');
   assert.equal(await a.kartu(), null);
 });
 
@@ -104,7 +105,7 @@ test('sesi menyimpan jawaban dan mode semula', async (t) => {
 test('mode fokus menutup kontrol lain dan pintasan papan ketik', async (t) => {
   const a = await buka(t, { 1: ULANG, 2: ULANG });
   await a.mulai();
-  for (const s of ['.topbar', '.mode-bar', '.assessment-row', '.nav-controls', '#side-panel']) {
+  for (const s of ['.topbar', '.mode-bar', '.assessment-row', '#btn-next-ayah', '#side-panel', '#rak-mushaf']) {
     assert.equal(await a.tampil(s), false, `${s} masih terlihat`);
   }
   await a.page.keyboard.press('ArrowRight');
@@ -124,6 +125,7 @@ test('mode Uji menutup ayat lagi setelah Keluar maupun Selesai', async (t) => {
       await a.page.click('#btn-sesi-lihat');
       await a.page.click('#btn-sesi-keluar');
     }
+    await a.lanjut();
     assert.equal(await a.tampil('#uji-cover'), true, cara);
   }
 });
@@ -158,11 +160,11 @@ test('ringkasan sesi lama hilang setelah impor dan setelah reset', async (t) => 
   const reset = await buka(t, { 1: ULANG });
   await reset.mulai();
   await reset.jawab('ingat');
-  await reset.page.click('.nav-link[data-view="daftar"]');
+  await reset.page.click('button[data-view="daftar"]');
   await reset.page.click('#btn-reset-progress');
   await reset.page.waitForTimeout(450); // ketukan ganda sengaja diabaikan
   await reset.page.click('#btn-reset-confirm');
-  await reset.page.click('.nav-link[data-view="latihan"]');
+  await reset.page.click('.btn-ke-rak');
   assert.equal(await reset.kartu(), null);
 });
 
@@ -181,6 +183,7 @@ async function susunAyat(page, surahId, index) {
 
 test('ayat yang selesai disusun pindah ke halaman mushaf dan tetap tersimpan', async (t) => {
   const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
   assert.equal(await a.page.locator('.halaman-teks').count(), 0);
   await susunAyat(a.page, 'an-nas', 0);
   await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
@@ -204,6 +207,7 @@ test('ayat terakhir melengkapi halaman lalu memunculkan ucapan surah selesai', a
   const a = await buka(t, { 1: LAMA, 2: LAMA, 3: LAMA, 4: LAMA, 5: LAMA }, {
     mode: 'susun', activeAyahIndex: 5, ayatTerakhir: { surahId: 'an-nas', nomor: 6, index: 5 },
   });
+  await a.lanjut();
   await susunAyat(a.page, 'an-nas', 5);
   await a.page.waitForSelector('#celebration-modal:not([hidden])');
   assert.equal(await a.page.locator('.halaman-teks').count(), 6);
@@ -216,6 +220,7 @@ test('surah panjang langsung terbuka di ayat aktif', async (t) => {
     mode: 'susun', activeSurahId: 'al-bayyinah', activeAyahIndex: 6,
     ayatTerakhir: { surahId: 'al-bayyinah', nomor: 7, index: 6 }, levelSelesai: level,
   });
+  await a.lanjut();
   await a.page.waitForFunction(() => {
     const kotak = document.querySelector('#halaman-gulir').getBoundingClientRect();
     const slot = document.querySelector('.is-aktif .halaman-kosong').getBoundingClientRect();
@@ -236,6 +241,7 @@ async function ketukGanda(page, locator) {
 
 test('ketukan ganda tidak dihitung sebagai jawaban', async (t) => {
   const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
   // Jawaban salah yang terketuk ganda hanya mengurangi satu nyawa.
   const salah = await a.page.evaluate(async () => {
     const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
@@ -264,6 +270,7 @@ test('ketukan ganda tidak dihitung sebagai jawaban', async (t) => {
 
 test('ukuran huruf Arab berlaku untuk halaman mushaf dan kartu kata', async (t) => {
   const a = await buka(t, {}, { mode: 'susun', levelSelesai: ['an-nas:1'] });
+  await a.lanjut();
   const ukuran = () => a.page.evaluate(() =>
     ['.halaman-isi', '.halaman-bismillah', '.option-word-btn'].map((s) =>
       parseFloat(getComputedStyle(document.querySelector(s)).fontSize)));
@@ -279,7 +286,7 @@ test('ukuran huruf Arab berlaku untuk halaman mushaf dan kartu kata', async (t) 
 
 test('ketukan ganda pada tombol reset tidak menghapus progres', async (t) => {
   const a = await buka(t, { 1: LAMA });
-  await a.page.click('.nav-link[data-view="daftar"]');
+  await a.page.click('button[data-view="daftar"]');
   await ketukGanda(a.page, a.page.locator('#btn-reset-progress'));
   assert.equal(await a.tampil('#btn-reset-confirm'), true, 'dialog konfirmasi tetap terbuka');
   assert.equal((await a.simpanan()).progress['an-nas'][1].status, LAMA.status);
@@ -287,6 +294,7 @@ test('ketukan ganda pada tombol reset tidak menghapus progres', async (t) => {
 
 test('menyusun dengan tempo cepat: tidak ada ketukan hilang dan kata tidak bergeser', async (t) => {
   const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
   await a.page.setViewportSize({ width: 390, height: 1000 }); // semua kata terlihat tanpa menggulir
   const ayat = await a.page.evaluate(async () => {
     const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
@@ -325,6 +333,7 @@ test('menyusun dengan tempo cepat: tidak ada ketukan hilang dan kata tidak berge
 
 test('kata benar yang terketuk ganda tidak memilih kata lain', async (t) => {
   const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
   const benar = await a.page.evaluate(async () => {
     const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
     return data.surah.find((s) => s.id === 'an-nas').ayat[0].potongan[0].arab;
@@ -333,4 +342,83 @@ test('kata benar yang terketuk ganda tidak memilih kata lain', async (t) => {
   await ketukGanda(a.page, a.page.locator('.option-word-btn').nth(semua.indexOf(benar)));
   assert.equal(await a.page.locator('.placed-word').count(), 1);
   assert.equal(await a.page.textContent('#lives-text'), '3/3');
+});
+
+test('rak: layar awal menunjukkan isi tiap surah dan melanjutkan di ayat yang tepat', async (t) => {
+  const a = await buka(t, {}, {
+    mode: 'susun',
+    levelSelesai: [...[1, 2, 3, 4, 5, 6].map((n) => `an-nas:${n}`), 'al-falaq:1'],
+  });
+  assert.equal(await a.page.locator('.buku').count(), 37);
+  assert.equal(await a.tampil('.stage'), false);
+  assert.equal(await a.page.locator('.buku.is-penuh').count(), 1);
+  assert.equal(await a.page.textContent('.buku[data-surah="al-falaq"] .buku-jumlah'), '1/5');
+  // An-Nas sudah penuh, jadi yang ditawarkan surah berikutnya di ayat yang belum tertulis.
+  assert.equal(await a.page.textContent('#lanjut-surah'), 'Al-Falaq · Ayat 2');
+  await a.lanjut();
+  assert.match(await a.page.textContent('#ayah-position'), /Ayat 2\/5/);
+
+  // Tombol Kembali di HP pulang ke rak, dan buku ikut terisi.
+  await susunAyat(a.page, 'al-falaq', 1);
+  await a.page.goBack();
+  assert.equal(await a.tampil('#rak-mushaf'), true);
+  assert.equal(await a.page.textContent('.buku[data-surah="al-falaq"] .buku-jumlah'), '2/5');
+  await a.page.click('.buku[data-surah="al-ikhlas"]');
+  assert.match(await a.page.textContent('#halaman-info'), /Al-Ikhlas/);
+});
+
+test('latihan tambahan hanya muncul bila diminta di Pengaturan', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  const mode = () => a.page.locator('.mode-btn:visible').count();
+  await a.lanjut();
+  assert.equal(await mode(), 2);
+  assert.equal(await a.tampil('.assessment-row'), false);
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.click('.latihan-btn[data-lengkap="ya"]');
+  await a.page.click('button[data-view="daftar"]'); // kembali ke latihan
+  assert.equal(await mode(), 4);
+  // Lebar huruf berbeda di tiap perangkat, jadi diuji juga dengan huruf ~20% lebih lebar.
+  for (const [width, spasi] of [[320, ''], [360, ''], [390, ''], [320, '1.5px']]) {
+    await a.page.setViewportSize({ width, height: 780 });
+    await a.page.evaluate((s) => document.querySelectorAll('.mode-btn').forEach((b) => { b.style.letterSpacing = s; }), spasi);
+    assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `meluber di ${width}px`);
+    const terpotong = await a.page.evaluate(() => [...document.querySelectorAll('.mode-btn')]
+      .filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent.trim()));
+    assert.deepEqual(terpotong, [], `label terpotong di ${width}px`);
+  }
+  await a.page.click('.mode-btn[data-mode="uji"]');
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.click('.latihan-btn[data-lengkap="tidak"]');
+  await a.page.click('button[data-view="daftar"]');
+  assert.equal(await mode(), 2);
+  assert.equal((await a.simpanan()).mode, 'susun', 'mode tersembunyi tidak boleh tertinggal aktif');
+});
+
+test('setelah muraja\'ah, tombol Lanjut kembali ke posisi semula', async (t) => {
+  const a = await buka(t, {}, {
+    mode: 'susun', activeSurahId: 'al-falaq', activeAyahIndex: 2,
+    progress: { 'an-nas': { 1: ULANG } },
+  });
+  assert.equal(await a.page.textContent('#lanjut-surah'), 'Al-Falaq · Ayat 3');
+  await a.mulai();
+  assert.equal((await a.simpanan()).activeSurahId, 'al-falaq');
+  await a.jawab('ingat');
+  assert.equal(await a.tampil('#rak-mushaf'), true);
+  assert.equal(await a.page.textContent('#lanjut-surah'), 'Al-Falaq · Ayat 3');
+});
+
+test('layar sempit: panah ayat tetap sebaris dan halaman tidak meluber', async (t) => {
+  for (const [mode, status] of [['susun', 'belum'], ['baca', 'ulang'], ['potongan', 'ulang'], ['uji', 'hafal']]) {
+    const a = await buka(t, {}, {
+      mode, activeSurahId: 'an-naba', activeAyahIndex: 38,
+      progress: { 'an-naba': { 39: { status, repeats: 12, tingkat: 1, terakhir: '2020-01-01' } } },
+    });
+    await a.lanjut();
+    for (const width of [320, 360, 390]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      const [kiri, kanan] = [await a.page.locator('#btn-prev-ayah').boundingBox(), await a.page.locator('#btn-next-ayah').boundingBox()];
+      assert.ok(Math.abs(kiri.y - kanan.y) < 2, `${mode} ${width}px: panah turun baris`);
+      assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `${mode} ${width}px meluber`);
+    }
+  }
 });

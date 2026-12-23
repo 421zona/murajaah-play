@@ -19,6 +19,7 @@ import {
 } from './storage.js';
 import { SFX } from './sfx.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
+import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
 import { BATAS_SESI, antreanHariIni, jadwalkan } from './murajaah.js';
 import {
   TAJWEED_RULES,
@@ -37,50 +38,6 @@ const MAX_LIVES = 3;
 const POINTS_PER_WORD = 10;
 const BONUS_PERFECT = 25;
 const BONUS_STANDARD = 15;
-
-/**
- * Katalog lengkap 37 surah Juz 30 (Surah 78 An-Naba' s.d. Surah 114 An-Nas)
- * untuk tampilan daftar pilih surat sesuai Mushaf maupun Paling Pendek / Ramah Anak.
- */
-const JUZ30_CATALOG = [
-  { id: 'an-naba', nomor: 78, nama: "An-Naba'", namaArab: 'النَّبَإِ', jumlahAyat: 40, golongan: 'Makkiyah', artiNama: 'Berita Besar' },
-  { id: 'an-naziat', nomor: 79, nama: "An-Nazi'at", namaArab: 'النَّازِعَاتِ', jumlahAyat: 46, golongan: 'Makkiyah', artiNama: 'Malaikat yang Mencabut' },
-  { id: 'abasa', nomor: 80, nama: "'Abasa", namaArab: 'عَبَسَ', jumlahAyat: 42, golongan: 'Makkiyah', artiNama: 'Ia Bermuka Masam' },
-  { id: 'at-takwir', nomor: 81, nama: 'At-Takwir', namaArab: 'التَّكْوِيرِ', jumlahAyat: 29, golongan: 'Makkiyah', artiNama: 'Menggulung' },
-  { id: 'al-infitar', nomor: 82, nama: 'Al-Infitar', namaArab: 'الِانْفِطَارِ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Terbelah' },
-  { id: 'al-muthaffifin', nomor: 83, nama: 'Al-Muthaffifin', namaArab: 'الْمُطَفِّفِينَ', jumlahAyat: 36, golongan: 'Makkiyah', artiNama: 'Orang-Orang yang Curang' },
-  { id: 'al-insyiqaq', nomor: 84, nama: 'Al-Insyiqaq', namaArab: 'الِانْشِقَاقِ', jumlahAyat: 25, golongan: 'Makkiyah', artiNama: 'Terbelah' },
-  { id: 'al-buruj', nomor: 85, nama: 'Al-Buruj', namaArab: 'الْبُرُوجِ', jumlahAyat: 22, golongan: 'Makkiyah', artiNama: 'Gugusan Bintang' },
-  { id: 'at-tariq', nomor: 86, nama: 'At-Tariq', namaArab: 'الطَّارِقِ', jumlahAyat: 17, golongan: 'Makkiyah', artiNama: 'Yang Datang di Malam Hari' },
-  { id: 'al-ala', nomor: 87, nama: "Al-A'la", namaArab: 'الْأَعْلَىٰ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Yang Paling Tinggi' },
-  { id: 'al-ghasyiyah', nomor: 88, nama: 'Al-Ghasyiyah', namaArab: 'الْغَاشِيَةِ', jumlahAyat: 26, golongan: 'Makkiyah', artiNama: 'Hari Pembalasan' },
-  { id: 'al-fajr', nomor: 89, nama: 'Al-Fajr', namaArab: 'الْفَجْرِ', jumlahAyat: 30, golongan: 'Makkiyah', artiNama: 'Fajar' },
-  { id: 'al-balad', nomor: 90, nama: 'Al-Balad', namaArab: 'الْبَلَدِ', jumlahAyat: 20, golongan: 'Makkiyah', artiNama: 'Negeri' },
-  { id: 'asy-syams', nomor: 91, nama: 'Asy-Syams', namaArab: 'الشَّمْسِ', jumlahAyat: 15, golongan: 'Makkiyah', artiNama: 'Matahari' },
-  { id: 'al-lail', nomor: 92, nama: 'Al-Lail', namaArab: 'اللَّيْلِ', jumlahAyat: 21, golongan: 'Makkiyah', artiNama: 'Malam' },
-  { id: 'ad-duha', nomor: 93, nama: 'Ad-Duha', namaArab: 'الضُّحَىٰ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Waktu Duha' },
-  { id: 'al-insyirah', nomor: 94, nama: 'Al-Insyirah', namaArab: 'الشَّرْحِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Kelapangan' },
-  { id: 'at-tin', nomor: 95, nama: 'At-Tin', namaArab: 'التِّينِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Buah Tin' },
-  { id: 'al-alaq', nomor: 96, nama: "Al-'Alaq", namaArab: 'الْعَلَقِ', jumlahAyat: 19, golongan: 'Makkiyah', artiNama: 'Segumpal Darah' },
-  { id: 'al-qadr', nomor: 97, nama: 'Al-Qadr', namaArab: 'الْقَدْرِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Kemuliaan' },
-  { id: 'al-bayyinah', nomor: 98, nama: 'Al-Bayyinah', namaArab: 'الْبَيِّنَةِ', jumlahAyat: 8, golongan: 'Madaniyah', artiNama: 'Bukti yang Nyata' },
-  { id: 'az-zalzalah', nomor: 99, nama: 'Az-Zalzalah', namaArab: 'الزَّلْزَلَةِ', jumlahAyat: 8, golongan: 'Madaniyah', artiNama: 'Kegoncangan' },
-  { id: 'al-adiyat', nomor: 100, nama: "Al-'Adiyat", namaArab: 'الْعَادِيَاتِ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Kuda Perang yang Berlari Kencang' },
-  { id: 'al-qariah', nomor: 101, nama: "Al-Qari'ah", namaArab: 'الْقَارِعَةِ', jumlahAyat: 11, golongan: 'Makkiyah', artiNama: 'Hari Kiamat' },
-  { id: 'at-takatsur', nomor: 102, nama: 'At-Takatsur', namaArab: 'التَّكَاثُرِ', jumlahAyat: 8, golongan: 'Makkiyah', artiNama: 'Bermegah-Megahan' },
-  { id: 'al-asr', nomor: 103, nama: "Al-'Asr", namaArab: 'الْعَصْرِ', jumlahAyat: 3, golongan: 'Makkiyah', artiNama: 'Masa' },
-  { id: 'al-humazah', nomor: 104, nama: 'Al-Humazah', namaArab: 'الْهُمَزَةِ', jumlahAyat: 9, golongan: 'Makkiyah', artiNama: 'Pengumpat' },
-  { id: 'al-fil', nomor: 105, nama: 'Al-Fil', namaArab: 'الْفِيلِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Gajah' },
-  { id: 'quraisy', nomor: 106, nama: 'Quraisy', namaArab: 'قُرَيْشٍ', jumlahAyat: 4, golongan: 'Makkiyah', artiNama: 'Suku Quraisy' },
-  { id: 'al-maun', nomor: 107, nama: "Al-Ma'un", namaArab: 'الْمَاعُونِ', jumlahAyat: 7, golongan: 'Makkiyah', artiNama: 'Barang-Barang yang Berguna' },
-  { id: 'al-kautsar', nomor: 108, nama: 'Al-Kautsar', namaArab: 'الْكَوْثَرِ', jumlahAyat: 3, golongan: 'Makkiyah', artiNama: 'Nikmat yang Berlimpah' },
-  { id: 'al-kafirun', nomor: 109, nama: 'Al-Kafirun', namaArab: 'الْكَافِرُونَ', jumlahAyat: 6, golongan: 'Makkiyah', artiNama: 'Orang-Orang Kafir' },
-  { id: 'an-nasr', nomor: 110, nama: 'An-Nasr', namaArab: 'النَّصْرِ', jumlahAyat: 3, golongan: 'Madaniyah', artiNama: 'Pertolongan' },
-  { id: 'al-lahab', nomor: 111, nama: 'Al-Lahab', namaArab: 'الْمَسَدِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Gejolak Api' },
-  { id: 'al-ikhlas', nomor: 112, nama: 'Al-Ikhlas', namaArab: 'الْإِخْلَاصِ', jumlahAyat: 4, golongan: 'Makkiyah', artiNama: 'Memurnikan Keesaan Allah' },
-  { id: 'al-falaq', nomor: 113, nama: 'Al-Falaq', namaArab: 'الْفَلَقِ', jumlahAyat: 5, golongan: 'Makkiyah', artiNama: 'Waktu Subuh' },
-  { id: 'an-nas', nomor: 114, nama: 'An-Nas', namaArab: 'النَّاسِ', jumlahAyat: 6, golongan: 'Makkiyah', artiNama: 'Manusia' },
-];
 
 /* ============================================================================
    1. Utilitas Dasar
@@ -196,11 +153,12 @@ const AppState = {
   ayatTerakhir: persisted.ayatTerakhir,
   mode: persisted.mode, // 'susun' | 'baca' | 'potongan' | 'uji'
   filter: 'semua', // 'semua' | 'belum' | 'ulang' | 'hafal'
-  activeView: 'latihan', // 'latihan' | 'daftar'
+  activeView: 'rak', // 'rak' | 'latihan' | 'daftar'
   showTranslation: persisted.showTranslation,
   arabicSize: persisted.arabicSize,
   arabicFont: persisted.arabicFont,
   tajwidColors: persisted.tajwidColors,
+  modeLengkap: persisted.modeLengkap,
   theme: persisted.theme,
   soundMuted: persisted.soundMuted,
   surahSort: persisted.surahSort || 'ramah-anak', // 'mushaf' | 'ramah-anak'
@@ -216,7 +174,7 @@ const AppState = {
     lives: MAX_LIVES,
     status: 'playing', // 'playing' | 'won' | 'failed'
     options: [], // Array<{ id: string, arab: string, isDistractor: boolean, used: boolean }>
-    feedbackText: 'Ketuk potongan kata pertama yang tepat di bawah ini.',
+    feedbackText: 'Ketuk kata pertama.',
     feedbackType: 'neutral', // 'neutral' | 'correct' | 'wrong' | 'complete'
     wrongOptionId: null,
   },
@@ -232,14 +190,14 @@ const AppState = {
 function persistState() {
   const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
-  if (surah && ayah) {
+  if (surah && ayah && !sesi) {
     AppState.ayatTerakhir = {
       surahId: surah.id,
       nomor: ayah.nomor,
       index: AppState.activeAyahIndex,
     };
   }
-  saveProgressState(sesi ? { ...AppState, mode: sesi.modeSemula } : AppState);
+  saveProgressState(sesi ? { ...AppState, ...sesi.semula } : AppState);
 }
 
 function getCurrentSurah() {
@@ -406,7 +364,7 @@ function prepareSusunForCurrentAyah() {
     lives: MAX_LIVES,
     status: 'playing',
     options: buildOptionsForAyah(surah, ayah),
-    feedbackText: 'Ketuk potongan kata pertama yang tepat di bawah ini.',
+    feedbackText: 'Ketuk kata pertama.',
     feedbackType: 'neutral',
     wrongOptionId: null,
   };
@@ -457,7 +415,7 @@ function handleGameOptionTap(optionId) {
       }
     } else {
       AppState.game.feedbackType = 'correct';
-      AppState.game.feedbackText = `Tepat! +${POINTS_PER_WORD} poin. Pilih potongan kata berikutnya.`;
+      AppState.game.feedbackText = `Tepat! +${POINTS_PER_WORD} poin. Ketuk kata berikutnya.`;
       persistState();
       SFX.playCorrect();
     }
@@ -471,13 +429,13 @@ function handleGameOptionTap(optionId) {
     if (AppState.game.lives <= 0) {
       AppState.game.status = 'failed';
       AppState.game.feedbackText =
-        "Nyawa habis. Coba susun ulang ayat ini atau lihat ayat penuh untuk muraja'ah.";
+        'Tidak apa-apa! Baca ayatnya dulu, lalu coba lagi.';
       const currentProgress = getAyahProgress(surah.id, ayah.nomor);
       if (currentProgress.status !== 'hafal') {
         setAyahProgress(surah.id, ayah.nomor, { status: 'ulang' });
       }
     } else {
-      AppState.game.feedbackText = `Kurang tepat — coba potongan lainnya. Sisa nyawa: ${AppState.game.lives}.`;
+      AppState.game.feedbackText = `Belum tepat. Coba kata yang lain, ya!`;
     }
   }
 
@@ -533,21 +491,15 @@ const dom = {
   btnRetryLoad: document.getElementById('btn-retry-load'),
   workspace: document.getElementById('workspace'),
 
-  btnOpenSurahPicker: document.getElementById('btn-open-surah-picker'),
-  navLinks: document.querySelectorAll('.nav-link'),
+  navLinks: document.querySelectorAll('button[data-view]'),
   btnMuteToggle: document.getElementById('btn-mute-toggle'),
   iconSoundOn: document.getElementById('icon-sound-on'),
   iconSoundOff: document.getElementById('icon-sound-off'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
-  btnThemeHeader: document.getElementById('btn-theme-header'),
-  themeHeaderLabel: document.getElementById('theme-header-label'),
 
   surahTitle: document.getElementById('surah-title'),
   surahMeta: document.getElementById('surah-meta'),
   surahArabicName: document.getElementById('surah-arabic-name'),
-  scoreSummary: document.getElementById('score-summary'),
-  levelsSummary: document.getElementById('levels-summary'),
-  lastAyahSummary: document.getElementById('last-ayah-summary'),
   progressSummary: document.getElementById('progress-summary'),
   progressBar: document.getElementById('progress-bar'),
   progressFill: document.getElementById('progress-fill'),
@@ -591,6 +543,7 @@ const dom = {
   ayahTranslation: document.getElementById('ayah-translation'),
   ayahNote: document.getElementById('ayah-note'),
 
+  assessmentRow: document.querySelector('.assessment-row'),
   btnMarkUlang: document.getElementById('btn-mark-ulang'),
   btnMarkHafal: document.getElementById('btn-mark-hafal'),
   btnPrevAyah: document.getElementById('btn-prev-ayah'),
@@ -603,6 +556,8 @@ const dom = {
 
   sizeButtons: document.querySelectorAll('.size-btn[data-size]'),
   fontButtons: document.querySelectorAll('.font-btn'),
+  latihanButtons: document.querySelectorAll('.latihan-btn'),
+  surahSortButtons: document.querySelectorAll('.surah-sort-btn'),
   tajwidButtons: document.querySelectorAll('.tajwid-btn'),
   tajwidLegendList: document.getElementById('tajwid-legend-list'),
   btnThemePanel: document.getElementById('btn-theme-panel'),
@@ -641,11 +596,12 @@ const dom = {
   iosInstallModal: document.getElementById('ios-install-modal'),
   btnCloseIosModal: document.getElementById('btn-close-ios-modal'),
 
-  // Modal Pilih Surat Juz 30
-  surahModal: document.getElementById('surah-modal'),
-  btnCloseSurahModal: document.getElementById('btn-close-surah-modal'),
-  surahSortButtons: document.querySelectorAll('.surah-sort-btn'),
-  surahPickerList: document.getElementById('surah-picker-list'),
+  // Rak "Mushaf Saya"
+  rakInfo: document.getElementById('rak-info'),
+  rakBuku: document.getElementById('rak-buku'),
+  btnLanjut: document.getElementById('btn-lanjut'),
+  lanjutAjakan: document.getElementById('lanjut-ajakan'),
+  lanjutSurah: document.getElementById('lanjut-surah'),
 
   // Modal Selebrasi Selesai Surah
   celebrationModal: document.getElementById('celebration-modal'),
@@ -688,7 +644,6 @@ function applyPreferencesToDOM() {
   if (dom.themeColorMeta) {
     dom.themeColorMeta.setAttribute('content', isDark ? '#0F1614' : '#0F6B52');
   }
-  dom.themeHeaderLabel.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
   dom.btnThemePanel.textContent = isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
 
   dom.sizeButtons.forEach((btn) => {
@@ -699,6 +654,19 @@ function applyPreferencesToDOM() {
 
   dom.fontButtons.forEach((btn) => {
     const active = btn.dataset.font === AppState.arabicFont;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  dom.html.dataset.latihan = AppState.modeLengkap ? 'lengkap' : 'sederhana';
+  dom.latihanButtons.forEach((btn) => {
+    const active = (btn.dataset.lengkap === 'ya') === AppState.modeLengkap;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  dom.surahSortButtons.forEach((btn) => {
+    const active = btn.dataset.sort === AppState.surahSort;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -743,120 +711,47 @@ function renderSurahSelector() {
 
 // Cincin progres hafalan (dekoratif; angkanya sudah ditulis di baris meta).
 // Memakai atribut SVG, bukan style inline, agar lolos CSP `style-src 'self'`.
-function createProgressRing(ratio) {
-  const percent = Math.round(Math.min(Math.max(ratio, 0), 1) * 100);
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'progress-ring');
-  svg.setAttribute('viewBox', '0 0 44 44');
-  svg.setAttribute('aria-hidden', 'true');
-
-  const addCircle = (className) => {
-    const circle = document.createElementNS(NS, 'circle');
-    circle.setAttribute('class', className);
-    circle.setAttribute('cx', '22');
-    circle.setAttribute('cy', '22');
-    circle.setAttribute('r', '20');
-    circle.setAttribute('pathLength', '100');
-    svg.appendChild(circle);
-    return circle;
-  };
-
-  addCircle('progress-ring-track');
-  if (percent > 0) {
-    addCircle('progress-ring-value').setAttribute('stroke-dasharray', `${percent} 100`);
-  }
-  return svg;
-}
-
-function renderSurahModalList() {
-  if (!dom.surahPickerList) return;
-
-  dom.surahSortButtons.forEach((btn) => {
-    const active = btn.dataset.sort === AppState.surahSort;
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-selected', String(active));
-  });
-
-  const sortedCatalog = [...JUZ30_CATALOG].sort((a, b) =>
-    AppState.surahSort === 'ramah-anak' ? b.nomor - a.nomor : a.nomor - b.nomor
+/* Rak "Mushaf Saya": layar awal */
+function ayatTertulis(surahId, nomor) {
+  return (
+    AppState.levelSelesai.includes(makeLevelKey(surahId, nomor)) ||
+    getAyahProgress(surahId, nomor).status === 'hafal'
   );
-
-  dom.surahPickerList.innerHTML = '';
-
-  sortedCatalog.forEach((item) => {
-    const loadedSurah = AppState.dataset?.byId?.get(item.id) || null;
-    if (!loadedSurah) return;
-
-    const isCurrent = item.id === AppState.activeSurahId;
-    const hafalCount = getSurahHafalCount(loadedSurah);
-    const isDone = hafalCount >= item.jumlahAyat;
-
-    const rowBtn = document.createElement('button');
-    rowBtn.type = 'button';
-    rowBtn.className = 'surah-item';
-    rowBtn.setAttribute('role', 'listitem');
-    if (isCurrent) rowBtn.classList.add('is-active');
-    if (isDone) rowBtn.classList.add('is-completed');
-
-    const left = document.createElement('div');
-    left.className = 'surah-item-left';
-
-    const numBox = document.createElement('span');
-    numBox.className = 'surah-item-num tabular-nums';
-    numBox.textContent = String(item.nomor);
-    numBox.prepend(createProgressRing(hafalCount / item.jumlahAyat));
-
-    const textCol = document.createElement('div');
-    textCol.className = 'surah-item-text';
-
-    const latinName = document.createElement('span');
-    latinName.className = 'surah-item-latin';
-    latinName.textContent = item.nama;
-
-    const metaLine = document.createElement('span');
-    metaLine.className = 'surah-item-meta tabular-nums';
-    if (isDone) {
-      metaLine.textContent = `${item.jumlahAyat} Ayat · Selesai ✓`;
-      metaLine.classList.add('is-done');
-    } else if (hafalCount > 0) {
-      metaLine.textContent = `${item.jumlahAyat} Ayat · ${hafalCount}/${item.jumlahAyat} hafal`;
-    } else {
-      metaLine.textContent = `${item.jumlahAyat} Ayat · ${item.artiNama}`;
-    }
-
-    textCol.append(latinName, metaLine);
-    left.append(numBox, textCol);
-
-    const arabSpan = document.createElement('span');
-    arabSpan.className = 'surah-item-arab';
-    arabSpan.setAttribute('lang', 'ar');
-    arabSpan.setAttribute('dir', 'rtl');
-    arabSpan.textContent = item.namaArab;
-
-    rowBtn.append(left, arabSpan);
-
-    rowBtn.addEventListener('click', () => {
-      SFX.playTap();
-      selectSurah(item.id);
-      closeSurahModal();
-    });
-
-    dom.surahPickerList.appendChild(rowBtn);
-  });
 }
 
-function openSurahModal() {
-  if (!dom.surahModal) return;
-  renderSurahModalList();
-  dom.surahModal.hidden = false;
-  dom.btnCloseSurahModal?.focus();
+/** Surah yang ditawarkan tombol besar: yang terakhir dibuka, atau berikutnya bila sudah penuh. */
+function surahLanjut() {
+  const aktif = getCurrentSurah();
+  const belumPenuh = (s) => jumlahTertulis(s, ayatTertulis) < s.ayat.length;
+  if (belumPenuh(aktif)) return aktif;
+  const urut = getOrderedPlayableSurahs();
+  const posisi = urut.indexOf(aktif);
+  return [...urut.slice(posisi + 1), ...urut.slice(0, posisi)].find(belumPenuh) || aktif;
 }
 
-function closeSurahModal() {
-  if (!dom.surahModal) return;
-  dom.surahModal.hidden = true;
-  dom.btnOpenSurahPicker?.focus();
+function indexUntukDibuka(surah) {
+  const mulai = surah.id === AppState.activeSurahId ? AppState.activeAyahIndex : 0;
+  return indexLanjut(surah, ayatTertulis, mulai);
+}
+
+function bukaSurah(surah) {
+  SFX.playTap();
+  ringkasanSesi = '';
+  selectSurah(surah.id, indexUntukDibuka(surah));
+  setActiveView('latihan');
+}
+
+function renderRakMushaf() {
+  if (!AppState.dataset) return;
+  const surahs = getOrderedPlayableSurahs();
+  const penuh = surahs.filter((s) => jumlahTertulis(s, ayatTertulis) === s.ayat.length).length;
+  const lanjut = surahLanjut();
+  const pernahMulai = AppState.levelSelesai.length > 0 || Object.keys(AppState.progress).length > 0;
+
+  dom.rakInfo.textContent = `★ ${penuh} dari ${surahs.length} surah`;
+  dom.lanjutAjakan.textContent = pernahMulai ? 'Lanjutkan' : 'Mulai dari sini';
+  dom.lanjutSurah.textContent = `${lanjut.nama} · Ayat ${lanjut.ayat[indexUntukDibuka(lanjut)].nomor}`;
+  renderRak(dom.rakBuku, { surahs, tertulis: ayatTertulis, saatDipilih: bukaSurah });
 }
 
 function openCelebrationModal(surah) {
@@ -894,22 +789,15 @@ function renderSurahProgress() {
   dom.surahArabicName.textContent = `سُورَةُ ${surah.namaArab}`;
 
   let hafalCount = 0;
-  let levelsDoneInSurah = 0;
   for (const item of surah.ayat) {
     if (getAyahProgress(surah.id, item.nomor).status === 'hafal') {
       hafalCount += 1;
-    }
-    if (AppState.levelSelesai.includes(makeLevelKey(surah.id, item.nomor))) {
-      levelsDoneInSurah += 1;
     }
   }
 
   const total = surah.ayat.length;
   const pct = total > 0 ? Math.round((hafalCount / total) * 100) : 0;
 
-  dom.scoreSummary.textContent = `Skor: ${AppState.skor}`;
-  dom.levelsSummary.textContent = `Level selesai: ${levelsDoneInSurah} / ${total}`;
-  dom.lastAyahSummary.textContent = `Terakhir: Ayat ${AppState.ayatTerakhir?.nomor || ayah.nomor}`;
   dom.progressSummary.textContent = `${hafalCount} / ${total} hafal (${pct}%)`;
   dom.progressBar.setAttribute('aria-valuemax', String(total));
   dom.progressBar.setAttribute('aria-valuenow', String(hafalCount));
@@ -1017,6 +905,7 @@ function renderSusunGameplay(surah, ayah) {
     AppState.game;
   const totalChunks = ayah.potongan.length;
   dom.susunStage.dataset.status = status;
+  dom.btnRestartLevel.hidden = placedCount === 0 && lives === MAX_LIVES;
 
   // Indikator Nyawa / Hati
   dom.livesIndicator.hidden = false;
@@ -1103,14 +992,14 @@ function renderSusunGameplay(surah, ayah) {
 
   if (status === 'failed') {
     dom.btnGameRetry.textContent = 'Coba Lagi';
-    dom.btnGamePeek.textContent = 'Lihat Ayat Penuh';
+    dom.btnGamePeek.textContent = 'Baca Ayat';
     dom.btnGamePeek.disabled = false;
   } else if (status === 'won') {
     const hasNext = AppState.activeAyahIndex < surah.ayat.length - 1;
-    dom.btnGameRetry.textContent = 'Ulangi Susun';
+    dom.btnGameRetry.textContent = 'Ulangi';
     dom.btnGamePeek.textContent = hasNext
-      ? 'Lanjut Ayat Berikutnya'
-      : 'Lihat Pencapaian';
+      ? 'Lanjut'
+      : 'Selesai';
     dom.btnGamePeek.disabled = false;
   }
 }
@@ -1207,10 +1096,8 @@ function renderChunksAndHint(ayah) {
 
 /* Halaman mushaf di mode Susun: ayat yang selesai disusun "ditulis" di sini. */
 function renderHalaman(surah) {
-  const tertulis = (nomor) =>
-    AppState.levelSelesai.includes(makeLevelKey(surah.id, nomor)) ||
-    getAyahProgress(surah.id, nomor).status === 'hafal';
-  const jumlah = surah.ayat.filter((a) => tertulis(a.nomor)).length;
+  const tertulis = (nomor) => ayatTertulis(surah.id, nomor);
+  const jumlah = jumlahTertulis(surah, ayatTertulis);
   const penuh = jumlah === surah.ayat.length;
 
   dom.halamanJudul.textContent = dom.surahArabicName.textContent;
@@ -1219,8 +1106,8 @@ function renderHalaman(surah) {
   dom.halamanBismillah.textContent = surah.bismillah || '';
   dom.halaman.classList.toggle('is-penuh', penuh);
   dom.halamanInfo.textContent = penuh
-    ? `${surah.nama} selesai ditulis ✓ · Skor ${AppState.skor}`
-    : `${surah.nama} · ${jumlah}/${surah.ayat.length} ayat · Skor ${AppState.skor}`;
+    ? `${surah.nama} selesai ditulis · ★ ${AppState.skor}`
+    : `${surah.nama} · ${jumlah}/${surah.ayat.length} ayat · ★ ${AppState.skor}`;
 
   renderIsiHalaman(dom.halamanIsi, {
     surah,
@@ -1240,7 +1127,7 @@ function renderAyahCard() {
   const progress = getAyahProgress(surah.id, ayah.nomor);
   const isSusunMode = AppState.mode === 'susun';
 
-  dom.ayahPosition.textContent = `Ayat ${ayah.nomor} dari ${surah.ayat.length}`;
+  dom.ayahPosition.textContent = `Ayat ${ayah.nomor}/${surah.ayat.length}`;
 
   dom.ayahStatusText.classList.remove('is-hafal', 'is-ulang');
   if (progress.status === 'hafal') {
@@ -1250,11 +1137,13 @@ function renderAyahCard() {
     dom.ayahStatusText.textContent = 'Perlu diulang';
     dom.ayahStatusText.classList.add('is-ulang');
   } else {
-    dom.ayahStatusText.textContent = 'Belum ditandai';
+    dom.ayahStatusText.textContent = '';
   }
 
   dom.repeatLabel.textContent = `Ulangi ×${progress.repeats}`;
-  dom.btnRepeat.hidden = isSusunMode;
+  dom.btnRepeat.hidden = isSusunMode || !AppState.modeLengkap;
+  // Di mode Susun, status hafal ditandai otomatis oleh permainan.
+  dom.assessmentRow.hidden = isSusunMode;
   dom.livesIndicator.hidden = !isSusunMode;
 
   // Di mode Susun, basmalah sudah ada di halaman mushaf.
@@ -1268,6 +1157,8 @@ function renderAyahCard() {
     const active = btn.dataset.mode === AppState.mode;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-selected', String(active));
+    const dasar = btn.dataset.mode === 'susun' || btn.dataset.mode === 'baca';
+    btn.hidden = !dasar && !AppState.modeLengkap;
   });
 
   // Tampilkan panggung sesuai mode aktif
@@ -1361,9 +1252,7 @@ function renderAyahGrid() {
     tile.addEventListener('click', () => {
       SFX.playTap();
       goToAyah(index);
-      if (window.matchMedia('(max-width: 960px)').matches) {
-        setActiveView('latihan');
-      }
+      setActiveView('latihan');
     });
 
     dom.ayahGrid.appendChild(tile);
@@ -1395,8 +1284,8 @@ function renderBackupReminder({ allowShow = false } = {}) {
 
   const pernahEkspor = Boolean(AppState.terakhirEkspor);
   dom.backupReminderTitle.textContent = pernahEkspor
-    ? 'Sudah 7 hari sejak cadangan terakhir'
-    : 'Progres hafalanmu belum dicadangkan';
+    ? 'Untuk orang tua: sudah 7 hari belum dicadangkan'
+    : 'Untuk orang tua: simpan cadangan progres';
   dom.backupReminderText.textContent = pernahEkspor
     ? 'Simpan cadangan agar progres hafalan tidak hilang.'
     : 'Simpan cadangan agar progres di perangkat ini aman.';
@@ -1425,8 +1314,6 @@ let ringkasanSesi = '';
 function renderKartuMurajaah() {
   if (!dom.kartuMurajaah || !AppState.dataset) return;
   const jumlah = sesi ? 0 : antreanHariIni(AppState.progress, AppState.dataset.surah).length;
-  const jangkar = document.querySelector('.ayah-card');
-  const sebelum = jangkar.getBoundingClientRect().top;
 
   dom.kartuMurajaah.hidden = Boolean(sesi) || (jumlah === 0 && !ringkasanSesi);
   dom.btnMulaiMurajaah.hidden = jumlah === 0;
@@ -1438,17 +1325,16 @@ function renderKartuMurajaah() {
         : '';
   dom.kartuMurajaahJumlah.textContent = [ringkasanSesi, menunggu].filter(Boolean).join(' ');
 
-  // Kartu muncul/hilang di atas ayat: geser balik agar tombol tidak pindah di bawah jari.
-  const selisih = jangkar.getBoundingClientRect().top - sebelum;
-  if (selisih && window.scrollY > 0) window.scrollBy({ top: selisih, behavior: 'instant' });
 }
 
 // Mengakhiri sesi (selesai, keluar, atau pindah) dan memulihkan mode latihan semula.
-function akhiriSesi() {
-  const { modeSemula } = sesi;
+/** @param pulihkan kembali ke surah, ayat, dan mode sebelum sesi */
+function akhiriSesi({ pulihkan = true } = {}) {
+  const { semula } = sesi;
   sesi = null;
   AppState.isUjiRevealed = false;
-  if (AppState.mode === 'uji') AppState.mode = modeSemula;
+  if (pulihkan) Object.assign(AppState, semula);
+  else if (AppState.mode === 'uji') AppState.mode = semula.mode;
   if (AppState.mode === 'susun') prepareSusunForCurrentAyah();
   else if (AppState.mode === 'potongan') prepareClozeForCurrentAyah(false);
   persistState();
@@ -1463,7 +1349,7 @@ function renderBarSesi() {
       AppState.activeAyahIndex !== item.index;
     // Pengguna berpindah sendiri: sesi berakhir, jawaban yang sudah ada tetap tersimpan.
     if (pindah) {
-      akhiriSesi();
+      akhiriSesi({ pulihkan: false });
       queueMicrotask(renderAll);
     }
   }
@@ -1495,7 +1381,14 @@ function mulaiSesi() {
   if (!antrean.length) return;
   SFX.playTap();
   ringkasanSesi = '';
-  sesi = { antrean, posisi: 0, ingat: 0, modeSemula: AppState.mode, surahTuntas: null };
+  const { mode, activeSurahId, activeAyahIndex, ayatTerakhir } = AppState;
+  sesi = {
+    antrean,
+    posisi: 0,
+    ingat: 0,
+    semula: { mode, activeSurahId, activeAyahIndex, ayatTerakhir },
+    surahTuntas: null,
+  };
   tampilkanItemSesi();
 }
 
@@ -1503,11 +1396,15 @@ function selesaikanSesi() {
   const { ingat, antrean, surahTuntas } = sesi;
   ringkasanSesi = `Selesai! ${ingat} dari ${antrean.length} ayat diingat.`;
   akhiriSesi();
+  renderSurahSelector();
   renderAll();
-  window.scrollTo({ top: 0 });
+  setActiveView('rak');
   SFX.playCelebration();
   // Cek ulang: ayat lain di surah ini bisa saja dijawab "Lupa" setelahnya.
-  if (surahTuntas && isSurahCompleted(surahTuntas)) openCelebrationModal(surahTuntas);
+  if (surahTuntas && isSurahCompleted(surahTuntas)) {
+    selectSurah(surahTuntas.id);
+    openCelebrationModal(surahTuntas);
+  }
 }
 
 function jawabSesi(ingat) {
@@ -1530,25 +1427,36 @@ function jawabSesi(ingat) {
   else tampilkanItemSesi();
 }
 
-function setActiveView(viewName) {
+function setActiveView(viewName, { catatRiwayat = true } = {}) {
+  if (viewName !== AppState.activeView) window.scrollTo({ top: 0, behavior: 'instant' });
   AppState.activeView = viewName;
-  dom.workspace.dataset.activeView = viewName;
+  document.body.dataset.view = viewName;
+  if (catatRiwayat) catatTampilan(viewName);
 
   dom.navLinks.forEach((link) => {
-    const active = link.dataset.view === viewName;
-    link.classList.toggle('is-active', active);
-    if (active) {
-      link.setAttribute('aria-current', 'page');
-    } else {
-      link.removeAttribute('aria-current');
-    }
+    if (link.dataset.view === viewName) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
+
+  if (viewName === 'rak') {
+    renderRakMushaf();
+    renderKartuMurajaah();
+  } else if (viewName === 'latihan') {
+    gulirKeAyatAktif(dom.halamanGulir); // posisi baru bisa dihitung setelah tampil
+  }
+}
+
+/** Tombol Kembali di HP membawa ke rak, bukan menutup aplikasi. Cukup satu entri riwayat. */
+function catatTampilan(view) {
+  if (window.history.state?.view) window.history.replaceState({ view }, '');
+  else if (view !== 'rak') window.history.pushState({ view }, '');
 }
 
 function renderAll() {
   applyPreferencesToDOM();
   renderBackupReminder();
   renderKartuMurajaah();
+  renderRakMushaf();
   renderSurahProgress();
   renderAyahCard();
   renderAyahGrid();
@@ -1615,11 +1523,11 @@ function handleChunkTap(index) {
   if (ayah) renderChunksAndHint(ayah);
 }
 
-function selectSurah(surahId) {
+function selectSurah(surahId, ayahIndex = 0) {
   if (!AppState.dataset?.byId?.has(surahId)) return;
 
   AppState.activeSurahId = surahId;
-  AppState.activeAyahIndex = 0;
+  AppState.activeAyahIndex = ayahIndex;
   AppState.filter = 'semua';
   AppState.selectedChunkIndex = null;
   AppState.isUjiRevealed = false;
@@ -1712,6 +1620,7 @@ async function handleImportFileSelected(event) {
     AppState.arabicSize = restored.arabicSize;
     AppState.arabicFont = restored.arabicFont;
     AppState.tajwidColors = restored.tajwidColors;
+    AppState.modeLengkap = restored.modeLengkap;
     AppState.theme = restored.theme;
     AppState.soundMuted = restored.soundMuted;
     AppState.surahSort = restored.surahSort || 'ramah-anak';
@@ -1799,33 +1708,27 @@ function cegahKetukanGandaSalahSasaran() {
 function bindEvents() {
   cegahKetukanGandaSalahSasaran();
 
-  // Tombol Pilih Surat di pojok kiri atas header
-  dom.btnOpenSurahPicker?.addEventListener('click', () => {
-    SFX.playTap();
-    openSurahModal();
-  });
+  // Rak "Mushaf Saya"
+  dom.btnLanjut.addEventListener('click', () => bukaSurah(surahLanjut()));
 
-  dom.btnCloseSurahModal?.addEventListener('click', () => {
-    SFX.playTap();
-    closeSurahModal();
-  });
-
-  dom.surahModal?.addEventListener('click', (event) => {
-    if (event.target === dom.surahModal) {
-      closeSurahModal();
-    }
-  });
-
-  // Tab pengurutan daftar surah (Sesuai Mushaf vs Paling Pendek / Ramah Anak)
   dom.surahSortButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const nextSort = btn.dataset.sort;
-      if (nextSort !== 'mushaf' && nextSort !== 'ramah-anak') return;
       SFX.playTap();
-      AppState.surahSort = nextSort;
+      AppState.surahSort = btn.dataset.sort;
       persistState();
+      applyPreferencesToDOM();
       renderSurahSelector();
-      renderSurahModalList();
+    });
+  });
+
+  // Pilihan latihan: Sederhana (Susun, Baca) atau Lengkap (+ Sembunyi, Uji)
+  dom.latihanButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      AppState.modeLengkap = btn.dataset.lengkap === 'ya';
+      applyPreferencesToDOM();
+      const tersembunyi = AppState.mode === 'potongan' || AppState.mode === 'uji';
+      setPracticeMode(!AppState.modeLengkap && tersembunyi ? 'susun' : AppState.mode);
     });
   });
 
@@ -1835,9 +1738,7 @@ function bindEvents() {
     const surah = getCurrentSurah();
     const nextSurah = surah ? getNextPlayableSurah(surah.id) : null;
     closeCelebrationModal();
-    if (nextSurah) {
-      selectSurah(nextSurah.id);
-    }
+    if (nextSurah) bukaSurah(nextSurah);
   });
 
   dom.btnCelebrationRepeat?.addEventListener('click', () => {
@@ -1848,11 +1749,13 @@ function bindEvents() {
     prepareSusunForCurrentAyah();
     persistState();
     renderAll();
+    setActiveView('latihan');
   });
 
   dom.btnCelebrationClose?.addEventListener('click', () => {
     SFX.playTap();
     closeCelebrationModal();
+    setActiveView('rak');
   });
 
   dom.celebrationModal?.addEventListener('click', (event) => {
@@ -1864,16 +1767,30 @@ function bindEvents() {
   // Tombol Mute / Unmute SFX di pojok kanan atas
   dom.btnMuteToggle?.addEventListener('click', toggleMute);
 
-  // Navigasi tampilan (Latihan / Daftar Ayat)
+  // Navigasi tampilan. Mengetuk Pengaturan sekali lagi kembali ke tampilan sebelumnya.
+  let sebelumPengaturan = 'rak';
   dom.navLinks.forEach((link) => {
     link.addEventListener('click', () => {
       SFX.playTap();
-      const targetView = link.dataset.view;
-      setActiveView(targetView);
-      if (targetView === 'daftar' && !window.matchMedia('(max-width: 960px)').matches) {
-        document.getElementById('side-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const tujuan = link.dataset.view;
+      if (tujuan === 'daftar' && AppState.activeView === 'daftar') {
+        setActiveView(sebelumPengaturan);
+        return;
       }
+      if (tujuan === 'daftar') sebelumPengaturan = AppState.activeView;
+      setActiveView(tujuan);
     });
+  });
+
+  window.addEventListener('popstate', (event) => {
+    if (!AppState.dataset) return;
+    closeCelebrationModal();
+    if (sesi) {
+      akhiriSesi();
+      renderSurahSelector();
+      renderAll();
+    }
+    setActiveView(event.state?.view || 'rak', { catatRiwayat: false });
   });
 
   // Pemilih mode latihan
@@ -2012,7 +1929,6 @@ function bindEvents() {
   });
 
   // Tema terang / gelap
-  dom.btnThemeHeader.addEventListener('click', toggleTheme);
   dom.btnThemePanel.addEventListener('click', toggleTheme);
 
   // Reset progres surah ini
@@ -2069,7 +1985,9 @@ function bindEvents() {
   dom.btnSesiKeluar.addEventListener('click', () => {
     SFX.playTap();
     akhiriSesi();
+    renderSurahSelector();
     renderAll();
+    setActiveView('rak');
   });
   dom.btnSesiLupa.addEventListener('click', () => jawabSesi(false));
   dom.btnSesiIngat.addEventListener('click', () => jawabSesi(true));
@@ -2100,10 +2018,6 @@ function bindEvents() {
   // Pintasan papan ketik
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      if (dom.surahModal && !dom.surahModal.hidden) {
-        closeSurahModal();
-        return;
-      }
       if (dom.celebrationModal && !dom.celebrationModal.hidden) {
         closeCelebrationModal();
         return;
@@ -2111,14 +2025,13 @@ function bindEvents() {
     }
 
     // Selama sesi muraja'ah, pintasan papan ketik dimatikan agar tidak mengubah status/ayat.
-    if (sesi) return;
+    if (sesi || AppState.activeView !== 'latihan') return;
 
     if (
       event.target instanceof HTMLSelectElement ||
       event.target instanceof HTMLInputElement ||
       event.target instanceof HTMLTextAreaElement ||
       !dom.iosInstallModal.hidden ||
-      (dom.surahModal && !dom.surahModal.hidden) ||
       (dom.celebrationModal && !dom.celebrationModal.hidden)
     ) {
       return;
@@ -2223,19 +2136,7 @@ function initPWA() {
   let deferredPrompt = null;
 
   function syncInstallButton() {
-    if (isStandalone) {
-      dom.btnInstallPwa.hidden = true;
-      dom.btnThemeHeader.hidden = false;
-      return;
-    }
-
-    if (deferredPrompt || isIOS) {
-      dom.btnInstallPwa.hidden = false;
-      dom.btnThemeHeader.hidden = true;
-    } else {
-      dom.btnInstallPwa.hidden = true;
-      dom.btnThemeHeader.hidden = false;
-    }
+    dom.btnInstallPwa.hidden = isStandalone || !(deferredPrompt || isIOS);
   }
 
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -2247,7 +2148,6 @@ function initPWA() {
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     dom.btnInstallPwa.hidden = true;
-    dom.btnThemeHeader.hidden = false;
   });
 
   dom.btnInstallPwa.addEventListener('click', async () => {
@@ -2257,7 +2157,6 @@ function initPWA() {
       if (outcome === 'accepted') {
         deferredPrompt = null;
         dom.btnInstallPwa.hidden = true;
-        dom.btnThemeHeader.hidden = false;
       }
       return;
     }
@@ -2315,15 +2214,12 @@ async function initializeDataset(forceRefresh = false) {
 
     persistState();
     renderSurahSelector();
-    setActiveView('latihan');
     renderAll();
+    setActiveView('rak');
     renderBackupReminder({ allowShow: true });
-    renderKartuMurajaah();
 
     dom.statusScreen.hidden = true;
     dom.workspace.hidden = false;
-    // Posisi baru bisa dihitung setelah area latihan tampil dan font Arab termuat.
-    gulirKeAyatAktif(dom.halamanGulir);
     document.fonts?.ready.then(() => gulirKeAyatAktif(dom.halamanGulir));
   } catch (error) {
     dom.statusMessage.textContent =

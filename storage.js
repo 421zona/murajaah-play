@@ -13,10 +13,10 @@ export const BACKUP_REMINDER_INTERVAL_MS = BACKUP_REMINDER_DAYS * DAY_MS;
 
 export function createDefaultPersistedState() {
   return {
-    activeSurahId: 'an-naba',
+    activeSurahId: 'an-nas',
     activeAyahIndex: 0,
     ayatTerakhir: {
-      surahId: 'an-naba',
+      surahId: 'an-nas',
       nomor: 1,
       index: 0,
     },
@@ -24,6 +24,7 @@ export function createDefaultPersistedState() {
     showTranslation: true,
     arabicSize: 'md', // 'sm' | 'md' | 'lg'
     arabicFont: 'mushaf', // 'mushaf' | 'jelas'
+    modeLengkap: false, // tampilkan juga latihan Sembunyi & Uji
     tajwidColors: true, // warna hukum tajwid aktif
     theme: 'light', // 'light' | 'dark'
     soundMuted: false,
@@ -164,6 +165,11 @@ function sanitizeState(raw) {
         : base.showTranslation,
     arabicSize: validSizes.has(raw.arabicSize) ? raw.arabicSize : base.arabicSize,
     arabicFont: validFonts.has(raw.arabicFont) ? raw.arabicFont : base.arabicFont,
+    // Pengguna lama yang sedang memakai Sembunyi/Uji tetap melihat semua latihan.
+    modeLengkap:
+      typeof raw.modeLengkap === 'boolean'
+        ? raw.modeLengkap
+        : raw.mode === 'potongan' || raw.mode === 'uji',
     tajwidColors:
       typeof raw.tajwidColors === 'boolean' ? raw.tajwidColors : base.tajwidColors,
     theme: validThemes.has(raw.theme) ? raw.theme : base.theme,
@@ -217,6 +223,7 @@ export function saveProgressState(state) {
       showTranslation: state.showTranslation,
       arabicSize: state.arabicSize,
       arabicFont: state.arabicFont,
+      modeLengkap: state.modeLengkap,
       tajwidColors: state.tajwidColors,
       theme: state.theme,
       soundMuted: state.soundMuted,
@@ -260,6 +267,7 @@ export function exportProgressToFile(state) {
       showTranslation: clean.showTranslation,
       arabicSize: clean.arabicSize,
       arabicFont: clean.arabicFont,
+      modeLengkap: clean.modeLengkap,
       tajwidColors: clean.tajwidColors,
       theme: clean.theme,
       soundMuted: clean.soundMuted,
@@ -389,6 +397,9 @@ export function parseImportedProgress(jsonText) {
     mode: prefs.mode ?? parsed.mode,
     showTranslation: prefs.showTranslation ?? parsed.showTranslation,
     arabicSize: prefs.arabicSize ?? parsed.arabicSize,
+    arabicFont: prefs.arabicFont ?? parsed.arabicFont,
+    tajwidColors: prefs.tajwidColors ?? parsed.tajwidColors,
+    modeLengkap: prefs.modeLengkap ?? parsed.modeLengkap,
     theme: prefs.theme ?? parsed.theme,
     soundMuted: prefs.soundMuted ?? parsed.soundMuted,
     surahSort: prefs.surahSort ?? parsed.surahSort,

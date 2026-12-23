@@ -27,6 +27,10 @@ dibuka pertama kali.
 - **Muraja'ah hari ini**: ayat yang ditandai hafal dijadwalkan ulang setelah
   1, 3, 7, 14, lalu 30 hari; ayat yang lupa langsung masuk antrean. Sesi
   maksimal 10 ayat: baca dari ingatan, lihat, lalu jawab Lupa atau Ingat.
+- **Mushaf Saya**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
+  yang selesai, dengan satu tombol besar untuk melanjutkan.
+- **Tampilan ramah anak**: hanya latihan Susun dan Baca. Latihan Sembunyi dan Uji
+  bisa ditampilkan lewat Pengaturan → Pilihan Latihan → Lengkap.
 - **Halaman mushaf**: di mode Susun, ayat yang selesai disusun berpindah ke
   halaman bergaya mushaf, sehingga surah terisi ayat demi ayat.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
@@ -44,7 +48,7 @@ dibuka pertama kali.
 | Font Mushaf | LPMQ Isep Misbah (Kemenag) | Gratis untuk aplikasi Al-Qur'an |
 | Font Mudah dibaca | Noto Naskh Arabic (Google) | SIL Open Font License 1.1 |
 
-Atribusi juga ditampilkan di footer aplikasi. Teks lisensi pihak ketiga
+Atribusi juga ditampilkan di bagian bawah Pengaturan. Teks lisensi pihak ketiga
 lengkap ada di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Anotasi
 tajwid adalah alat bantu belajar, **bukan pengganti bimbingan guru**; koreksi
 bacaan tetap merujuk pada guru/tilawah.
