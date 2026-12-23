@@ -35,8 +35,21 @@ export const HIGHLIGHT_SUPPORTED =
   typeof Range === 'function';
 
 /**
+ * Awal rentang warna yang tidak membelah ligatur lam-alif. Bila rentang mulai
+ * di alif/alif madda yang langsung didahului lam (boleh berharakat), awalnya
+ * mundur ke lam itu; selain itu tidak berubah. Hanya untuk tampilan: anotasi
+ * hukumnya sendiri tetap di alif.
+ */
+function lamAlifStart(text, from) {
+  if (text[from] !== '\u0627' && text[from] !== '\u0622') return from;
+  const lam = /\u0644\p{M}*$/u.exec(text.slice(0, from));
+  return lam ? lam.index : from;
+}
+
+/**
  * Potong anotasi ke rentang teks [start, start + text.length) dan kembalikan
- * offset lokal {from, to} yang siap dijadikan Range.
+ * offset lokal {from, to} yang siap dijadikan Range. Ligatur lam-alif diwarnai
+ * utuh (lihat lamAlifStart).
  */
 export function clippedRuns(text, start, annotations) {
   if (typeof text !== 'string' || !text || !Array.isArray(annotations)) return [];
@@ -48,7 +61,7 @@ export function clippedRuns(text, start, annotations) {
     const s = Math.max(from, Number(item.start));
     const e = Math.min(to, Number(item.end));
     if (!(Number.isFinite(s) && Number.isFinite(e)) || e <= s) continue;
-    runs.push({ className: item.class, from: s - from, to: e - from });
+    runs.push({ className: item.class, from: lamAlifStart(text, s - from), to: e - from });
   }
   runs.sort((a, b) => a.from - b.from || b.to - a.to);
   return runs;

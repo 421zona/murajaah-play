@@ -511,6 +511,49 @@ test('huruf Arab di halaman mushaf punya ruang vertikal di semua ukuran', async 
   }
 });
 
+test('Al-Kafirun dengan tajwid menyala: lam-alif diwarnai utuh, dengan atau tanpa Highlight API', async (t) => {
+  const { surah: daftar } = JSON.parse(await readFile(join(ROOT, 'data/juz30-ramah-anak.json'), 'utf8'));
+  const { ayat } = daftar.find((s) => s.id === 'al-kafirun');
+  const state = {
+    mode: 'susun', activeSurahId: 'al-kafirun', tajwidColors: true,
+    levelSelesai: ayat.slice(1).map((a) => `al-kafirun:${a.nomor}`),
+  };
+  for (const arabicFont of ['mushaf', 'jelas']) {
+    const a = await buka(t, {}, { ...state, arabicFont });
+    await a.lanjut();
+    for (const width of [390, 320]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      const u = await a.page.evaluate(() => ({
+        mad: [...CSS.highlights.get('tj-madd-jaiz')]
+          .filter((r) => r.startContainer.parentElement.closest('#halaman-isi'))
+          .map((r) => r.toString()),
+        teks: [...document.querySelectorAll('.halaman-teks')].map((e) => [e.textContent, e.childNodes.length]),
+        luber: document.documentElement.scrollWidth - innerWidth,
+      }));
+      // Ayat 2-5 masing-masing punya satu lam-alif bermad; waw di ayat 3-5 tidak ikut.
+      assert.equal(u.mad.filter((m) => m === '\u0644\u064E\u0627\u0653').length, 4, JSON.stringify(u.mad));
+      assert.deepEqual(u.teks, ayat.slice(1).map((x) => [x.arab, 1]));
+      assert.ok(u.luber <= 0, `meluber di ${width}px`);
+    }
+  }
+  // Browser lama: satu span per potongan, kata tidak pernah dipecah.
+  const context = await browser.newContext({ viewport: { width: 320, height: 780 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  const galat = [];
+  page.on('pageerror', (e) => galat.push(e.message));
+  await page.addInitScript(([k, s]) => {
+    delete window.Highlight;
+    localStorage.setItem(k, JSON.stringify(s));
+  }, [KEY, { progress: {}, ...state }]);
+  await page.goto(url);
+  await page.click('#btn-lanjut');
+  const teks = await page.evaluate(() => [...document.querySelectorAll('.halaman-teks')]
+    .map((e) => [e.textContent, e.childNodes.length, e.querySelectorAll('.tj').length]));
+  assert.deepEqual(teks, ayat.slice(1).map((x) => [x.arab, 1, 1]));
+  assert.deepEqual(galat, []);
+});
+
 test('label baru muat di layar 320px dan mengikuti status', async (t) => {
   const a = await buka(t, { 1: LAMA }, { mode: 'baca', modeLengkap: true, levelSelesai: ['al-falaq:1'] });
   await a.page.setViewportSize({ width: 320, height: 780 });

@@ -96,6 +96,51 @@ test('clippedRuns memotong ke rentang teks dan mengabaikan kelas asing', () => {
   assert.deepEqual(clippedRuns(text, 10, [{ class: 'madd-jaiz', start: 15, end: 17 }]), []);
 });
 
+test('clippedRuns mewarnai ligatur lam-alif utuh tanpa menyeret huruf sebelumnya', () => {
+  const LAM = '\u0644', ALIF = '\u0627', ALIF_MADDA = '\u0622', WAW = '\u0648', BA = '\u0628';
+  const FATHA = '\u064E', SYADDAH = '\u0651', MADDA = '\u0653';
+  const LAA = LAM + FATHA + ALIF + MADDA;
+  const run = (text, start, end = text.length, offset = 0) => {
+    const [r, ...sisa] = clippedRuns(text, offset, [{ class: 'madd-jaiz', start: start + offset, end: end + offset }]);
+    assert.equal(sisa.length, 0);
+    return [r.from, r.to];
+  };
+  // Lam ikut, huruf sebelum lam (waw/spasi) tidak.
+  assert.deepEqual(run(LAA, 2), [0, 4]);
+  assert.deepEqual(run(WAW + FATHA + LAA, 4), [2, 6]);
+  assert.deepEqual(run(`${WAW}${FATHA} ${LAA}`, 5), [3, 7]);
+  // Harakat ganda di antaranya, tanpa harakat, alif madda, dan potongan di tengah ayat.
+  assert.deepEqual(run(WAW + LAM + SYADDAH + FATHA + ALIF + MADDA, 4), [1, 6]);
+  assert.deepEqual(run(LAM + ALIF, 1), [0, 2]);
+  assert.deepEqual(run(LAM + FATHA + ALIF_MADDA, 2), [0, 3]);
+  assert.deepEqual(run(WAW + FATHA + LAA, 4, 6, 10), [2, 6]);
+  // Tidak meluas: alif tanpa lam, lam terpisah spasi atau huruf, dan rentang yang tidak mulai di alif.
+  assert.deepEqual(run(ALIF + MADDA, 0), [0, 2]);
+  assert.deepEqual(run(BA + FATHA + ALIF + MADDA, 2), [2, 4]);
+  assert.deepEqual(run(`${LAM}${FATHA} ${ALIF}${MADDA}`, 3), [3, 5]);
+  assert.deepEqual(run(LAM + FATHA + BA + FATHA + ALIF, 4), [4, 5]);
+  assert.deepEqual(run(LAM + FATHA + WAW, 2), [2, 3]);
+});
+
+test('perluasan lam-alif di semua ayat hanya menambah lam dan tidak bertumpang', () => {
+  let meluas = 0;
+  for (const s of juz.surah) {
+    for (const a of s.ayat) {
+      let akhir = 0;
+      clippedRuns(a.arab, 0, a.tajwid).forEach((r, i) => {
+        const info = `${s.nama} ${a.nomor}`;
+        assert.ok(r.from >= akhir, `${info}: rentang bertumpang`);
+        akhir = r.to;
+        assert.equal(r.to, a.tajwid[i].end, info);
+        if (r.from === a.tajwid[i].start) return;
+        assert.match(a.arab.slice(r.from, a.tajwid[i].start), /^\u0644\p{M}*$/u, info);
+        meluas++;
+      });
+    }
+  }
+  assert.ok(meluas > 0);
+});
+
 test('dominantClass memilih cakupan terpanjang', () => {
   const text = 'عَمَّ يَتَسَاۤءَلُوْنَ';
   const classList = [
