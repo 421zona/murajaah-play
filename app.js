@@ -1070,11 +1070,17 @@ function renderSusunGameplay(surah, ayah) {
 
   if (showOptions) {
     options.forEach((opt) => {
-      if (opt.used) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'option-word-btn';
       btn.textContent = opt.arab;
+      if (opt.used) {
+        // Tempatnya dipertahankan (tak terlihat) agar kata lain tidak bergeser ke bawah jari.
+        btn.disabled = true;
+        btn.classList.add('is-used');
+        dom.optionsBank.appendChild(btn);
+        return;
+      }
       btn.setAttribute('aria-label', `Pilih potongan kata: ${opt.arab}`);
 
       if (wrongOptionId === opt.id) {
@@ -1756,6 +1762,12 @@ async function handleImportFileSelected(event) {
  */
 function cegahKetukanGandaSalahSasaran() {
   const JEDA_MS = 400;
+  // Menyusun kata memang cepat: antar kata yang berbeda, hanya ketukan kilat yang ditahan.
+  const JEDA_ANTAR_KATA_MS = 150;
+  const kataBerbeda = (a, b) =>
+    a?.matches('.option-word-btn') &&
+    b?.matches('.option-word-btn') &&
+    a.textContent !== b.textContent;
   const JARAK_PX = 30;
   let akhir = null;
   document.addEventListener(
@@ -1766,7 +1778,8 @@ function cegahKetukanGandaSalahSasaran() {
       const ganda =
         akhir &&
         tombol !== akhir.tombol &&
-        event.timeStamp - akhir.waktu < JEDA_MS &&
+        event.timeStamp - akhir.waktu <
+          (kataBerbeda(akhir.tombol, tombol) ? JEDA_ANTAR_KATA_MS : JEDA_MS) &&
         Math.hypot(event.clientX - akhir.x, event.clientY - akhir.y) < JARAK_PX;
       if (ganda) {
         event.preventDefault();

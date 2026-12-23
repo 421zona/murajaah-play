@@ -2572,6 +2572,10 @@ a:focus-visible {
   display: none;
 }
 
+.option-word-btn.is-used {
+  visibility: hidden;
+}
+
 /* Umpan balik di bawah pilihan kata agar kata tidak bergeser saat pesan berubah */
 .susun-stage .options-section {
   order: 1;

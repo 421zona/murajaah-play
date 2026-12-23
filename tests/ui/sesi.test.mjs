@@ -173,7 +173,7 @@ async function susunAyat(page, surahId, index) {
     return data.surah.find((s) => s.id === id).ayat[i].potongan.map((p) => p.arab);
   }, [surahId, index]);
   for (const kata of potongan) {
-    const opsi = page.locator('.option-word-btn');
+    const opsi = page.locator('.option-word-btn:enabled');
     await page.waitForTimeout(450); // jeda wajar; ketukan ganda di titik sama sengaja diabaikan
     await opsi.nth((await opsi.allTextContents()).indexOf(kata)).click();
   }
@@ -283,4 +283,54 @@ test('ketukan ganda pada tombol reset tidak menghapus progres', async (t) => {
   await ketukGanda(a.page, a.page.locator('#btn-reset-progress'));
   assert.equal(await a.tampil('#btn-reset-confirm'), true, 'dialog konfirmasi tetap terbuka');
   assert.equal((await a.simpanan()).progress['an-nas'][1].status, LAMA.status);
+});
+
+test('menyusun dengan tempo cepat: tidak ada ketukan hilang dan kata tidak bergeser', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.page.setViewportSize({ width: 390, height: 1000 }); // semua kata terlihat tanpa menggulir
+  const ayat = await a.page.evaluate(async () => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    return data.surah.find((s) => s.id === 'an-nas').ayat.map((x) => x.potongan.map((p) => p.arab));
+  });
+  const letak = () => a.page.evaluate(() => {
+    const bank = document.querySelector('#options-bank');
+    return [...document.querySelectorAll('.option-word-btn:enabled')].map((b) => {
+      const r = b.getBoundingClientRect();
+      return { kata: b.textContent, x: r.x + r.width / 2, y: r.y + r.height / 2, dx: b.offsetLeft - bank.offsetLeft, dy: b.offsetTop - bank.offsetTop };
+    });
+  });
+  for (const [i, potongan] of ayat.entries()) {
+    await a.page.locator('#options-bank').scrollIntoViewIfNeeded();
+    await a.page.waitForTimeout(450);
+    let sebelum = await letak();
+    for (const [k, kata] of potongan.entries()) {
+      const o = sebelum.find((x) => x.kata === kata);
+      await a.page.mouse.click(o.x, o.y);
+      if (k === potongan.length - 1) break;
+      assert.equal(await a.page.locator('.placed-word').count(), k + 1, `ayat ${i + 1}: ketukan hilang`);
+      const sesudah = await letak();
+      const awal = sebelum.filter((x) => x !== o);
+      assert.deepEqual(sesudah.map((x) => [x.kata, x.dx, x.dy]), awal.map((x) => [x.kata, x.dx, x.dy]));
+      sebelum = sesudah;
+      await a.page.waitForTimeout(250);
+    }
+    assert.match(await a.page.textContent('#halaman-info'), i < 5 ? new RegExp(`${i + 1}/6`) : /selesai/);
+    assert.equal(await a.page.textContent('#lives-text'), '3/3');
+    if (i < 5) {
+      await a.page.waitForTimeout(450);
+      await a.page.click('#btn-game-peek');
+    }
+  }
+});
+
+test('kata benar yang terketuk ganda tidak memilih kata lain', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  const benar = await a.page.evaluate(async () => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    return data.surah.find((s) => s.id === 'an-nas').ayat[0].potongan[0].arab;
+  });
+  const semua = await a.page.locator('.option-word-btn').allTextContents();
+  await ketukGanda(a.page, a.page.locator('.option-word-btn').nth(semua.indexOf(benar)));
+  assert.equal(await a.page.locator('.placed-word').count(), 1);
+  assert.equal(await a.page.textContent('#lives-text'), '3/3');
 });
