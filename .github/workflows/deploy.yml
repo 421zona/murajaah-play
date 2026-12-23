@@ -7,19 +7,17 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Checkout repositori
         uses: actions/checkout@v4
@@ -52,6 +50,17 @@ jobs:
         with:
           path: '_site'
 
+  # Job terpisah: bila deploy gagal sesaat, cukup ulangi job ini tanpa mengunggah artefak ganda.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy ke GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
