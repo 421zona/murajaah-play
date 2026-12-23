@@ -47,9 +47,21 @@ function lamAlifStart(text, from) {
 }
 
 /**
+ * Akhir rentang warna yang tidak membelah ligatur lam-alif. Bila rentang
+ * [from, to) berakhir di lam (boleh berharakat) yang langsung diikuti
+ * alif/alif madda, akhirnya maju melewati alif itu beserta harakatnya; selain
+ * itu tidak berubah.
+ */
+function lamAlifEnd(text, from, to) {
+  if (!/\u0644\p{M}*$/u.test(text.slice(from, to))) return to;
+  const alif = /^\p{M}*[\u0627\u0622]\p{M}*/u.exec(text.slice(to));
+  return alif ? to + alif[0].length : to;
+}
+
+/**
  * Potong anotasi ke rentang teks [start, start + text.length) dan kembalikan
  * offset lokal {from, to} yang siap dijadikan Range. Ligatur lam-alif diwarnai
- * utuh (lihat lamAlifStart).
+ * utuh (lihat lamAlifStart dan lamAlifEnd).
  */
 export function clippedRuns(text, start, annotations) {
   if (typeof text !== 'string' || !text || !Array.isArray(annotations)) return [];
@@ -61,7 +73,11 @@ export function clippedRuns(text, start, annotations) {
     const s = Math.max(from, Number(item.start));
     const e = Math.min(to, Number(item.end));
     if (!(Number.isFinite(s) && Number.isFinite(e)) || e <= s) continue;
-    runs.push({ className: item.class, from: lamAlifStart(text, s - from), to: e - from });
+    runs.push({
+      className: item.class,
+      from: lamAlifStart(text, s - from),
+      to: lamAlifEnd(text, s - from, e - from),
+    });
   }
   runs.sort((a, b) => a.from - b.from || b.to - a.to);
   return runs;

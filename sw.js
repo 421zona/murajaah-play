@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v34';
+const CACHE_NAME = 'hafalan-juz30-cache-v35';
 
 const PRECACHE_ASSETS = [
   './',

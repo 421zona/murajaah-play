@@ -122,8 +122,9 @@ test('clippedRuns mewarnai ligatur lam-alif utuh tanpa menyeret huruf sebelumnya
   assert.deepEqual(run(LAM + FATHA + WAW, 2), [2, 3]);
 });
 
-test('perluasan lam-alif di semua ayat hanya menambah lam dan tidak bertumpang', () => {
+test('perluasan lam-alif di semua ayat hanya melengkapi ligatur dan tidak bertumpang', () => {
   let meluas = 0;
+  const maju = [];
   for (const s of juz.surah) {
     for (const a of s.ayat) {
       let akhir = 0;
@@ -131,7 +132,12 @@ test('perluasan lam-alif di semua ayat hanya menambah lam dan tidak bertumpang',
         const info = `${s.nama} ${a.nomor}`;
         assert.ok(r.from >= akhir, `${info}: rentang bertumpang`);
         akhir = r.to;
-        assert.equal(r.to, a.tajwid[i].end, info);
+        assert.ok(r.to <= a.arab.length, `${info}: rentang di luar teks`);
+        if (r.to !== a.tajwid[i].end) {
+          assert.match(a.arab.slice(r.from, a.tajwid[i].end), /\u0644\p{M}*$/u, info);
+          assert.match(a.arab.slice(a.tajwid[i].end, r.to), /^[\u0627\u0622]\p{M}*$/u, info);
+          maju.push(`${s.id}:${a.nomor}`);
+        }
         if (r.from === a.tajwid[i].start) return;
         assert.match(a.arab.slice(r.from, a.tajwid[i].start), /^\u0644\p{M}*$/u, info);
         meluas++;
@@ -139,6 +145,55 @@ test('perluasan lam-alif di semua ayat hanya menambah lam dan tidak bertumpang',
     }
   }
   assert.ok(meluas > 0);
+  assert.deepEqual(maju, [
+    'an-naba:38', 'al-fajr:19', 'al-fajr:25', 'al-balad:6', 'ad-duha:7', 'ad-duha:8', 'al-humazah:2',
+  ]);
+});
+
+test('clippedRuns menyertakan alif bila rentang berakhir di lam ligatur lam-alif', () => {
+  const LAM = '\u0644', ALIF = '\u0627', ALIF_MADDA = '\u0622', WAW = '\u0648', BA = '\u0628';
+  const FATHA = '\u064E', FATHATAIN = '\u064B', SYADDAH = '\u0651', MADDA = '\u0653';
+  const run = (text, start, end, offset = 0) => {
+    const [r, ...sisa] = clippedRuns(text, offset, [{ class: 'ikhfa', start: start + offset, end: end + offset }]);
+    assert.equal(sisa.length, 0);
+    return [r.from, r.to];
+  };
+  // Alif dan harakatnya ikut; spasi dan huruf sesudahnya tidak.
+  assert.deepEqual(run(`${LAM}${FATHATAIN}${ALIF} ${WAW}`, 0, 2), [0, 3]);
+  assert.deepEqual(run(LAM + SYADDAH + FATHATAIN + ALIF, 0, 3), [0, 4]);
+  assert.deepEqual(run(LAM + FATHA + ALIF + MADDA + BA, 0, 2), [0, 4]);
+  assert.deepEqual(run(LAM + ALIF_MADDA + BA, 0, 1), [0, 2]);
+  assert.deepEqual(run(WAW + FATHA + LAM + FATHATAIN + ALIF, 2, 4, 10), [2, 5]);
+  // Tidak melebar: lam tanpa alif, alif terpisah spasi/huruf, bukan lam, dan potongan yang habis di lam.
+  assert.deepEqual(run(LAM + FATHA + BA, 0, 2), [0, 2]);
+  assert.deepEqual(run(`${LAM}${FATHATAIN} ${ALIF}`, 0, 2), [0, 2]);
+  assert.deepEqual(run(LAM + FATHA + WAW + ALIF, 0, 2), [0, 2]);
+  assert.deepEqual(run(BA + FATHATAIN + ALIF, 0, 2), [0, 2]);
+  assert.deepEqual(run(LAM + FATHATAIN, 0, 9), [0, 2]);
+});
+
+test('lam-alif di Ad-Duha 7-8 dan Al-Humazah 2 diwarnai utuh, juga per potongan', () => {
+  const kasus = [
+    ['ad-duha', 7, 'ikhfa', '\u0644\u0651\u064B\u0627'],
+    ['ad-duha', 8, 'ikhfa', '\u0644\u064B\u0627'],
+    ['al-humazah', 2, 'idgham-bighunnah', '\u0644\u064B\u0627'],
+  ];
+  for (const [id, nomor, className, ligatur] of kasus) {
+    const a = juz.surah.find((s) => s.id === id).ayat.find((x) => x.nomor === nomor);
+    const salinan = { arab: a.arab, potongan: a.potongan.map((p) => ({ arab: p.arab })) };
+    indexChunkOffsets(salinan);
+    const bagian = [[a.arab, 0], ...salinan.potongan.map((p) => [a.arab.slice(p.start, p.end), p.start])];
+    let utuh = 0;
+    for (const [teks, start] of bagian) {
+      let akhir = 0;
+      for (const r of clippedRuns(teks, start, a.tajwid)) {
+        assert.ok(r.from >= akhir && r.to > r.from && r.to <= teks.length, `${id} ${nomor}`);
+        akhir = r.to;
+        if (r.className === className && teks.slice(r.from, r.to) === ligatur) utuh++;
+      }
+    }
+    assert.equal(utuh, 2, `${id} ${nomor}: sekali di ayat penuh, sekali di potongannya`);
+  }
 });
 
 test('dominantClass memilih cakupan terpanjang', () => {
