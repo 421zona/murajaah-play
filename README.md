@@ -90,8 +90,9 @@ python3 -m http.server 8811 --bind 127.0.0.1
 
 ```bash
 npm run check   # node --check app.js sfx.js tajwid.js storage.js sw.js
-npm test        # 19 test: integritas data, potongan, tajwid, pengingat cadangan, aset, font
+npm test        # test logika: data, potongan, tajwid, jadwal muraja'ah, cadangan, aset, font
 npm run verify  # validasi 37 surah / 564 ayat + rujukan aset
+npm ci && npm run test:ui  # alur sesi muraja'ah di browser (butuh Chrome)
 ```
 
 Test memeriksa antara lain:

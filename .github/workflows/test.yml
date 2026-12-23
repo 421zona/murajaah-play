@@ -1,0 +1,28 @@
+name: test
+
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repositori
+        uses: actions/checkout@v4
+
+      - name: Pasang alat tes
+        run: npm ci --ignore-scripts
+
+      - name: Periksa kode dan data
+        run: |
+          npm run check
+          npm test
+          npm run verify
+
+      - name: Tes alur sesi di browser
+        run: npm run test:ui
