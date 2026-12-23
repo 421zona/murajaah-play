@@ -2139,16 +2139,34 @@ a:focus-visible {
 }
 
 .halaman-judul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 12px;
   margin: 0;
   padding: 0 12px;
   border-bottom: 1px solid var(--bingkai);
   border-radius: 5px 5px 0 0;
   background: var(--accent-soft);
+  text-align: center;
+}
+
+.halaman-judul-arab {
   color: var(--accent);
   font-family: var(--font-arabic);
   font-size: 1.25rem;
   line-height: 1.9;
-  text-align: center;
+}
+
+.halaman-judul-arti {
+  min-width: 0;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .halaman-gulir {

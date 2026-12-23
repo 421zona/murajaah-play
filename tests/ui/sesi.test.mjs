@@ -424,6 +424,30 @@ test('layar sempit: panah ayat tetap sebaris dan halaman tidak meluber', async (
   }
 });
 
+test('pita judul halaman memuat nama Arab dan arti surah, muat di 320px', async (t) => {
+  const { surah: daftar } = JSON.parse(await readFile(join(ROOT, 'data/juz30-ramah-anak.json'), 'utf8'));
+  // Al-'Adiyat punya arti terpanjang, jadi pita boleh turun baris tetapi tidak terpotong.
+  for (const [id, theme] of [['an-nasr', 'light'], ['al-adiyat', 'dark']]) {
+    const surah = daftar.find((s) => s.id === id);
+    const a = await buka(t, {}, { mode: 'susun', activeSurahId: id, theme });
+    await a.page.setViewportSize({ width: 320, height: 780 });
+    await a.lanjut();
+    assert.equal(await a.tampil('#halaman-judul-arti'), true);
+    assert.equal(await a.page.textContent('#halaman-judul-arti'), surah.artiNama);
+    assert.equal(await a.page.textContent('#halaman-judul-arab'), `سُورَةُ ${surah.namaArab}`);
+    assert.equal(await a.page.getAttribute('#halaman-mushaf', 'aria-label'), `Halaman Surah ${surah.nama}`);
+    const muat = await a.page.evaluate(() => {
+      const pita = document.querySelector('#halaman-judul').getBoundingClientRect();
+      return document.documentElement.scrollWidth <= 320 &&
+        ['arab', 'arti'].every((bagian) => {
+          const k = document.querySelector(`#halaman-judul-${bagian}`).getBoundingClientRect();
+          return k.left >= pita.left && k.right <= pita.right && k.top >= pita.top && k.bottom <= pita.bottom;
+        });
+    });
+    assert.ok(muat, `${id}: pita judul meluber di 320px`);
+  }
+});
+
 test('label baru muat di layar 320px dan mengikuti status', async (t) => {
   const a = await buka(t, { 1: LAMA }, { mode: 'baca', modeLengkap: true, levelSelesai: ['al-falaq:1'] });
   await a.page.setViewportSize({ width: 320, height: 780 });

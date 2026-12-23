@@ -38,6 +38,7 @@ dibuka pertama kali.
     dengan preferensi yang sudah tersimpan.
 - **Halaman mushaf**: di mode Susun, ayat yang selesai disusun berpindah ke
   halaman bergaya mushaf, sehingga surah terisi ayat demi ayat.
+  Pita judulnya memuat nama Arab surah beserta artinya.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
   dibaca (Noto Naskh Arabic).
 - **Dengar ayat (pilot)**: audio per ayat untuk **3 surah saja** — An-Nas,

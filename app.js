@@ -586,7 +586,8 @@ const dom = {
   inputImportProgress: document.getElementById('input-import-progress'),
   backupFeedback: document.getElementById('backup-feedback'),
   halaman: document.getElementById('halaman-mushaf'),
-  halamanJudul: document.getElementById('halaman-judul'),
+  halamanJudulArab: document.getElementById('halaman-judul-arab'),
+  halamanJudulArti: document.getElementById('halaman-judul-arti'),
   halamanBismillah: document.getElementById('halaman-bismillah'),
   halamanGulir: document.getElementById('halaman-gulir'),
   halamanIsi: document.getElementById('halaman-isi'),
@@ -1134,7 +1135,8 @@ function renderHalaman(surah) {
   const jumlah = jumlahTertulis(surah, ayatTertulis);
   const penuh = jumlah === surah.ayat.length;
 
-  dom.halamanJudul.textContent = dom.surahArabicName.textContent;
+  dom.halamanJudulArab.textContent = `سُورَةُ ${surah.namaArab}`;
+  dom.halamanJudulArti.textContent = surah.artiNama;
   dom.halaman.setAttribute('aria-label', `Halaman Surah ${surah.nama}`);
   dom.halamanBismillah.hidden = !surah.bismillah;
   dom.halamanBismillah.textContent = surah.bismillah || '';
