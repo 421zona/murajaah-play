@@ -11,6 +11,13 @@ export const BACKUP_REMINDER_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const BACKUP_REMINDER_INTERVAL_MS = BACKUP_REMINDER_DAYS * DAY_MS;
 
+/** Preferensi yang dipasang oleh tiap pilihan "Mode Anak". */
+export const PRESET_ANAK = {
+  dampingi: { modeLengkap: false, arabicFont: 'jelas', arabicSize: 'lg', tajwidColors: false },
+  mandiri: { modeLengkap: true, arabicFont: 'mushaf', arabicSize: 'md', tajwidColors: true },
+};
+
+/** State instalasi baru: preset Dampingi. */
 export function createDefaultPersistedState() {
   return {
     activeSurahId: 'an-nas',
@@ -22,10 +29,10 @@ export function createDefaultPersistedState() {
     },
     mode: 'susun', // 'susun' | 'baca' | 'potongan' | 'uji'
     showTranslation: true,
-    arabicSize: 'md', // 'sm' | 'md' | 'lg'
-    arabicFont: 'mushaf', // 'mushaf' | 'jelas'
-    modeLengkap: false, // tampilkan juga latihan Sembunyi & Uji
-    tajwidColors: true, // warna hukum tajwid aktif
+    presetAnak: 'dampingi', // 'dampingi' | 'mandiri'
+    // arabicSize 'sm' | 'md' | 'lg', arabicFont 'mushaf' | 'jelas', tajwidColors,
+    // dan modeLengkap (tampilkan juga latihan Sembunyi & Uji)
+    ...PRESET_ANAK.dampingi,
     theme: 'light', // 'light' | 'dark'
     soundMuted: false,
     surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
@@ -70,6 +77,12 @@ function sanitizeState(raw) {
   const validFonts = new Set(['mushaf', 'jelas']);
   const validThemes = new Set(['light', 'dark']);
   const validStatuses = new Set(['belum', 'ulang', 'hafal']);
+
+  // State yang sudah ada tanpa preset (versi lama) dianggap Mandiri agar tampilannya tidak berubah.
+  const presetAnak = raw.presetAnak === 'dampingi' ? 'dampingi' : 'mandiri';
+  const dampingi = presetAnak === 'dampingi';
+  const bawaan = PRESET_ANAK[presetAnak];
+  const mode = validModes.has(raw.mode) ? raw.mode : base.mode;
 
   const activeSurahId =
     typeof raw.activeSurahId === 'string' && raw.activeSurahId.trim()
@@ -158,20 +171,23 @@ function sanitizeState(raw) {
       nomor: ayatNomor,
       index: activeAyahIndex,
     },
-    mode: validModes.has(raw.mode) ? raw.mode : base.mode,
+    presetAnak,
+    // Dampingi hanya punya latihan Susun dan Baca.
+    mode: dampingi && (mode === 'potongan' || mode === 'uji') ? 'susun' : mode,
     showTranslation:
       typeof raw.showTranslation === 'boolean'
         ? raw.showTranslation
         : base.showTranslation,
-    arabicSize: validSizes.has(raw.arabicSize) ? raw.arabicSize : base.arabicSize,
-    arabicFont: validFonts.has(raw.arabicFont) ? raw.arabicFont : base.arabicFont,
+    arabicSize: validSizes.has(raw.arabicSize) ? raw.arabicSize : bawaan.arabicSize,
+    arabicFont: validFonts.has(raw.arabicFont) ? raw.arabicFont : bawaan.arabicFont,
     // Pengguna lama yang sedang memakai Sembunyi/Uji tetap melihat semua latihan.
     modeLengkap:
-      typeof raw.modeLengkap === 'boolean'
+      !dampingi &&
+      (typeof raw.modeLengkap === 'boolean'
         ? raw.modeLengkap
-        : raw.mode === 'potongan' || raw.mode === 'uji',
+        : raw.mode === 'potongan' || raw.mode === 'uji'),
     tajwidColors:
-      typeof raw.tajwidColors === 'boolean' ? raw.tajwidColors : base.tajwidColors,
+      typeof raw.tajwidColors === 'boolean' ? raw.tajwidColors : bawaan.tajwidColors,
     theme: validThemes.has(raw.theme) ? raw.theme : base.theme,
     soundMuted:
       typeof raw.soundMuted === 'boolean' ? raw.soundMuted : base.soundMuted,
@@ -219,6 +235,7 @@ export function saveProgressState(state) {
       activeSurahId: state.activeSurahId,
       activeAyahIndex: state.activeAyahIndex,
       ayatTerakhir: state.ayatTerakhir,
+      presetAnak: state.presetAnak,
       mode: state.mode,
       showTranslation: state.showTranslation,
       arabicSize: state.arabicSize,
@@ -263,6 +280,7 @@ export function exportProgressToFile(state) {
     ayatTerakhir: clean.ayatTerakhir,
     progres: clean.progress,
     preferensi: {
+      presetAnak: clean.presetAnak,
       mode: clean.mode,
       showTranslation: clean.showTranslation,
       arabicSize: clean.arabicSize,
@@ -394,6 +412,7 @@ export function parseImportedProgress(jsonText) {
     skor: parsed.skor,
     levelSelesai: parsed.levelSelesai,
     progress: parsed.progres ?? parsed.progress,
+    presetAnak: prefs.presetAnak ?? parsed.presetAnak,
     mode: prefs.mode ?? parsed.mode,
     showTranslation: prefs.showTranslation ?? parsed.showTranslation,
     arabicSize: prefs.arabicSize ?? parsed.arabicSize,

@@ -2763,6 +2763,109 @@ body.sedang-murajaah .app-shell {
   }
 }
 
+/* Preset Dampingi: hangat, lapang, dan tenang. Mandiri memakai tampilan dasar. */
+.panduan-pendamping {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1.5px solid var(--arabic-card-border);
+  border-radius: var(--radius-md);
+  background: var(--arabic-card-bg);
+}
+
+.panduan-pendamping[hidden],
+.btn-semua-surah[hidden] {
+  display: none;
+}
+
+.panduan-judul {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.panduan-langkah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.panduan-langkah li + li::before {
+  content: '→' / '';
+  margin-right: 8px;
+  color: var(--text-secondary);
+}
+
+.panduan-teks {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.btn-semua-surah {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  min-height: var(--touch-min);
+  margin: 24px auto 0;
+  padding: 10px 20px;
+  border: 1.5px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-preset='dampingi']:not([data-theme='dark']) {
+  --bg-canvas: #fbf5ea;
+  --bg-surface: #fffdf8;
+  --bg-subtle: #f5eddd;
+  --bg-hover: #efe5d1;
+  --border-hairline: #eadfca;
+  --border-strong: #d6c7a8;
+  --text-muted: #5f6c66;
+}
+
+/* Label Mode Anak lebih panjang; tetap di dalam kartu pada layar 320px */
+.latihan-btn {
+  padding-inline: 9px;
+}
+
+html[data-preset='dampingi'] .lives-indicator,
+html[data-preset='dampingi'] .repeat-btn {
+  display: none;
+}
+
+html[data-preset='dampingi'] .rak-buku {
+  gap: 26px 16px;
+}
+
+html[data-preset='dampingi'] .btn-lanjut {
+  margin-bottom: 20px;
+}
+
+html[data-preset='dampingi'] .btn-lanjut:active {
+  margin-bottom: 23px;
+}
+
+html[data-preset='dampingi'] :is(.size-btn, .filter-btn, .text-action-btn, .btn-outline-sm, .btn-danger-sm) {
+  min-height: 44px;
+}
+
+@media (max-width: 600px) {
+  html[data-preset='dampingi'] .rak-buku {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -9,6 +9,7 @@
  */
 
 import {
+  PRESET_ANAK,
   dismissBackupReminder,
   exportProgressToFile,
   loadProgressState,
@@ -37,6 +38,7 @@ const DATASET_URLS = [
 // Pilot audio qari: hanya surah ini yang punya berkas audio/<surah.id>-<nomor>.mp3.
 const AUDIO_PILOT = { 'an-nas': 6, 'al-falaq': 5, 'al-ikhlas': 4 };
 const MAX_LIVES = 3;
+const BUKU_AWAL_DAMPINGI = 6;
 const POINTS_PER_WORD = 10;
 const BONUS_PERFECT = 25;
 const BONUS_STANDARD = 15;
@@ -160,6 +162,7 @@ const AppState = {
   arabicSize: persisted.arabicSize,
   arabicFont: persisted.arabicFont,
   tajwidColors: persisted.tajwidColors,
+  presetAnak: persisted.presetAnak, // 'dampingi' | 'mandiri'
   modeLengkap: persisted.modeLengkap,
   theme: persisted.theme,
   soundMuted: persisted.soundMuted,
@@ -187,6 +190,7 @@ const AppState = {
   revealedClozeIndices: new Set(),
   isUjiRevealed: false,
   confirmingReset: false,
+  semuaSurahTampil: false, // rak Dampingi sedang dibuka penuh (tidak disimpan)
 };
 
 function persistState() {
@@ -610,6 +614,8 @@ const dom = {
   // Rak "Hafalanku"
   rakInfo: document.getElementById('rak-info'),
   rakBuku: document.getElementById('rak-buku'),
+  btnSemuaSurah: document.getElementById('btn-semua-surah'),
+  panduanPendamping: document.getElementById('panduan-pendamping'),
   btnLanjut: document.getElementById('btn-lanjut'),
   lanjutAjakan: document.getElementById('lanjut-ajakan'),
   lanjutSurah: document.getElementById('lanjut-surah'),
@@ -669,9 +675,12 @@ function applyPreferencesToDOM() {
     btn.setAttribute('aria-pressed', String(active));
   });
 
+  const mandiri = AppState.presetAnak === 'mandiri';
+  dom.html.dataset.preset = AppState.presetAnak;
+  dom.panduanPendamping.hidden = mandiri;
   dom.html.dataset.latihan = AppState.modeLengkap ? 'lengkap' : 'sederhana';
   dom.latihanButtons.forEach((btn) => {
-    const active = (btn.dataset.lengkap === 'ya') === AppState.modeLengkap;
+    const active = (btn.dataset.lengkap === 'ya') === mandiri;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -764,7 +773,18 @@ function renderRakMushaf() {
   dom.rakInfo.textContent = `${totalAyatSelesai} ayat selesai · ★ ${penuh}/${surahs.length} surah selesai`;
   dom.lanjutAjakan.textContent = pernahMulai ? 'Lanjutkan' : 'Mulai dari sini';
   dom.lanjutSurah.textContent = `${lanjut.nama} · Ayat ${lanjut.ayat[indexUntukDibuka(lanjut)].nomor}`;
-  renderRak(dom.rakBuku, { surahs, tertulis: ayatTertulis, saatDipilih: bukaSurah });
+
+  // Dampingi: beberapa buku saja, dan surah di tombol "Lanjutkan" selalu ikut tampil.
+  const bisaDiringkas = AppState.presetAnak === 'dampingi' && surahs.length > BUKU_AWAL_DAMPINGI;
+  let tampil = surahs;
+  if (bisaDiringkas && !AppState.semuaSurahTampil) {
+    tampil = surahs.slice(0, BUKU_AWAL_DAMPINGI);
+    if (!tampil.includes(lanjut)) tampil = [lanjut, ...tampil.slice(0, -1)];
+  }
+  dom.btnSemuaSurah.hidden = !bisaDiringkas;
+  dom.btnSemuaSurah.textContent = AppState.semuaSurahTampil ? 'Tampilkan lebih sedikit' : 'Semua surah';
+  dom.btnSemuaSurah.setAttribute('aria-expanded', String(AppState.semuaSurahTampil));
+  renderRak(dom.rakBuku, { surahs: tampil, tertulis: ayatTertulis, saatDipilih: bukaSurah });
 }
 
 function openCelebrationModal(surah) {
@@ -1705,6 +1725,7 @@ async function handleImportFileSelected(event) {
     AppState.arabicSize = restored.arabicSize;
     AppState.arabicFont = restored.arabicFont;
     AppState.tajwidColors = restored.tajwidColors;
+    AppState.presetAnak = restored.presetAnak;
     AppState.modeLengkap = restored.modeLengkap;
     AppState.theme = restored.theme;
     AppState.soundMuted = restored.soundMuted;
@@ -1796,6 +1817,11 @@ function bindEvents() {
 
   // Rak "Hafalanku"
   dom.btnLanjut.addEventListener('click', () => bukaSurah(surahLanjut()));
+  dom.btnSemuaSurah.addEventListener('click', () => {
+    SFX.playTap();
+    AppState.semuaSurahTampil = !AppState.semuaSurahTampil;
+    renderRakMushaf();
+  });
 
   dom.surahSortButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1807,12 +1833,15 @@ function bindEvents() {
     });
   });
 
-  // Pilihan latihan: Sederhana (Susun, Baca) atau Lengkap (+ Sembunyi, Uji)
+  // Mode Anak: Dampingi (Susun, Baca) atau Mandiri (+ Sembunyi, Uji), beserta tampilannya
   dom.latihanButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       SFX.playTap();
-      AppState.modeLengkap = btn.dataset.lengkap === 'ya';
+      AppState.presetAnak = btn.dataset.lengkap === 'ya' ? 'mandiri' : 'dampingi';
+      Object.assign(AppState, PRESET_ANAK[AppState.presetAnak]);
+      AppState.semuaSurahTampil = false;
       applyPreferencesToDOM();
+      renderRakMushaf();
       const tersembunyi = AppState.mode === 'potongan' || AppState.mode === 'uji';
       setPracticeMode(!AppState.modeLengkap && tersembunyi ? 'susun' : AppState.mode);
     });

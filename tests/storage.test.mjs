@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseImportedProgress } from '../storage.js';
+import { STORAGE_KEY, loadProgressState, parseImportedProgress, saveProgressState } from '../storage.js';
 
 test('impor menolak input bukan JSON / terlalu besar', () => {
   assert.throws(() => parseImportedProgress('bukan json'));
@@ -16,4 +16,50 @@ test('impor membersihkan prototype pollution dan nilai tak valid', () => {
   assert.equal(s.mode, 'susun');
   assert.equal({}.status, undefined);
   assert.deepEqual(s.progress['an-naba'], { 1: { status: 'belum', repeats: 0 } });
+});
+
+test('preset anak: instalasi baru Dampingi, state lama Mandiri, nilai tak valid aman', () => {
+  const simpanan = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => simpanan.get(k) ?? null,
+      setItem: (k, v) => simpanan.set(k, v),
+    },
+  };
+  const muat = (state) => {
+    simpanan.clear();
+    if (state) simpanan.set(STORAGE_KEY, JSON.stringify(state));
+    const s = loadProgressState();
+    return [s.presetAnak, s.arabicFont, s.arabicSize, s.tajwidColors, s.modeLengkap, s.mode];
+  };
+  try {
+    const dampingi = ['dampingi', 'jelas', 'lg', false, false, 'susun'];
+    const lama = ['mandiri', 'mushaf', 'md', true, false, 'baca'];
+    assert.deepEqual(muat(null), dampingi);
+    assert.deepEqual(muat({ mode: 'baca' }), lama);
+    assert.deepEqual(muat({ mode: 'baca', presetAnak: 'hack' }), lama);
+    assert.deepEqual(muat({ mode: 'uji' }), ['mandiri', 'mushaf', 'md', true, true, 'uji']);
+    // Dampingi tidak boleh terjebak di latihan yang tersembunyi.
+    assert.deepEqual(muat({ presetAnak: 'dampingi', mode: 'uji', modeLengkap: true }), dampingi);
+
+    // Preferensi dan progres lama utuh, juga setelah disimpan ulang.
+    const progress = { 'an-nas': { 1: { status: 'hafal', repeats: 2 } } };
+    muat({ arabicFont: 'jelas', arabicSize: 'sm', progress, levelSelesai: ['an-nas:1'] });
+    saveProgressState(loadProgressState());
+    const s = loadProgressState();
+    assert.deepEqual([s.presetAnak, s.arabicFont, s.arabicSize], ['mandiri', 'jelas', 'sm']);
+    assert.deepEqual([s.progress, s.levelSelesai], [progress, ['an-nas:1']]);
+
+    saveProgressState({ ...s, presetAnak: 'dampingi' });
+    assert.equal(loadProgressState().presetAnak, 'dampingi');
+  } finally {
+    delete globalThis.window;
+  }
+});
+
+test('impor membaca preset anak; cadangan lama menjadi Mandiri', () => {
+  const impor = (preferensi) => parseImportedProgress(JSON.stringify({ skor: 1, preferensi })).presetAnak;
+  assert.equal(impor({ presetAnak: 'dampingi' }), 'dampingi');
+  assert.equal(impor({ presetAnak: 7 }), 'mandiri');
+  assert.equal(impor(undefined), 'mandiri');
 });

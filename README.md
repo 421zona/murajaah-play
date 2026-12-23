@@ -29,8 +29,13 @@ dibuka pertama kali.
   maksimal 10 ayat: baca dari ingatan, lihat, lalu jawab Lupa atau Ingat.
 - **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
   yang selesai, dengan satu tombol besar untuk melanjutkan.
-- **Tampilan ramah anak**: hanya latihan Susun dan Baca. Latihan Sembunyi dan Uji
-  bisa ditampilkan lewat Pengaturan → Pilihan Latihan → Lengkap.
+- **Mode Anak** (Pengaturan → Mode Anak), dua preset:
+  - **Dampingi 5–7** (bawaan instalasi baru): latihan Susun dan Baca, huruf Mudah
+    dibaca ukuran besar, tanpa warna tajwid, panduan pendamping, dan rak berisi
+    6 surah dengan tombol "Semua surah" untuk membuka ke-37 surah.
+  - **Mandiri 8–10**: semua latihan (+ Sembunyi dan Uji), huruf Mushaf ukuran
+    sedang, warna tajwid, dan rak 37 surah. Pengguna lama tetap di preset ini
+    dengan preferensi yang sudah tersimpan.
 - **Halaman mushaf**: di mode Susun, ayat yang selesai disusun berpindah ke
   halaman bergaya mushaf, sehingga surah terisi ayat demi ayat.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah

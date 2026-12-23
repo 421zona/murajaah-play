@@ -166,6 +166,19 @@
             </span>
           </button>
 
+          <!-- Panduan pendamping (hanya di preset Dampingi) -->
+          <aside id="panduan-pendamping" class="panduan-pendamping" aria-labelledby="panduan-judul" hidden>
+            <p id="panduan-judul" class="panduan-judul">Untuk pendamping</p>
+            <ol class="panduan-langkah">
+              <li>Dengar</li>
+              <li>Susun</li>
+              <li>Tandai</li>
+            </ol>
+            <p class="panduan-teks">
+              Tekan Dengar, minta anak mengulang, lalu Susun bersama. Tandai hafal setelah anak lancar.
+            </p>
+          </aside>
+
           <aside id="kartu-murajaah" class="kartu-murajaah" aria-live="polite" hidden>
             <div>
               <p class="kartu-murajaah-judul">Ulang hafalan hari ini</p>
@@ -209,6 +222,7 @@
           </aside>
 
           <div id="rak-buku" class="rak-buku" role="group" aria-label="Pilih surah"></div>
+          <button type="button" id="btn-semua-surah" class="btn-semua-surah" aria-expanded="false" aria-controls="rak-buku" hidden>Semua surah</button>
         </section>
 
         <!-- Kolom Utama: Area Latihan Hafalan -->
@@ -651,10 +665,10 @@
           </button>
 
             <div class="setting-row">
-              <span class="setting-label">Pilihan Latihan</span>
-              <div class="size-segmented" role="group" aria-label="Pilihan latihan">
-                <button type="button" class="size-btn latihan-btn" data-lengkap="tidak" aria-pressed="true">Sederhana</button>
-                <button type="button" class="size-btn latihan-btn" data-lengkap="ya" aria-pressed="false">Lengkap</button>
+              <span class="setting-label">Mode Anak</span>
+              <div class="size-segmented" role="group" aria-label="Mode anak">
+                <button type="button" class="size-btn latihan-btn" data-lengkap="tidak" aria-pressed="true">Dampingi 5–7</button>
+                <button type="button" class="size-btn latihan-btn" data-lengkap="ya" aria-pressed="false">Mandiri 8–10</button>
               </div>
             </div>
 

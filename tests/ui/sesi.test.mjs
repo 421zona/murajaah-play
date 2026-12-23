@@ -645,3 +645,121 @@ test('service worker menyimpan audio dan melayani permintaan Range (iOS, luring)
   assert.deepEqual(hasil.akhir, { status: 206, rentang: `bytes ${total - 50}-${total - 1}/${total}`, panjang: 50 });
   assert.equal(hasil.lewat.status, 416);
 });
+
+const DAMPINGI = {
+  presetAnak: 'dampingi', modeLengkap: false, arabicFont: 'jelas', arabicSize: 'lg', tajwidColors: false,
+};
+const MANDIRI = {
+  presetAnak: 'mandiri', modeLengkap: true, arabicFont: 'mushaf', arabicSize: 'md', tajwidColors: true,
+};
+const bukuTampil = (page) => page.locator('.buku').evaluateAll((el) => el.map((b) => b.dataset.surah));
+
+test('instalasi baru memakai preset Dampingi', async (t) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.waitForSelector('#workspace:not([hidden])');
+  assert.equal(await page.locator('.buku').count(), 6);
+  assert.equal(await page.getAttribute('html', 'data-preset'), 'dampingi');
+  const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  for (const [k, v] of Object.entries(DAMPINGI)) assert.equal(s[k], v, k);
+});
+
+test('rak Dampingi: 6 buku, panduan, dan tombol untuk membuka semua surah', async (t) => {
+  const a = await buka(t, {}, { ...DAMPINGI, activeSurahId: 'an-naba' });
+  const awal = await bukuTampil(a.page);
+  assert.equal(awal.length, 6);
+  assert.ok(awal.includes('an-naba'), 'surah Lanjutkan harus ikut tampil');
+  assert.match(await a.page.textContent('#rak-info'), /0\/37 surah/);
+  assert.equal(await a.tampil('#panduan-pendamping'), true);
+  const tombol = a.page.locator('#btn-semua-surah');
+  assert.equal(await tombol.textContent(), 'Semua surah');
+
+  for (const jumlah of [6, 37]) {
+    if (jumlah === 37) {
+      const gulir = await a.page.evaluate(() => {
+        document.querySelector('#btn-semua-surah').scrollIntoView({ block: 'end', behavior: 'instant' });
+        return window.scrollY;
+      });
+      await tombol.click();
+      await a.page.waitForTimeout(100);
+      assert.ok(Math.abs((await a.page.evaluate(() => window.scrollY)) - gulir) < 50, 'layar tidak melompat');
+      assert.equal(await tombol.textContent(), 'Tampilkan lebih sedikit');
+      assert.equal(await tombol.getAttribute('aria-expanded'), 'true');
+    }
+    assert.equal(new Set(await bukuTampil(a.page)).size, jumlah);
+    for (const width of [320, 360, 390]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `${width}px meluber`);
+      for (const s of ['#panduan-pendamping', '#btn-semua-surah']) {
+        const b = await a.page.locator(s).boundingBox();
+        assert.ok(b.height >= 44 && b.x >= 0 && b.x + b.width <= width, `${s} ${width}px`);
+      }
+    }
+  }
+  await tombol.click();
+  assert.deepEqual(await bukuTampil(a.page), awal);
+});
+
+test('rak Mandiri: 37 buku tanpa panduan dan tanpa tombol semua surah', async (t) => {
+  const a = await buka(t, {}, MANDIRI);
+  assert.equal(await a.page.locator('.buku').count(), 37);
+  assert.equal(await a.tampil('#panduan-pendamping'), false);
+  assert.equal(await a.tampil('#btn-semua-surah'), false);
+});
+
+test('tombol Mode Anak memasang seluruh preset dan Dengar tetap berfungsi', async (t) => {
+  const a = await buka(t, { 1: LAMA }, { ...MANDIRI, mode: 'uji' });
+  const periksa = async (preset, buku) => {
+    const s = await a.simpanan();
+    for (const [k, v] of Object.entries(preset)) assert.equal(s[k], v, k);
+    const html = await a.page.evaluate(() => ({ ...document.documentElement.dataset }));
+    assert.deepEqual(
+      [html.preset, html.arabicFont, html.arabicSize, html.tajwid],
+      [preset.presetAnak, preset.arabicFont, preset.arabicSize, preset.tajwidColors ? 'on' : 'off']
+    );
+    const aktif = await a.page.locator('.latihan-btn[aria-pressed="true"]').allTextContents();
+    assert.deepEqual(aktif, [preset === DAMPINGI ? 'Dampingi 5–7' : 'Mandiri 8–10']);
+    assert.equal(await a.page.locator('.buku').count(), buku);
+    assert.equal(s.progress['an-nas'][1].status, 'hafal');
+  };
+  await periksa(MANDIRI, 37);
+
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.click('.latihan-btn[data-lengkap="tidak"]');
+  await periksa(DAMPINGI, 6);
+  assert.equal((await a.simpanan()).mode, 'susun');
+  for (const width of [320, 360, 390]) {
+    await a.page.setViewportSize({ width, height: 780 });
+    assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `Pengaturan ${width}px meluber`);
+    const kecil = await a.page.evaluate(() => [...document.querySelectorAll('button')]
+      .filter((b) => b.offsetWidth && (b.offsetHeight < 44 || b.scrollWidth > b.clientWidth)).map((b) => b.textContent.trim()));
+    assert.deepEqual(kecil, [], `tombol kekecilan atau terpotong di ${width}px`);
+  }
+
+  await a.page.click('.btn-ke-rak');
+  await a.page.click('.buku[data-surah="an-nas"]');
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.click('.latihan-btn[data-lengkap="ya"]');
+  await periksa(MANDIRI, 37);
+});
+
+test('Dampingi menyembunyikan hati dan Diulang, umpan balik dan Dengar tetap ada', async (t) => {
+  const a = await buka(t, {}, { ...DAMPINGI, mode: 'susun' });
+  await a.lanjut();
+  for (const mode of ['susun', 'baca']) {
+    await a.page.click(`.mode-btn[data-mode="${mode}"]`);
+    assert.equal(await a.tampil('#lives-indicator'), false, mode);
+    assert.equal(await a.tampil('#btn-repeat'), false, mode);
+    assert.equal(await a.tampil('#btn-dengar'), true, mode);
+    assert.equal(await a.tampil('#game-feedback'), mode === 'susun');
+    for (const width of [320, 360, 390]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `${mode} ${width}px meluber`);
+    }
+  }
+});
