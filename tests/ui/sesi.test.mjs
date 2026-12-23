@@ -377,8 +377,11 @@ test('latihan tambahan hanya muncul bila diminta di Pengaturan', async (t) => {
   await a.page.click('.latihan-btn[data-lengkap="ya"]');
   await a.page.click('button[data-view="daftar"]'); // kembali ke latihan
   assert.equal(await mode(), 4);
-  for (const width of [320, 360, 390]) {
+  // Lebar huruf berbeda di tiap perangkat, jadi diuji juga dengan huruf ~20% lebih lebar.
+  for (const [width, spasi] of [[320, ''], [360, ''], [390, ''], [320, '1.5px']]) {
     await a.page.setViewportSize({ width, height: 780 });
+    await a.page.evaluate((s) => document.querySelectorAll('.mode-btn').forEach((b) => { b.style.letterSpacing = s; }), spasi);
+    assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `meluber di ${width}px`);
     const terpotong = await a.page.evaluate(() => [...document.querySelectorAll('.mode-btn')]
       .filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent.trim()));
     assert.deepEqual(terpotong, [], `label terpotong di ${width}px`);

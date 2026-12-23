@@ -2306,8 +2306,12 @@ body[data-view='rak'] .btn-ke-rak,
 
 /* HP dengan empat latihan: tanpa ikon agar labelnya muat */
 @media (max-width: 600px) {
+  html[data-latihan='lengkap'] .mode-bar {
+    grid-auto-columns: minmax(max-content, auto); /* lebar mengikuti label */
+  }
+
   html[data-latihan='lengkap'] .mode-bar .mode-btn {
-    padding: 6px 1px;
+    padding: 6px 4px;
     font-size: clamp(0.8125rem, 3.8vw, 0.9375rem);
     letter-spacing: -0.01em;
   }
