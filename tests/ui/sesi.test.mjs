@@ -369,7 +369,7 @@ test('rak: layar awal menunjukkan isi tiap surah dan melanjutkan di ayat yang te
 });
 
 test('latihan tambahan hanya muncul bila diminta di Pengaturan', async (t) => {
-  const a = await buka(t, {}, { mode: 'susun' });
+  const a = await buka(t, {}, { presetAnak: 'dampingi', mode: 'susun' });
   const mode = () => a.page.locator('.mode-btn:visible').count();
   await a.lanjut();
   assert.equal(await mode(), 2);

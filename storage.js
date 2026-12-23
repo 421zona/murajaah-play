@@ -78,7 +78,7 @@ function sanitizeState(raw) {
   const validThemes = new Set(['light', 'dark']);
   const validStatuses = new Set(['belum', 'ulang', 'hafal']);
 
-  // State yang sudah ada tanpa preset (versi lama) dianggap Mandiri agar tampilannya tidak berubah.
+  // State yang sudah ada tanpa preset (versi lama) dianggap Mandiri; huruf, ukuran, dan tajwidnya tetap.
   const presetAnak = raw.presetAnak === 'dampingi' ? 'dampingi' : 'mandiri';
   const dampingi = presetAnak === 'dampingi';
   const bawaan = PRESET_ANAK[presetAnak];
@@ -180,12 +180,8 @@ function sanitizeState(raw) {
         : base.showTranslation,
     arabicSize: validSizes.has(raw.arabicSize) ? raw.arabicSize : bawaan.arabicSize,
     arabicFont: validFonts.has(raw.arabicFont) ? raw.arabicFont : bawaan.arabicFont,
-    // Pengguna lama yang sedang memakai Sembunyi/Uji tetap melihat semua latihan.
-    modeLengkap:
-      !dampingi &&
-      (typeof raw.modeLengkap === 'boolean'
-        ? raw.modeLengkap
-        : raw.mode === 'potongan' || raw.mode === 'uji'),
+    // Selalu mengikuti preset agar tombol Mode Anak sesuai dengan latihan yang tampil.
+    modeLengkap: bawaan.modeLengkap,
     tajwidColors:
       typeof raw.tajwidColors === 'boolean' ? raw.tajwidColors : bawaan.tajwidColors,
     theme: validThemes.has(raw.theme) ? raw.theme : base.theme,

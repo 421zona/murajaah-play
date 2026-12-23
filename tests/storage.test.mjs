@@ -34,10 +34,12 @@ test('preset anak: instalasi baru Dampingi, state lama Mandiri, nilai tak valid 
   };
   try {
     const dampingi = ['dampingi', 'jelas', 'lg', false, false, 'susun'];
-    const lama = ['mandiri', 'mushaf', 'md', true, false, 'baca'];
+    const lama = ['mandiri', 'mushaf', 'md', true, true, 'baca'];
     assert.deepEqual(muat(null), dampingi);
     assert.deepEqual(muat({ mode: 'baca' }), lama);
     assert.deepEqual(muat({ mode: 'baca', presetAnak: 'hack' }), lama);
+    // Pilihan "Sederhana" versi lama tidak boleh membuat Mandiri tanpa Sembunyi/Uji.
+    assert.deepEqual(muat({ mode: 'baca', modeLengkap: false }), lama);
     assert.deepEqual(muat({ mode: 'uji' }), ['mandiri', 'mushaf', 'md', true, true, 'uji']);
     // Dampingi tidak boleh terjebak di latihan yang tersembunyi.
     assert.deepEqual(muat({ presetAnak: 'dampingi', mode: 'uji', modeLengkap: true }), dampingi);
