@@ -448,6 +448,69 @@ test('pita judul halaman memuat nama Arab dan arti surah, muat di 320px', async 
   }
 });
 
+test('huruf Arab di halaman mushaf punya ruang vertikal di semua ukuran', async (t) => {
+  const { surah: daftar } = JSON.parse(await readFile(join(ROOT, 'data/juz30-ramah-anak.json'), 'utf8'));
+  for (const [id, theme, arabicFont] of [['al-kafirun', 'light', 'mushaf'], ['an-nasr', 'dark', 'jelas']]) {
+    const surah = daftar.find((s) => s.id === id);
+    const a = await buka(t, {}, {
+      mode: 'susun', activeSurahId: id, theme, arabicFont,
+      levelSelesai: surah.ayat.slice(1).map((ayat) => `${id}:${ayat.nomor}`),
+    });
+    await a.lanjut();
+    await a.page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 390]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      for (const root of [16, 20]) {
+        for (const size of ['sm', 'md', 'lg']) {
+          const u = await a.page.evaluate(([akar, z]) => {
+            document.documentElement.style.fontSize = `${akar}px`;
+            document.querySelector(`.size-btn[data-size="${z}"]`).click();
+            const el = (s) => document.querySelector(s);
+            const ctx = document.createElement('canvas').getContext('2d');
+            const tinta = (e) => {
+              const gaya = getComputedStyle(e);
+              ctx.font = `${gaya.fontSize} ${gaya.fontFamily}`;
+              const m = ctx.measureText(e.textContent);
+              return { atas: m.actualBoundingBoxAscent, bawah: m.actualBoundingBoxDescent };
+            };
+            const judul = el('#halaman-judul-arab');
+            const tintaJudul = tinta(judul);
+            const penanda = document.createElement('span'); // kotak kosong duduk tepat di garis dasar huruf
+            penanda.style.display = 'inline-block';
+            judul.append(penanda);
+            const dasar = penanda.getBoundingClientRect().bottom;
+            penanda.remove();
+            const pita = el('#halaman-judul').getBoundingClientRect();
+            const gulir = el('#halaman-gulir');
+            const baris = parseFloat(getComputedStyle(el('#halaman-isi')).lineHeight);
+            return {
+              ruangAtas: dasar - tintaJudul.atas - pita.top,
+              ruangBawah: pita.bottom - dasar - tintaJudul.bawah,
+              sisaBaris: Math.min(...[...document.querySelectorAll('.halaman-teks')].map((e) => {
+                const k = tinta(e);
+                return baris - k.atas - k.bawah;
+              })),
+              jumlahBaris: gulir.clientHeight / baris,
+              luberIsi: gulir.scrollWidth - gulir.clientWidth,
+              luberLayar: document.documentElement.scrollWidth - innerWidth,
+              luberJudul: el('#halaman-judul').scrollWidth - el('#halaman-judul').clientWidth,
+              arab: judul.textContent,
+              arti: el('#halaman-judul-arti').textContent,
+            };
+          }, [root, size]);
+          const info = `${id} ${width}px root ${root}px ${size}: ${JSON.stringify(u)}`;
+          assert.ok(u.ruangAtas >= 1 && u.ruangBawah >= 1, `judul terpotong — ${info}`);
+          assert.ok(u.sisaBaris >= 0, `huruf lebih tinggi daripada barisnya — ${info}`);
+          assert.ok(u.jumlahBaris >= 3 && u.jumlahBaris < 3.5, `bukan 3 baris — ${info}`);
+          assert.ok(u.luberIsi <= 0 && u.luberLayar <= 0 && u.luberJudul <= 0, `meluber — ${info}`);
+          assert.equal(u.arab, `سُورَةُ ${surah.namaArab}`);
+          assert.equal(u.arti, surah.artiNama);
+        }
+      }
+    }
+  }
+});
+
 test('label baru muat di layar 320px dan mengikuti status', async (t) => {
   const a = await buka(t, { 1: LAMA }, { mode: 'baca', modeLengkap: true, levelSelesai: ['al-falaq:1'] });
   await a.page.setViewportSize({ width: 320, height: 780 });
