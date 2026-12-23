@@ -160,6 +160,7 @@ test('ringkasan sesi lama hilang setelah impor dan setelah reset', async (t) => 
   await reset.jawab('ingat');
   await reset.page.click('.nav-link[data-view="daftar"]');
   await reset.page.click('#btn-reset-progress');
+  await reset.page.waitForTimeout(450); // ketukan ganda sengaja diabaikan
   await reset.page.click('#btn-reset-confirm');
   await reset.page.click('.nav-link[data-view="latihan"]');
   assert.equal(await reset.kartu(), null);
@@ -173,6 +174,7 @@ async function susunAyat(page, surahId, index) {
   }, [surahId, index]);
   for (const kata of potongan) {
     const opsi = page.locator('.option-word-btn');
+    await page.waitForTimeout(450); // jeda wajar; ketukan ganda di titik sama sengaja diabaikan
     await opsi.nth((await opsi.allTextContents()).indexOf(kata)).click();
   }
 }
@@ -219,4 +221,66 @@ test('surah panjang langsung terbuka di ayat aktif', async (t) => {
     const slot = document.querySelector('.is-aktif .halaman-kosong').getBoundingClientRect();
     return slot.top >= kotak.top && slot.bottom <= kotak.bottom;
   });
+});
+
+/** Dua ketukan cepat di titik yang sama, seperti jari yang mengetuk ganda. */
+async function ketukGanda(page, locator) {
+  await page.waitForTimeout(450);
+  await locator.scrollIntoViewIfNeeded();
+  const b = await locator.boundingBox();
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(60);
+  await page.mouse.click(x, y);
+}
+
+test('ketukan ganda tidak dihitung sebagai jawaban', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  // Jawaban salah yang terketuk ganda hanya mengurangi satu nyawa.
+  const salah = await a.page.evaluate(async () => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    const benar = data.surah.find((s) => s.id === 'an-nas').ayat[0].potongan[0].arab;
+    return [...document.querySelectorAll('.option-word-btn')].findIndex((b) => b.textContent !== benar);
+  });
+  await ketukGanda(a.page, a.page.locator('.option-word-btn').nth(salah));
+  assert.equal(await a.page.textContent('#lives-text'), '2/3');
+
+  // "Lanjut" yang terketuk ganda tidak menjawab ayat berikutnya. Satu opsi
+  // ditaruh tepat di bawah jari supaya hasilnya tidak bergantung pada acakan.
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForTimeout(450);
+  const b = await a.page.locator('#btn-game-peek').boundingBox();
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await a.page.mouse.click(x, y);
+  await a.page.evaluate(([px, py]) => {
+    const opsi = document.querySelector('.option-word-btn');
+    Object.assign(opsi.style, { position: 'fixed', left: `${px - 40}px`, top: `${py - 30}px`, zIndex: 99 });
+  }, [x, y]);
+  await a.page.mouse.click(x, y);
+  assert.match(await a.page.textContent('#ayah-position'), /Ayat 2/);
+  assert.equal(await a.page.textContent('#lives-text'), '3/3');
+  assert.equal(await a.page.locator('.placed-word').count(), 0);
+});
+
+test('ukuran huruf Arab berlaku untuk halaman mushaf dan kartu kata', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun', levelSelesai: ['an-nas:1'] });
+  const ukuran = () => a.page.evaluate(() =>
+    ['.halaman-isi', '.halaman-bismillah', '.option-word-btn'].map((s) =>
+      parseFloat(getComputedStyle(document.querySelector(s)).fontSize)));
+  const hasil = [];
+  for (const size of ['sm', 'md', 'lg']) {
+    await a.page.evaluate((z) => document.querySelector(`.size-btn[data-size="${z}"]`).click(), size);
+    hasil.push(await ukuran());
+  }
+  for (const i of [0, 1, 2]) {
+    assert.ok(hasil[0][i] < hasil[1][i] && hasil[1][i] < hasil[2][i], JSON.stringify(hasil));
+  }
+});
+
+test('ketukan ganda pada tombol reset tidak menghapus progres', async (t) => {
+  const a = await buka(t, { 1: LAMA });
+  await a.page.click('.nav-link[data-view="daftar"]');
+  await ketukGanda(a.page, a.page.locator('#btn-reset-progress'));
+  assert.equal(await a.tampil('#btn-reset-confirm'), true, 'dialog konfirmasi tetap terbuka');
+  assert.equal((await a.simpanan()).progress['an-nas'][1].status, LAMA.status);
 });

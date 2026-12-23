@@ -1749,7 +1749,43 @@ async function handleImportFileSelected(event) {
   }
 }
 
+/**
+ * Abaikan ketukan ganda yang jatuh ke tombol lain. Setelah satu ketukan, layar bisa
+ * berganti sehingga tombol baru berada tepat di bawah jari dan ikut terpilih.
+ * Ketukan cepat berulang pada tombol yang sama tetap berlaku.
+ */
+function cegahKetukanGandaSalahSasaran() {
+  const JEDA_MS = 400;
+  const JARAK_PX = 30;
+  let akhir = null;
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail === 0) return; // papan ketik, pembaca layar, atau klik dari kode
+      const tombol = event.target.closest('button');
+      const ganda =
+        akhir &&
+        tombol !== akhir.tombol &&
+        event.timeStamp - akhir.waktu < JEDA_MS &&
+        Math.hypot(event.clientX - akhir.x, event.clientY - akhir.y) < JARAK_PX;
+      if (ganda) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      akhir = {
+        tombol: ganda ? akhir.tombol : tombol,
+        waktu: event.timeStamp,
+        x: event.clientX,
+        y: event.clientY,
+      };
+    },
+    true
+  );
+}
+
 function bindEvents() {
+  cegahKetukanGandaSalahSasaran();
+
   // Tombol Pilih Surat di pojok kiri atas header
   dom.btnOpenSurahPicker?.addEventListener('click', () => {
     SFX.playTap();
@@ -1937,6 +1973,7 @@ function bindEvents() {
       AppState.arabicSize = btn.dataset.size;
       persistState();
       applyPreferencesToDOM();
+      gulirKeAyatAktif(dom.halamanGulir);
     });
   });
 
