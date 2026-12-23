@@ -2304,6 +2304,19 @@ body[data-view='rak'] .btn-ke-rak,
   gap: 8px;
 }
 
+/* HP dengan empat latihan: tanpa ikon agar labelnya muat */
+@media (max-width: 600px) {
+  html[data-latihan='lengkap'] .mode-bar .mode-btn {
+    padding: 6px 1px;
+    font-size: clamp(0.8125rem, 3.8vw, 0.9375rem);
+    letter-spacing: -0.01em;
+  }
+
+  html[data-latihan='lengkap'] .mode-btn .icon {
+    display: none;
+  }
+}
+
 /* Rak "Mushaf Saya" */
 .rak-kepala {
   display: flex;
@@ -2489,9 +2502,22 @@ body.sedang-murajaah .btn-ayat {
   white-space: nowrap;
 }
 
-@media (max-width: 360px) {
+/* HP: panah ayat harus tetap sebaris dengan nomornya */
+@media (max-width: 600px) {
+  .ayah-card-head {
+    flex-wrap: wrap;
+  }
+
   .ayah-index-group {
     gap: 4px;
+  }
+
+  .repeat-btn {
+    padding-inline: 8px;
+  }
+
+  .repeat-btn .icon {
+    display: none;
   }
 
   .lives-indicator {

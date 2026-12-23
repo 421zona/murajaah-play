@@ -658,6 +658,7 @@ function applyPreferencesToDOM() {
     btn.setAttribute('aria-pressed', String(active));
   });
 
+  dom.html.dataset.latihan = AppState.modeLengkap ? 'lengkap' : 'sederhana';
   dom.latihanButtons.forEach((btn) => {
     const active = (btn.dataset.lengkap === 'ya') === AppState.modeLengkap;
     btn.classList.toggle('is-active', active);

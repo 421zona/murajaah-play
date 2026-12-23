@@ -377,6 +377,12 @@ test('latihan tambahan hanya muncul bila diminta di Pengaturan', async (t) => {
   await a.page.click('.latihan-btn[data-lengkap="ya"]');
   await a.page.click('button[data-view="daftar"]'); // kembali ke latihan
   assert.equal(await mode(), 4);
+  for (const width of [320, 360, 390]) {
+    await a.page.setViewportSize({ width, height: 780 });
+    const terpotong = await a.page.evaluate(() => [...document.querySelectorAll('.mode-btn')]
+      .filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent.trim()));
+    assert.deepEqual(terpotong, [], `label terpotong di ${width}px`);
+  }
   await a.page.click('.mode-btn[data-mode="uji"]');
   await a.page.click('button[data-view="daftar"]');
   await a.page.click('.latihan-btn[data-lengkap="tidak"]');
@@ -396,4 +402,20 @@ test('setelah muraja\'ah, tombol Lanjut kembali ke posisi semula', async (t) => 
   await a.jawab('ingat');
   assert.equal(await a.tampil('#rak-mushaf'), true);
   assert.equal(await a.page.textContent('#lanjut-surah'), 'Al-Falaq · Ayat 3');
+});
+
+test('layar sempit: panah ayat tetap sebaris dan halaman tidak meluber', async (t) => {
+  for (const [mode, status] of [['susun', 'belum'], ['baca', 'ulang'], ['potongan', 'ulang'], ['uji', 'hafal']]) {
+    const a = await buka(t, {}, {
+      mode, activeSurahId: 'an-naba', activeAyahIndex: 38,
+      progress: { 'an-naba': { 39: { status, repeats: 12, tingkat: 1, terakhir: '2020-01-01' } } },
+    });
+    await a.lanjut();
+    for (const width of [320, 360, 390]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      const [kiri, kanan] = [await a.page.locator('#btn-prev-ayah').boundingBox(), await a.page.locator('#btn-next-ayah').boundingBox()];
+      assert.ok(Math.abs(kiri.y - kanan.y) < 2, `${mode} ${width}px: panah turun baris`);
+      assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `${mode} ${width}px meluber`);
+    }
+  }
 });
