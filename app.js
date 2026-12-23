@@ -1396,6 +1396,7 @@ function renderKartuMurajaah() {
 function akhiriSesi() {
   const { modeSemula } = sesi;
   sesi = null;
+  AppState.isUjiRevealed = false;
   if (AppState.mode === 'uji') AppState.mode = modeSemula;
   if (AppState.mode === 'susun') prepareSusunForCurrentAyah();
   else if (AppState.mode === 'potongan') prepareClozeForCurrentAyah(false);
@@ -1454,7 +1455,8 @@ function selesaikanSesi() {
   renderAll();
   window.scrollTo({ top: 0 });
   SFX.playCelebration();
-  if (surahTuntas) openCelebrationModal(surahTuntas);
+  // Cek ulang: ayat lain di surah ini bisa saja dijawab "Lupa" setelahnya.
+  if (surahTuntas && isSurahCompleted(surahTuntas)) openCelebrationModal(surahTuntas);
 }
 
 function jawabSesi(ingat) {
@@ -1665,6 +1667,7 @@ async function handleImportFileSelected(event) {
     AppState.skor = restored.skor;
     AppState.levelSelesai = restored.levelSelesai;
     AppState.progress = restored.progress;
+    ringkasanSesi = '';
 
     // Pastikan surah yang dipulihkan tersedia pada dataset saat ini
     if (AppState.dataset) {
@@ -1935,6 +1938,7 @@ function bindEvents() {
     const surah = getCurrentSurah();
     if (surah) {
       delete AppState.progress[surah.id];
+      ringkasanSesi = '';
       const prefix = `${surah.id}:`;
       AppState.levelSelesai = AppState.levelSelesai.filter(
         (key) => !key.startsWith(prefix)
