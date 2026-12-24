@@ -918,7 +918,6 @@ const dom = {
   juzInline: document.getElementById('juz-inline'),
   juzJudul: document.getElementById('juz-judul'),
   juzInfo: document.getElementById('juz-info'),
-  juzDaftar: document.getElementById('juz-daftar'),
   juzFeedback: document.getElementById('juz-feedback'),
   btnJuzKembali: document.getElementById('btn-juz-kembali'),
   bintangMinggu: document.getElementById('bintang-minggu'),
@@ -1511,8 +1510,6 @@ function renderJuz() {
 
   if (juz === 30) {
     const surahs = getOrderedPlayableSurahs();
-    dom.juzDaftar.hidden = true;
-    dom.juzDaftar.replaceChildren();
     dom.rakBuku.hidden = false;
     dom.btnSemuaSurah.hidden = !(
       AppState.presetAnak === 'dampingi' && surahs.length > BUKU_AWAL_DAMPINGI
@@ -1526,57 +1523,68 @@ function renderJuz() {
     return;
   }
 
-  dom.rakBuku.hidden = true;
-  dom.btnSemuaSurah.hidden = true;
-  dom.juzDaftar.hidden = false;
-  dom.juzDaftar.className = 'juz-daftar';
-  dom.juzDaftar.replaceChildren();
-
   const daftar = surahDiJuz(juz);
+  dom.rakBuku.hidden = false;
+  dom.btnSemuaSurah.hidden = true;
   if (dom.juzInfo) {
     dom.juzInfo.textContent = `${daftar.length} surah · ${totalAyatJuz(daftar, juz)} ayat`;
   }
+  renderBukuJuz(dom.rakBuku, daftar, juz);
+}
 
+function renderBukuJuz(wadah, daftar, juz) {
   if (!daftar.length) {
     const kosong = document.createElement('p');
     kosong.className = 'jelajah-kosong';
     kosong.textContent = 'Belum ada surah pada juz ini.';
-    dom.juzDaftar.appendChild(kosong);
+    wadah.replaceChildren(kosong);
     return;
   }
 
-  for (const entri of daftar) {
-    const rentang = rentangJuz(entri, juz);
-    const tombol = document.createElement('button');
-    tombol.type = 'button';
-    tombol.className = 'jelajah-surah';
-    tombol.dataset.surah = entri.id;
+  wadah.replaceChildren(
+    ...daftar.map((entri) => {
+      const rentang = rentangJuz(entri, juz);
+      const tersimpan =
+        AppState.luar.has(entri.id) || AppState.surahDiunduh.includes(entri.id);
+      const status = tersimpan
+        ? 'Tersimpan'
+        : entri.file
+          ? 'Unduh'
+          : 'Siap offline';
 
-    const nomor = document.createElement('span');
-    nomor.className = 'jelajah-nomor tabular-nums';
-    nomor.textContent = String(entri.nomor).padStart(3, '0');
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.className = 'buku buku-jelajah';
+      tombol.dataset.surah = entri.id;
+      tombol.setAttribute(
+        'aria-label',
+        `Surah ${entri.nama}, ayat ${rentang.mulai}–${rentang.selesai}, ${status}`
+      );
 
-    const isi = document.createElement('span');
-    isi.className = 'jelajah-surah-isi';
-    const nama = document.createElement('strong');
-    nama.textContent = entri.nama;
-    const arti = document.createElement('span');
-    arti.className = 'jelajah-surah-arti';
-    arti.textContent = `${entri.artiNama} · ${entri.golongan}`;
-    isi.append(nama, arti);
+      const sampul = document.createElement('span');
+      sampul.className = 'buku-sampul';
+      const arab = document.createElement('span');
+      arab.className = 'buku-arab';
+      arab.lang = 'ar';
+      arab.dir = 'rtl';
+      arab.textContent = entri.namaArab;
+      sampul.appendChild(arab);
 
-    const status = document.createElement('span');
-    status.className = 'jelajah-surah-meta';
-    const tersimpan =
-      AppState.luar.has(entri.id) || AppState.surahDiunduh.includes(entri.id);
-    status.textContent = `${rentang.mulai}–${rentang.selesai} · ${
-      tersimpan ? 'Tersimpan' : entri.file ? 'Unduh' : 'Siap offline'
-    }`;
+      const nama = document.createElement('span');
+      nama.className = 'buku-nama';
+      nama.textContent = entri.nama;
 
-    tombol.append(nomor, isi, status);
-    tombol.addEventListener('click', () => bukaSurahJuz(entri, rentang.mulai, tombol));
-    dom.juzDaftar.appendChild(tombol);
-  }
+      const jumlah = document.createElement('span');
+      jumlah.className = 'buku-jumlah';
+      jumlah.textContent = `${rentang.mulai}–${rentang.selesai} · ${status}`;
+
+      tombol.append(sampul, nama, jumlah);
+      tombol.addEventListener('click', () =>
+        bukaSurahJuz(entri, rentang.mulai, tombol)
+      );
+      return tombol;
+    })
+  );
 }
 
 async function bukaSurahJuz(entri, mulai, tombol) {

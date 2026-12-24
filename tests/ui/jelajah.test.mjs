@@ -208,7 +208,7 @@ test('Al-Fatihah selesai: tombol Selesai membuka pilihan lanjut atau Beranda', a
   await page.click('.juz-kartu[data-juz="1"]');
   await page.waitForSelector('#juz-inline:not([hidden])');
   await page.waitForTimeout(450);
-  await page.click('#juz-daftar .jelajah-surah');
+  await page.click('#rak-buku .buku[data-surah="al-fatihah"]');
   await page.waitForSelector('#btn-next-ayah', { state: 'visible' });
   for (let i = 0; i < 6; i += 1) await page.click('#btn-next-ayah');
   await susunAyatPenuh(page, 'al-fatihah', 7);
@@ -250,7 +250,7 @@ test('Al-Fatihah selesai: lanjut membuka Al-Baqarah', async (t) => {
   await page.click('.juz-kartu[data-juz="1"]');
   await page.waitForSelector('#juz-inline:not([hidden])');
   await page.waitForTimeout(450);
-  await page.click('#juz-daftar .jelajah-surah');
+  await page.click('#rak-buku .buku[data-surah="al-fatihah"]');
   await page.waitForSelector('#btn-next-ayah', { state: 'visible' });
   for (let i = 0; i < 6; i += 1) await page.click('#btn-next-ayah');
   await susunAyatPenuh(page, 'al-fatihah', 7);

@@ -2896,6 +2896,13 @@ body[data-view='rak'] .btn-ke-rak,
   color: var(--accent);
 }
 
+/* Kartu surah dari juz lain: komponen buku yang sama, meta rentang + status. */
+.buku-jelajah .buku-jumlah {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+
 /* Panah ayat menempel pada nomor ayat */
 .btn-ayat {
   display: inline-flex;
@@ -4274,17 +4281,6 @@ html[data-latar='kertas'] .pita-latar {
   color: var(--text-secondary);
   font-size: 0.85rem;
   font-weight: 600;
-}
-
-.juz-daftar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.juz-daftar.rak-buku {
-  display: grid;
-  gap: 18px 12px;
 }
 
 @media (max-width: 380px) {
