@@ -37,6 +37,17 @@ import {
   dominantClass,
   indexChunkOffsets,
 } from './tajwid.js';
+import {
+  AUDIO_CACHE,
+  AUDIO_MARKER_PAKET,
+  AUDIO_QARI,
+  formatDurasi,
+  formatMB,
+  perkiraanDetik,
+  urlAudio,
+  urlAudioRemote,
+  urlPenandaSurah,
+} from './audio.js';
 
 const DATASET_URLS = [
   './data/juz30-sample.json',
@@ -44,8 +55,6 @@ const DATASET_URLS = [
   './data/juz30-ramah-anak.json',
 ];
 const KATALOG_URL = './data/katalog.json';
-// Pilot audio qari: hanya surah ini yang punya berkas audio/<surah.id>-<nomor>.mp3.
-const AUDIO_PILOT = { 'an-nas': 6, 'al-falaq': 5, 'al-ikhlas': 4 };
 const MAX_LIVES = 3;
 const BUKU_AWAL_DAMPINGI = 6;
 const POINTS_PER_WORD = 10;
@@ -105,6 +114,9 @@ let fokusSebelumModal = null;
 let langkahPengenalan = 0;
 
 function modalAktif() {
+  if (dom.audioModal && !dom.audioModal.hidden) {
+    return dom.audioModal;
+  }
   if (dom.jelajahModal && !dom.jelajahModal.hidden) {
     return dom.jelajahModal;
   }
@@ -726,6 +738,21 @@ const dom = {
   dengarLabel: document.getElementById('dengar-label'),
   dengarStatus: document.getElementById('dengar-status'),
   audioAyah: document.getElementById('audio-ayah'),
+  audioModal: document.getElementById('audio-modal'),
+  btnAudioTutup: document.getElementById('btn-audio-tutup'),
+  audioModalJudul: document.getElementById('audio-modal-judul'),
+  audioModalDesc: document.getElementById('audio-modal-desc'),
+  audioModalInfo: document.getElementById('audio-modal-info'),
+  audioProgress: document.getElementById('audio-progress'),
+  audioProgressLabel: document.getElementById('audio-progress-label'),
+  audioProgressPersen: document.getElementById('audio-progress-persen'),
+  audioProgressTrack: document.getElementById('audio-progress-track'),
+  audioProgressFill: document.getElementById('audio-progress-fill'),
+  audioProgressDetail: document.getElementById('audio-progress-detail'),
+  audioFeedback: document.getElementById('audio-feedback'),
+  btnAudioUtama: document.getElementById('btn-audio-utama'),
+  btnAudioOnline: document.getElementById('btn-audio-online'),
+  btnAudioBatal: document.getElementById('btn-audio-batal'),
 
   // Susun Ayat Gameplay DOM
   susunStage: document.getElementById('susun-stage'),
@@ -1766,9 +1793,356 @@ function renderHalaman(surah) {
   gulirKeAyatAktif(dom.halamanGulir);
 }
 
-/* Audio qari per ayat (pilot). Tidak ada data waktu per kata, jadi tidak ada sorot kata. */
+/* Audio qari per ayat. Berkas audio disimpan di Cache API terpisah:
+   Juz 30 diunduh sekali sebagai paket; surah 1–77 diunduh per surah. */
 let statusAudio = 'siap'; // 'siap' | 'memutar' | 'selesai' | 'gagal'
 let putaranAudio = 0; // membedakan play() yang masih berlaku dari yang sudah dihentikan
+let cekSiapAudio = false;
+let panelAudio = null;
+let unduhanAudio = null;
+
+function urlAbsolutAudio(rel) {
+  return new URL(rel, window.location.href).href;
+}
+
+async function bukaCacheAudio() {
+  if (!('caches' in window)) return null;
+  try {
+    return await caches.open(AUDIO_CACHE);
+  } catch {
+    return null;
+  }
+}
+
+async function penandaAudioAda(rel) {
+  const cache = await bukaCacheAudio();
+  if (!cache) return false;
+  try {
+    return Boolean(await cache.match(urlAbsolutAudio(rel)));
+  } catch {
+    return false;
+  }
+}
+
+async function audioSurahSiap(surah) {
+  if (isJuz30Surah(surah.id)) return penandaAudioAda(AUDIO_MARKER_PAKET);
+  return penandaAudioAda(urlPenandaSurah(surah.id));
+}
+
+function downlinkAudio() {
+  const koneksi = navigator.connection;
+  return koneksi && Number.isFinite(koneksi.downlink) ? koneksi.downlink : 2;
+}
+
+function barisInfoAudio(label, nilai) {
+  const baris = document.createElement('div');
+  baris.className = 'audio-info-baris';
+  const dt = document.createElement('dt');
+  dt.textContent = label;
+  const dd = document.createElement('dd');
+  dd.textContent = nilai;
+  baris.append(dt, dd);
+  return baris;
+}
+
+function berkasAudioSurah(surah) {
+  const entri = cariSurahKatalog(surah.id);
+  const nomor = entri?.nomor ?? surah.nomor;
+  return (surah.ayat || []).map((ayah) => ({
+    virtual: urlAbsolutAudio(urlAudio(nomor, ayah.nomor)),
+    remote: urlAudioRemote(nomor, ayah.nomor),
+  }));
+}
+
+function buatPanelAudio(surah) {
+  const paket = isJuz30Surah(surah.id);
+  const katalog = cariSurahKatalog(surah.id);
+  const berkas = paket
+    ? (AppState.dataset?.surah || []).flatMap((s) => berkasAudioSurah(s))
+    : berkasAudioSurah(surah);
+  const ukuran = paket
+    ? AppState.katalog?.audio?.paketJuz30?.ukuran || 0
+    : katalog?.audioUkuran || 0;
+  return {
+    paket,
+    surahId: surah.id,
+    surahNama: surah.nama,
+    files: berkas,
+    ukuran,
+    tersimpanFile: 0,
+    tersimpanBytes: 0,
+    status: 'memeriksa',
+    pesan: '',
+    error: false,
+    bytesAwal: 0,
+  };
+}
+
+function renderAudioPanel(panel) {
+  if (!panel || !dom.audioModal) return;
+  const jumlah = panel.files.length;
+  const persen = jumlah ? Math.round((panel.tersimpanFile / jumlah) * 100) : 0;
+  const bytes = panel.tersimpanBytes || 0;
+  const judul = panel.paket ? 'Audio Juz 30' : `Audio ${panel.surahNama}`;
+  dom.audioModalJudul.textContent = judul;
+
+  let deskripsi = panel.paket
+    ? `Paket audio Juz 30 (37 surah, 564 ayat) dibaca ${AUDIO_QARI.nama}. Unduh sekali, lalu bisa diputar offline. Butuh internet dan ruang ${formatMB(panel.ukuran)}.`
+    : `Audio surah ini tidak ikut dipasang. Putar online, atau unduh sekali agar bisa diputar offline. Butuh ruang ${formatMB(panel.ukuran)}.`;
+  if (panel.status === 'selesai') {
+    deskripsi = panel.paket
+      ? 'Paket audio Juz 30 sudah tersimpan dan siap diputar offline.'
+      : `Audio ${panel.surahNama} sudah tersimpan dan siap diputar offline.`;
+  }
+  dom.audioModalDesc.textContent = deskripsi;
+
+  dom.audioModalInfo.replaceChildren(
+    barisInfoAudio('Qari', AUDIO_QARI.nama),
+    barisInfoAudio('Kualitas', AUDIO_QARI.bitrate),
+    barisInfoAudio(
+      'Isi',
+      panel.paket ? `37 surah · ${jumlah} ayat` : `${jumlah} ayat`
+    ),
+    barisInfoAudio('Ukuran', formatMB(panel.ukuran)),
+    barisInfoAudio(
+      'Perkiraan',
+      formatDurasi(perkiraanDetik(panel.ukuran, downlinkAudio()))
+    )
+  );
+
+  const adaProgres =
+    panel.status === 'mengunduh' || (panel.status === 'info' && panel.tersimpanFile > 0);
+  dom.audioProgress.hidden = !adaProgres;
+  if (adaProgres) {
+    dom.audioProgressLabel.textContent =
+      panel.status === 'mengunduh'
+        ? panel.paket
+          ? 'Mengunduh paket Juz 30…'
+          : `Mengunduh ${panel.surahNama}…`
+        : 'Unduhan siap dilanjutkan';
+    dom.audioProgressPersen.textContent = `${persen}%`;
+    dom.audioProgressFill.style.width = `${persen}%`;
+    dom.audioProgressTrack.setAttribute('aria-valuenow', String(persen));
+    dom.audioProgressDetail.textContent = `${panel.tersimpanFile} dari ${jumlah} ayat · ${formatMB(bytes)} dari ${formatMB(panel.ukuran)}`;
+  }
+
+  const utama = dom.btnAudioUtama;
+  const online = dom.btnAudioOnline;
+  const batal = dom.btnAudioBatal;
+  utama.hidden = false;
+  utama.disabled = false;
+  online.hidden = true;
+  batal.hidden = true;
+
+  if (panel.status === 'memeriksa') {
+    utama.disabled = true;
+    utama.textContent = 'Memeriksa…';
+  } else if (panel.status === 'mengunduh') {
+    utama.hidden = true;
+    batal.hidden = false;
+  } else if (panel.status === 'selesai') {
+    utama.textContent = 'Putar sekarang';
+  } else {
+    const lanjut = panel.tersimpanFile > 0;
+    utama.textContent = `${lanjut ? 'Lanjutkan unduhan' : panel.paket ? 'Unduh paket' : 'Unduh surah'} (${formatMB(panel.ukuran)})`;
+    if (!panel.paket) {
+      online.hidden = false;
+      online.textContent = 'Putar online';
+    }
+  }
+
+  const teks = panel.status === 'selesai' ? 'Siap diputar offline.' : panel.pesan;
+  dom.audioFeedback.hidden = !teks;
+  dom.audioFeedback.className = `jelajah-feedback${panel.error ? ' is-error' : ''}`;
+  dom.audioFeedback.textContent = teks;
+}
+
+async function tandaiAudioSelesai(panel, cache) {
+  const rel = panel.paket ? AUDIO_MARKER_PAKET : urlPenandaSurah(panel.surahId);
+  await cache.put(
+    urlAbsolutAudio(rel),
+    new Response(
+      JSON.stringify({
+        selesaiPada: new Date().toISOString(),
+        ukuran: panel.ukuran,
+        jumlahAyat: panel.files.length,
+      }),
+      { headers: { 'Content-Type': 'application/json' } }
+    )
+  );
+  panel.tersimpanFile = panel.files.length;
+  panel.tersimpanBytes = panel.ukuran;
+  panel.status = 'selesai';
+  panel.pesan = '';
+  panel.error = false;
+}
+
+async function periksaPanelAudio(panel) {
+  if (await penandaAudioAda(panel.paket ? AUDIO_MARKER_PAKET : urlPenandaSurah(panel.surahId))) {
+    if (panelAudio !== panel) return;
+    panel.status = 'selesai';
+    panel.tersimpanFile = panel.files.length;
+    panel.tersimpanBytes = panel.ukuran;
+    renderAudioPanel(panel);
+    return;
+  }
+  const cache = await bukaCacheAudio();
+  if (cache && panel.files.length) {
+    const ada = await Promise.all(
+      panel.files.map((f) => cache.match(f.virtual).then(Boolean).catch(() => false))
+    );
+    if (panelAudio !== panel) return;
+    panel.tersimpanFile = ada.filter(Boolean).length;
+    panel.tersimpanBytes = Math.round((panel.ukuran * panel.tersimpanFile) / panel.files.length);
+    if (panel.tersimpanFile === panel.files.length) {
+      await tandaiAudioSelesai(panel, cache);
+      renderAudioPanel(panel);
+      return;
+    }
+  }
+  if (panelAudio !== panel) return;
+  panel.status = 'info';
+  panel.pesan = '';
+  panel.error = false;
+  renderAudioPanel(panel);
+}
+
+function bukaModalAudio(surah) {
+  if (!dom.audioModal || !surah) return;
+  if (panelAudio) return;
+  const panel = buatPanelAudio(surah);
+  panelAudio = panel;
+  simpanFokusModal();
+  renderAudioPanel(panel);
+  dom.audioModal.hidden = false;
+  dom.btnAudioUtama?.focus();
+  periksaPanelAudio(panel);
+}
+
+function batalkanUnduhanAudio() {
+  if (!unduhanAudio) return;
+  try {
+    unduhanAudio.controller.abort();
+  } catch {
+    // AbortController bisa sudah selesai; abaikan.
+  }
+}
+
+function tutupAudioModal() {
+  if (!dom.audioModal || dom.audioModal.hidden) return;
+  batalkanUnduhanAudio();
+  dom.audioModal.hidden = true;
+  panelAudio = null;
+  pulihkanFokusModal();
+}
+
+async function mulaiUnduhAudio(panel) {
+  if (!panel || unduhanAudio || !panel.files.length) return;
+  const cache = await bukaCacheAudio();
+  if (!cache) {
+    panel.status = 'gagal';
+    panel.error = true;
+    panel.pesan = 'Penyimpanan audio tidak tersedia di browser ini.';
+    renderAudioPanel(panel);
+    return;
+  }
+
+  const ada = await Promise.all(
+    panel.files.map((f) => cache.match(f.virtual).then(Boolean).catch(() => false))
+  );
+  const belum = panel.files.filter((_, i) => !ada[i]);
+  panel.tersimpanFile = panel.files.length - belum.length;
+  panel.tersimpanBytes = Math.round((panel.ukuran * panel.tersimpanFile) / panel.files.length);
+
+  if (!belum.length) {
+    try {
+      await tandaiAudioSelesai(panel, cache);
+      renderAudioPanel(panel);
+    } catch {
+      panel.status = 'gagal';
+      panel.error = true;
+      panel.pesan = 'Audio sudah lengkap, tetapi penandanya gagal disimpan. Coba lagi.';
+      renderAudioPanel(panel);
+    }
+    return;
+  }
+
+  const controller = new AbortController();
+  const aktif = { panel, controller };
+  unduhanAudio = aktif;
+  panel.bytesAwal = panel.tersimpanBytes;
+  panel.status = 'mengunduh';
+  panel.pesan = '';
+  panel.error = false;
+  renderAudioPanel(panel);
+  const mulai = performance.now();
+  let indeks = 0;
+
+  const perbarui = () => {
+    if (panelAudio !== panel) return;
+    panel.tersimpanBytes = Math.round((panel.ukuran * panel.tersimpanFile) / panel.files.length);
+    renderAudioPanel(panel);
+    const persen = Math.round((panel.tersimpanFile / panel.files.length) * 100);
+    dom.audioProgressPersen.textContent = `${persen}%`;
+    dom.audioProgressFill.style.width = `${persen}%`;
+    dom.audioProgressTrack.setAttribute('aria-valuenow', String(persen));
+    const detik = (performance.now() - mulai) / 1000;
+    const baru = panel.tersimpanBytes - panel.bytesAwal;
+    let sisa = '';
+    if (detik > 0.5 && baru > 0 && panel.tersimpanBytes < panel.ukuran) {
+      sisa = ` · ${formatDurasi(((panel.ukuran - panel.tersimpanBytes) / baru) * detik)} tersisa`;
+    }
+    dom.audioProgressDetail.textContent = `${panel.tersimpanFile} dari ${panel.files.length} ayat · ${formatMB(panel.tersimpanBytes)} dari ${formatMB(panel.ukuran)}${sisa}`;
+  };
+
+  const kerja = async () => {
+    while (true) {
+      if (controller.signal.aborted) throw new DOMException('Dibatalkan', 'AbortError');
+      const i = indeks++;
+      if (i >= belum.length) return;
+      const berkas = belum[i];
+      const res = await fetch(berkas.remote, {
+        signal: controller.signal,
+        mode: 'cors',
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const isi = await res.arrayBuffer();
+      await cache.put(
+        berkas.virtual,
+        new Response(isi, { headers: { 'Content-Type': 'audio/mpeg' } })
+      );
+      panel.tersimpanFile += 1;
+      perbarui();
+    }
+  };
+
+  try {
+    const hasil = await Promise.allSettled(
+      Array.from({ length: Math.min(4, belum.length) }, () => kerja())
+    );
+    const gagal = hasil.find((r) => r.status === 'rejected');
+    if (gagal) throw gagal.reason;
+    if (panelAudio !== panel) return;
+    await tandaiAudioSelesai(panel, cache);
+    panel.tersimpanBytes = panel.ukuran;
+    renderAudioPanel(panel);
+  } catch (error) {
+    if (panelAudio !== panel) return;
+    if (error?.name === 'AbortError' || controller.signal.aborted) {
+      panel.status = 'info';
+      panel.pesan = 'Unduhan dibatalkan. Sebagian yang sudah selesai tetap tersimpan.';
+      panel.error = false;
+    } else {
+      panel.status = 'gagal';
+      panel.pesan = 'Unduhan belum selesai. Periksa koneksi internet lalu coba lagi.';
+      panel.error = true;
+    }
+    renderAudioPanel(panel);
+  } finally {
+    if (unduhanAudio === aktif) unduhanAudio = null;
+  }
+}
 
 function renderDengar() {
   const surah = getCurrentSurah();
@@ -1776,13 +2150,17 @@ function renderDengar() {
   if (!surah || !ayah) return;
   // Di mode Sembunyi dan Uji (termasuk sesi muraja'ah), audio akan membocorkan jawaban.
   const modeCocok = AppState.mode === 'susun' || AppState.mode === 'baca';
-  dom.dengar.hidden = !modeCocok || !(ayah.nomor <= AUDIO_PILOT[surah.id]);
+  dom.dengar.hidden = !modeCocok;
 
   const label = { memutar: 'Hentikan', selesai: 'Dengar lagi' }[statusAudio] || 'Dengar';
   dom.dengarLabel.textContent = label;
   dom.btnDengar.setAttribute('aria-label', `${label} ayat ${ayah.nomor}`);
   dom.dengarStatus.textContent =
-    statusAudio === 'gagal' ? 'Audio belum bisa diputar. Coba lagi, ya.' : '';
+    statusAudio === 'gagal'
+      ? navigator.onLine
+        ? 'Audio belum bisa diputar. Coba lagi, ya.'
+        : 'Audio belum tersedia offline. Unduh dulu, ya.'
+      : '';
 }
 
 /** Hentikan dan lepaskan audio, supaya ayat lama tidak mungkin terputar lagi. */
@@ -1797,22 +2175,42 @@ function hentikanAudio(statusBaru = 'siap') {
   renderDengar();
 }
 
-function toggleDengar() {
-  if (statusAudio === 'memutar') {
-    hentikanAudio();
-    return;
-  }
-  const surah = getCurrentSurah();
-  const ayah = getCurrentAyah();
-  if (!surah || !ayah) return;
-
+function putarAudioSekarang(surah, ayah) {
+  const entri = cariSurahKatalog(surah.id);
+  const nomor = entri?.nomor ?? surah.nomor;
+  if (!nomor) return;
   const putaran = ++putaranAudio;
   statusAudio = 'memutar';
-  dom.audioAyah.src = `audio/${surah.id}-${ayah.nomor}.mp3`;
+  dom.audioAyah.src = urlAudio(nomor, ayah.nomor);
   renderDengar();
   dom.audioAyah.play().catch(() => {
     if (putaran === putaranAudio) hentikanAudio('gagal');
   });
+}
+
+async function toggleDengar() {
+  if (statusAudio === 'memutar') {
+    hentikanAudio();
+    return;
+  }
+  if (cekSiapAudio) return;
+  const surah = getCurrentSurah();
+  const ayah = getCurrentAyah();
+  if (!surah || !ayah) return;
+  cekSiapAudio = true;
+  dom.btnDengar.disabled = true;
+  try {
+    const siap = await audioSurahSiap(surah);
+    if (getCurrentSurah()?.id !== surah.id) return;
+    if (!siap) {
+      bukaModalAudio(surah);
+      return;
+    }
+    putarAudioSekarang(surah, ayah);
+  } finally {
+    cekSiapAudio = false;
+    dom.btnDengar.disabled = false;
+  }
 }
 
 function bindAudio() {
@@ -1828,6 +2226,38 @@ function bindAudio() {
   });
   audio.addEventListener('error', () => {
     if (statusAudio === 'memutar' && audio.error) hentikanAudio('gagal');
+  });
+
+  dom.btnAudioTutup?.addEventListener('click', () => {
+    SFX.playTap();
+    tutupAudioModal();
+  });
+  dom.audioModal?.addEventListener('click', (event) => {
+    if (event.target === dom.audioModal) tutupAudioModal();
+  });
+  dom.btnAudioUtama?.addEventListener('click', () => {
+    const panel = panelAudio;
+    if (!panel) return;
+    SFX.playTap();
+    if (panel.status === 'selesai') {
+      tutupAudioModal();
+      const surah = getCurrentSurah();
+      const ayah = getCurrentAyah();
+      if (surah && ayah) putarAudioSekarang(surah, ayah);
+      return;
+    }
+    mulaiUnduhAudio(panel);
+  });
+  dom.btnAudioOnline?.addEventListener('click', () => {
+    SFX.playTap();
+    tutupAudioModal();
+    const surah = getCurrentSurah();
+    const ayah = getCurrentAyah();
+    if (surah && ayah) putarAudioSekarang(surah, ayah);
+  });
+  dom.btnAudioBatal?.addEventListener('click', () => {
+    SFX.playTap();
+    batalkanUnduhanAudio();
   });
 }
 
@@ -2570,6 +3000,7 @@ function bindEvents() {
   window.addEventListener('popstate', (event) => {
     if (!AppState.dataset) return;
     tutupJelajah();
+    tutupAudioModal();
     tutupPengenalan();
     closeCelebrationModal();
     if (sesi) {
@@ -2817,6 +3248,10 @@ function bindEvents() {
     if (jebakFokusModal(event)) return;
 
     if (event.key === 'Escape') {
+      if (dom.audioModal && !dom.audioModal.hidden) {
+        tutupAudioModal();
+        return;
+      }
       if (dom.jelajahModal && !dom.jelajahModal.hidden) {
         tutupJelajah();
         return;

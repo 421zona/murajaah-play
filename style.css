@@ -3824,3 +3824,150 @@ html[data-theme='dark'][data-latar='fajar'],
     font-size: 0.72rem;
   }
 }
+
+/* ==========================================================================
+   Modal Audio Qari: info ukuran/unduh, progres, dan status offline
+   ========================================================================== */
+.modal-card-audio {
+  position: relative;
+  max-width: 460px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  animation: kartuMuncul 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-card-audio .modal-title {
+  padding-right: 40px;
+}
+
+.audio-info {
+  margin: 0 0 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.audio-info-baris {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.86rem;
+}
+
+.audio-info-baris:last-child {
+  border-bottom: 0;
+}
+
+.audio-info-baris dt {
+  color: var(--text-muted);
+}
+
+.audio-info-baris dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.audio-progress {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
+.audio-progress[hidden] {
+  display: none;
+}
+
+.audio-progress-kepala {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.audio-progress-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.audio-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 160ms ease-out;
+}
+
+.audio-progress-detail {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.audio-modal-aksi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.audio-modal-aksi .touch-btn {
+  width: 100%;
+}
+
+.audio-modal-aksi [hidden] {
+  display: none;
+}
+
+.audio-catatan {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 380px) {
+  .modal-card-audio {
+    padding: 20px 16px;
+  }
+
+  .audio-info-baris {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .modal-card-audio {
+    padding: 18px 16px;
+  }
+
+  .modal-card-audio .modal-desc {
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+  }
+
+  .audio-info {
+    margin-bottom: 10px;
+  }
+
+  .audio-info-baris {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .audio-modal-aksi {
+    gap: 8px;
+  }
+}

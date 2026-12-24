@@ -7,7 +7,7 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
 114 surah dapat dibaca dan dilatih, dengan data surah 1–77 dimuat saat dipilih.
 
 - Aplikasi: <https://421zona.github.io/murajaah-play/>
-- Data & versi: Juz 30 offline, Jelajah 30 Juz, versi data `2.3.0`
+- Data & versi: Juz 30 offline, Jelajah 30 Juz, audio qari, versi data `2.4.0`
 
 ## Fitur
 
@@ -58,11 +58,14 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
   halaman ada 5 bintang capaian yang terisi sesuai persentase ayat surah itu.
 - **Dua gaya huruf**: Mushaf (LPMQ Isep Misbah, standar Kemenag) dan Mudah
   dibaca (Noto Naskh Arabic).
-- **Dengar ayat (pilot)**: audio per ayat untuk **3 surah saja** — An-Nas,
-  Al-Falaq, dan Al-Ikhlas. Lihat [Audio pilot](#audio-pilot).
+- **Dengar ayat**: audio per ayat untuk seluruh surah. Juz 30 diunduh sekali
+  sebagai satu paket (±51,2 MB); surah 1–77 diunduh per surah. Modal audio
+  menampilkan ukuran, perkiraan waktu, progres, dan tombol batal; setelah selesai
+  audio bisa diputar offline. Lihat [Audio qari](#audio-qari).
 - **PWA offline-first**: service worker menyimpan shell, data Juz 30, ikon, dan
-  font; audio pilot disimpan otomatis saat pertama diputar, bukan diunduh di
-  awal. Berkas surah 1–77 disimpan saat pertama dibuka dan tersedia lagi offline.
+  font. Audio disimpan terpisah di cache audio saat diunduh, bukan saat
+  pemasangan. Berkas surah 1–77 disimpan saat pertama dibuka dan tersedia lagi
+  offline.
 - **Statistik kunjungan**: GoatCounter (`murajaahplay.goatcounter.com`) — tanpa
   cookie, tanpa data pribadi, dan tidak dimuat saat offline. Tidak ada iklan.
   Skrip pihak ketiga satu-satunya di aplikasi ini, dipin ke `count.v5.js` dengan
@@ -88,19 +91,23 @@ Data teks diambil dari mirror statis
 [`quran-json`](https://quran-json.risanb.com/) (`text/kemenag` dan
 `translations/id-affairs`) agar dapat diverifikasi tanpa API berbayar.
 
-## Audio pilot
+## Audio qari
 
 Tombol **Dengar** di mode Susun dan Baca memutar bacaan ayat yang sedang aktif.
+Audio tidak pernah diputar otomatis dan tidak menyorot kata, karena tidak ada
+data waktu per kata.
 
 - Qari: Mishary Rashid Alafasy, dari [EveryAyah.com](https://everyayah.com/)
   (`Alafasy_128kbps`).
-- Hanya An-Nas (6 ayat), Al-Falaq (5), dan Al-Ikhlas (4): 15 berkas, sekitar
-  1,26 MB. Ini **bukan** audio seluruh Juz 30; di surah lain tombolnya tidak
-  tampil.
-- Berkas ada di `audio/` dan ikut disimpan service worker, sehingga bisa diputar
-  offline.
-- Audio tidak pernah diputar otomatis dan tidak menyorot kata, karena tidak ada
-  data waktu per kata.
+- **Juz 30**: satu paket berisi 37 surah (564 ayat), ±51,2 MB, diunduh sekali
+  lewat tombol **Dengar → Unduh paket**. Setelah selesai, seluruh audio Juz 30
+  bisa diputar offline.
+- **Surah 1–77**: unduh per surah dari modal audio (mis. Al-Fatihah ±0,8 MB,
+  Al-Baqarah ±111 MB), atau pilih **Putar online** bila hanya ingin mendengar.
+  Tombol unduh menampilkan ukuran, perkiraan waktu, progres, dan bisa
+  dibatalkan lalu dilanjutkan.
+- Audio disimpan di Cache API `hafalan-juz30-audio-v1`, terpisah dari cache
+  aplikasi, sehingga tidak ikut terhapus saat versi aplikasi naik.
 - Sumber dan catatan hak cipta: [`audio/README.md`](audio/README.md).
 
 ## Struktur
@@ -117,14 +124,14 @@ data/katalog.json       katalog ringan 114 surah + pemetaan 30 juz
 data/full/surah-*.json  teks surah 1–77 untuk Jelajah (dimuat saat dibuka)
 data/juz30-*.json       teks, terjemahan, potongan, anotasi tajwid Juz 30
 fonts/                  font Arab lokal (TTF/WOFF2)
-audio/                  audio per ayat, pilot 3 surah (MP3)
+audio/                  catatan sumber audio qari (MP3 tidak dibundel)
 scripts/verify-data.mjs validasi data + aset shell
 tests/                  unit test (node:test)
 ```
 
 Pembagian data:
 
-- `katalog.json` — metadata 114 surah, pemetaan juz, dan jalur berkas teks.
+- `katalog.json` — metadata 114 surah, pemetaan juz, jalur berkas teks, dan ukuran audio.
 - `full/surah-001.json` … `full/surah-077.json` — teks lengkap surah 1–77,
   satu berkas per surah, dimuat saat dipilih dari Jelajah 30 Juz.
 - `juz30-sample.json` — surah 78 (An-Naba'), level contoh.

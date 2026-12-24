@@ -222,23 +222,15 @@ test('aset yang dirujuk index.html dan precache sw.js tersedia', async () => {
   assert.deepEqual(errors, []);
 });
 
-test('15 berkas audio pilot ada, tidak kosong, dan disimpan saat diputar', async () => {
-  const { readFile, stat } = await import('node:fs/promises');
+test('audio tidak ikut precache dan memakai cache audio terpisah', async () => {
+  const { readFile } = await import('node:fs/promises');
   const path = await import('node:path');
   const { ROOT } = await import('../scripts/verify-data.mjs');
   const sw = await readFile(path.join(ROOT, 'sw.js'), 'utf8');
-  const { surah } = await loadJuz30();
-  let jumlah = 0;
-  for (const id of ['an-nas', 'al-falaq', 'al-ikhlas']) {
-    for (const { nomor } of surah.find((s) => s.id === id).ayat) {
-      const file = `audio/${id}-${nomor}.mp3`;
-      assert.ok((await stat(path.join(ROOT, file))).size > 0, `${file} kosong`);
-      assert.ok(!sw.includes(`'./${file}'`), `${file} tidak boleh ikut precache`);
-      jumlah += 1;
-    }
-  }
-  assert.equal(jumlah, 15);
-  assert.ok(sw.includes('layaniAudio'), 'audio harus disimpan lewat layaniAudio');
+  assert.ok(sw.includes("const AUDIO_CACHE = 'hafalan-juz30-audio-v1'"), 'cache audio terpisah');
+  assert.ok(sw.includes('allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE])'), 'audio tidak ikut terhapus');
+  assert.ok(!sw.includes("'./audio/qari/"), 'audio tidak boleh masuk PRECACHE_ASSETS');
+  assert.ok(sw.includes('layaniAudio'), 'audio harus dilayani service worker');
 });
 
 test('font Arab lokal (LPMQ + Noto Naskh) tersedia dan dipakai CSS', async () => {

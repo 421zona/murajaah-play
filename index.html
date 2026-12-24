@@ -21,7 +21,7 @@
 
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; connect-src 'self' https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; connect-src 'self' https://everyayah.com https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
 
     <!-- PWA & iOS Safari / iPadOS Meta -->
@@ -402,7 +402,7 @@
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
             </p>
 
-            <!-- Audio qari per ayat (hanya surah pilot; tidak pernah diputar otomatis) -->
+            <!-- Audio qari per ayat (tidak pernah diputar otomatis) -->
             <div id="dengar" class="dengar" hidden>
               <button type="button" id="btn-dengar" class="btn-dengar" aria-label="Dengar ayat 1">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg>
@@ -977,6 +977,44 @@
         <p id="jelajah-feedback" class="jelajah-feedback" role="status" hidden></p>
         <p class="jelajah-catatan">
           Catatan: bintang dan latar hadiah tetap khusus Juz 30. Latihan di surah lain disimpan sebagai progres biasa.
+        </p>
+      </div>
+    </div>
+
+    <!-- Modal audio qari: info ukuran, unduh paket Juz 30 / per surah, progres -->
+    <div
+      id="audio-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="audio-modal-judul"
+      aria-describedby="audio-modal-desc"
+      hidden
+    >
+      <div class="modal-card modal-card-audio">
+        <button type="button" id="btn-audio-tutup" class="btn-jelajah-tutup" aria-label="Tutup audio">×</button>
+        <p class="modal-eyebrow">Audio qari</p>
+        <h2 id="audio-modal-judul" class="modal-title">Audio</h2>
+        <p id="audio-modal-desc" class="modal-desc"></p>
+        <dl id="audio-modal-info" class="audio-info"></dl>
+        <div id="audio-progress" class="audio-progress" hidden>
+          <div class="audio-progress-kepala">
+            <span id="audio-progress-label">Mengunduh…</span>
+            <span id="audio-progress-persen" class="tabular-nums">0%</span>
+          </div>
+          <div class="audio-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="audio-progress-track">
+            <div id="audio-progress-fill" class="audio-progress-fill"></div>
+          </div>
+          <p id="audio-progress-detail" class="audio-progress-detail tabular-nums"></p>
+        </div>
+        <p id="audio-feedback" class="jelajah-feedback" role="status" hidden></p>
+        <div class="audio-modal-aksi">
+          <button type="button" id="btn-audio-utama" class="touch-btn btn-nav-primary">Unduh</button>
+          <button type="button" id="btn-audio-online" class="touch-btn btn-nav" hidden>Putar online</button>
+          <button type="button" id="btn-audio-batal" class="touch-btn btn-nav" hidden>Batalkan</button>
+        </div>
+        <p class="audio-catatan">
+          Sumber audio: EveryAyah.com · Qari Mishary Rashid Alafasy · 128 kbps.
         </p>
       </div>
     </div>

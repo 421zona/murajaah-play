@@ -10,6 +10,7 @@ import { chromium } from 'playwright-core';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const KEY = 'hafalan_juz30_state_v2';
+const AUDIO_MP3 = await readFile(join(ROOT, 'tests/fixtures/audio.mp3'));
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml',
@@ -634,13 +635,30 @@ const sedangMemutar = (page) => page.waitForFunction(() => {
   return !audio.paused && audio.currentTime > 0;
 });
 
-test('tombol Dengar hanya tampil untuk surah pilot, di mode Baca dan Susun', async (t) => {
+/** Tandai paket Juz 30 sudah tersimpan dan layani audio lewat route uji. */
+async function siapkanAudio(page, paket = true) {
+  await page.evaluate(async (nama) => {
+    const cache = await caches.open('hafalan-juz30-audio-v1');
+    await cache.put(
+      new URL(`./audio/qari/status/${nama === 'paket' ? 'paket-juz30' : 'surah-al-fatihah'}.json`, location.href).href,
+      new Response('{}', { headers: { 'content-type': 'application/json' } })
+    );
+  }, paket ? 'paket' : 'surah');
+}
+
+async function layaniMp3(page) {
+  await page.route('**/*.mp3', (r) =>
+    r.fulfill({ status: 200, contentType: 'audio/mpeg', body: AUDIO_MP3 })
+  );
+}
+
+test('tombol Dengar tersedia di mode Baca dan Susun, tidak di Sembunyi/Uji', async (t) => {
   const a = await buka(t, {}, { modeLengkap: true });
-  for (const [surah, ada] of [['an-nas', true], ['al-falaq', true], ['al-ikhlas', true], ['ad-duha', false]]) {
+  for (const surah of ['an-nas', 'al-falaq', 'al-ikhlas', 'ad-duha']) {
     await a.page.click(`.buku[data-surah="${surah}"]`);
     for (const mode of ['baca', 'susun']) {
       await a.page.click(`.mode-btn[data-mode="${mode}"]`);
-      assert.equal(await a.tampil('#btn-dengar'), ada, `${surah} ${mode}`);
+      assert.equal(await a.tampil('#btn-dengar'), true, `${surah} ${mode}`);
     }
     await a.page.click('.btn-ke-rak');
   }
@@ -652,8 +670,28 @@ test('tombol Dengar hanya tampil untuk surah pilot, di mode Baca dan Susun', asy
   }
 });
 
-test('Dengar: tidak autoplay, bisa dihentikan, diputar sampai selesai, lalu diulang', async (t) => {
+test('Dengar Juz 30 belum diunduh membuka info paket, bukan autoplay', async (t) => {
   const a = await buka(t, {});
+  const diminta = [];
+  a.page.on('request', (r) => { if (r.url().endsWith('.mp3')) diminta.push(new URL(r.url()).pathname); });
+  await a.lanjut();
+  await a.page.click('#btn-dengar');
+  await a.page.waitForSelector('#audio-modal:not([hidden])');
+  await a.page.waitForFunction(() => document.querySelector('#btn-audio-utama').textContent.startsWith('Unduh paket'));
+  assert.match(await a.page.textContent('#audio-modal-judul'), /^Audio Juz 30$/);
+  assert.match(await a.page.textContent('#audio-modal-desc'), /51,2 MB/);
+  assert.equal(await a.page.locator('#btn-audio-online').isVisible(), false, 'paket Juz 30 tidak ditawarkan streaming');
+  assert.match(await a.page.textContent('#btn-audio-utama'), /Unduh paket/);
+  assert.deepEqual(diminta, [], 'tidak boleh memuat audio sebelum diunduh');
+  assert.equal(await a.page.evaluate(() => document.querySelector('#audio-ayah').hasAttribute('src')), false);
+  await a.page.click('#btn-audio-tutup');
+  assert.equal(await a.page.locator('#audio-modal').isVisible(), false);
+});
+
+test('Dengar: bisa dihentikan, diputar sampai selesai, lalu diulang', async (t) => {
+  const a = await buka(t, {});
+  await siapkanAudio(a.page);
+  await layaniMp3(a.page);
   const diminta = [];
   a.page.on('request', (r) => { if (r.url().endsWith('.mp3')) diminta.push(new URL(r.url()).pathname); });
   await a.lanjut();
@@ -664,9 +702,9 @@ test('Dengar: tidak autoplay, bisa dihentikan, diputar sampai selesai, lalu diul
 
   await a.page.click('#btn-dengar');
   await sedangMemutar(a.page);
-  assert.deepEqual([...new Set(diminta)], ['/audio/an-nas-1.mp3']);
+  assert.deepEqual([...new Set(diminta)], ['/audio/qari/114/001.mp3']);
   assert.deepEqual(await keadaanAudio(a.page), {
-    src: 'audio/an-nas-1.mp3', berhenti: false, label: 'Hentikan', aria: 'Hentikan ayat 1',
+    src: 'audio/qari/114/001.mp3', berhenti: false, label: 'Hentikan', aria: 'Hentikan ayat 1',
   });
   await a.page.click('#btn-dengar');
   assert.deepEqual(await keadaanAudio(a.page), awal);
@@ -688,6 +726,8 @@ test('Dengar: tidak autoplay, bisa dihentikan, diputar sampai selesai, lalu diul
 
 test('setiap perpindahan menghentikan audio', async (t) => {
   const a = await buka(t, {});
+  await siapkanAudio(a.page);
+  await layaniMp3(a.page);
   await a.lanjut();
   const pindah = {
     ayat: () => a.page.click('#btn-next-ayah'),
@@ -715,7 +755,8 @@ test('setiap perpindahan menghentikan audio', async (t) => {
     assert.deepEqual([k.src, k.berhenti, k.label], [null, true, 'Dengar'], nama);
   }
   await a.page.click('#btn-dengar');
-  assert.equal((await keadaanAudio(a.page)).src, 'audio/al-falaq-1.mp3');
+  await sedangMemutar(a.page);
+  assert.equal((await keadaanAudio(a.page)).src, 'audio/qari/113/001.mp3');
   // Pindah seketika, sebelum play() sempat selesai, bukan kegagalan.
   await a.page.evaluate(() => document.querySelector('#btn-next-ayah').click());
   await a.page.waitForTimeout(100);
@@ -725,6 +766,7 @@ test('setiap perpindahan menghentikan audio', async (t) => {
 
 test('audio yang gagal dimuat memberi pesan ramah dan bisa dicoba lagi', async (t) => {
   const a = await buka(t, {});
+  await siapkanAudio(a.page);
   await a.page.route('**/*.mp3', (r) => r.abort());
   await a.lanjut();
   await a.page.click('#btn-dengar');
@@ -732,6 +774,7 @@ test('audio yang gagal dimuat memberi pesan ramah dan bisa dicoba lagi', async (
   assert.match(await a.page.textContent('#dengar-status'), /Coba lagi/);
   assert.equal((await keadaanAudio(a.page)).label, 'Dengar');
   await a.page.unroute('**/*.mp3');
+  await layaniMp3(a.page);
   await a.page.click('#btn-dengar');
   await sedangMemutar(a.page);
   assert.equal(await a.page.textContent('#dengar-status'), '');
@@ -764,11 +807,11 @@ test('service worker menyimpan audio dan melayani permintaan Range (iOS, offline
       await new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }));
     }
     const hitungMp3 = async () =>
-      (await (await caches.open((await caches.keys())[0])).keys())
+      (await (await caches.open('hafalan-juz30-audio-v1')).keys())
         .filter((r) => r.url.endsWith('.mp3')).length;
     const tersimpanAwal = await hitungMp3();
     const minta = async (range) => {
-      const r = await fetch('/audio/an-nas-1.mp3', range ? { headers: { Range: range } } : {});
+      const r = await fetch('/tests/fixtures/audio.mp3', range ? { headers: { Range: range } } : {});
       return { status: r.status, rentang: r.headers.get('content-range'), panjang: (await r.arrayBuffer()).byteLength };
     };
     return {
@@ -881,6 +924,8 @@ test('tombol Mode Anak memasang seluruh preset dan Dengar tetap berfungsi', asyn
 
   await a.page.click('.btn-ke-rak');
   await a.page.click('.buku[data-surah="an-nas"]');
+  await siapkanAudio(a.page);
+  await layaniMp3(a.page);
   await a.page.click('#btn-dengar');
   await sedangMemutar(a.page);
 

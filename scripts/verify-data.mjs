@@ -164,7 +164,22 @@ export function validateKatalog(katalog) {
         prev = r.selesai;
       }
       if (prev !== s.jumlahAyat) errors.push(`katalog ${s.id}: rentang juz tidak menutup semua ayat`);
+      if (!Number.isFinite(s.audioUkuran) || s.audioUkuran <= 0) {
+        errors.push(`katalog ${s.id}: audioUkuran tidak sah`);
+      }
     }
+  }
+  const audio = katalog?.audio;
+  const paket = audio?.paketJuz30;
+  if (!audio || !paket) {
+    errors.push('katalog: metadata audio/paket Juz 30 tidak ada');
+  } else {
+    const juz30 = daftar.filter((s) => s.nomor >= 78);
+    const jumlah = juz30.reduce((n, s) => n + (s.audioUkuran ?? 0), 0);
+    const jumlahAyat = juz30.reduce((n, s) => n + (s.jumlahAyat ?? 0), 0);
+    if (paket.ukuran !== jumlah) errors.push('katalog: ukuran paket Juz 30 tidak cocok');
+    if (paket.jumlahAyat !== jumlahAyat) errors.push('katalog: jumlah ayat paket Juz 30 tidak cocok');
+    if (paket.jumlahSurah !== 37) errors.push('katalog: jumlah surah paket Juz 30 harus 37');
   }
   return errors;
 }

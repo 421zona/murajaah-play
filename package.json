@@ -1,7 +1,7 @@
 {
   "name": "murajaah-play",
   "private": true,
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Aplikasi Al-Qur'an 30 Juz — hafalan Juz 30 dan Jelajah 30 Juz, offline-first",
   "type": "module",
   "scripts": {

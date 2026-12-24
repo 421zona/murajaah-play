@@ -4,7 +4,9 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v42';
+const CACHE_NAME = 'hafalan-juz30-cache-v43';
+const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
+const AUDIO_QARI_URL = 'https://everyayah.com/data/Alafasy_128kbps/';
 
 const PRECACHE_ASSETS = [
   './',
@@ -34,8 +36,9 @@ const PRECACHE_ASSETS = [
   './icons/pwa-maskable-512x512.png',
 ];
 
-// Audio pilot tidak ikut precache: diunduh & disimpan saat pertama diputar
-// (lihat layaniAudio), supaya kunjungan pertama tidak menarik ±1,2 MB audio.
+// Audio qari tidak ikut precache: Juz 30 diunduh sebagai satu paket (±51 MB)
+// dan surah 1–77 diunduh per surah. Berkas disimpan di AUDIO_CACHE yang tidak
+// ikut dihapus saat versi aplikasi naik.
 
 function isInternalDevPath(pathname) {
   return (
@@ -71,11 +74,21 @@ function isCacheableResponse(pathname, response) {
  * Safari/iOS menolak memutar media bila permintaan Range dijawab 200, dan Cache API
  * tidak bisa menyimpan respons 206.
  */
+function remoteAudioUrl(pathname) {
+  const cocok = /\/audio\/qari\/(\d{3})\/(\d{3})\.mp3$/.exec(pathname);
+  return cocok ? `${AUDIO_QARI_URL}${cocok[1]}${cocok[2]}.mp3` : null;
+}
+
 async function layaniAudio(request) {
-  const cache = await caches.open(CACHE_NAME);
+  const cache = await caches.open(AUDIO_CACHE);
   let utuh = await cache.match(request.url);
   if (!utuh) {
-    utuh = await fetch(request.url);
+    const sumber = remoteAudioUrl(new URL(request.url).pathname) || request.url;
+    try {
+      utuh = await fetch(sumber);
+    } catch {
+      return new Response('Audio tidak tersedia saat offline.', { status: 503 });
+    }
     if (utuh.status !== 200) return utuh;
     await cache.put(request.url, utuh.clone()).catch(() => {});
   }
@@ -128,7 +141,7 @@ self.addEventListener('install', (event) => {
 
 // 2. Activate: bersihkan semua cache versi lama agar tidak terjadi bentrok versi
 self.addEventListener('activate', (event) => {
-  const allowedCaches = new Set([CACHE_NAME]);
+  const allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE]);
   event.waitUntil(
     caches
       .keys()
