@@ -58,9 +58,10 @@ test('daftar latar: enam pilihan, id unik, kertas terbuka sejak awal', () => {
 test('ambang latar berurutan dan tidak bertumpuk', () => {
   const km = (ayat, surah) => ({ ayat, surah });
   const syarat = (i) => DAFTAR_LATAR[i].syarat;
-  // Taman vs Langit: 3 ayat dulu, surah penuh kemudian.
-  assert.equal(memenuhiSyarat(syarat(1), km(3, 1)), true);
-  assert.equal(memenuhiSyarat(syarat(2), km(3, 1)), false);
+  // Taman vs Langit: 3 ayat dulu, surah penuh (An-Nas 6 ayat) kemudian.
+  assert.equal(memenuhiSyarat(syarat(1), km(3, 0)), true);
+  assert.equal(memenuhiSyarat(syarat(2), km(3, 0)), false);
+  assert.equal(memenuhiSyarat(syarat(2), km(6, 1)), true);
   // Senja (20 ayat) belum cukup untuk Malam (8 surah penuh = 39 ayat).
   assert.equal(memenuhiSyarat(syarat(3), km(20, 4)), true);
   assert.equal(memenuhiSyarat(syarat(4), km(20, 4)), false);
