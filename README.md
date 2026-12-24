@@ -3,10 +3,11 @@
 PWA statis untuk latihan hafalan **Juz 30** (37 surah, 564 ayat) dengan teks
 **Mushaf Standar Indonesia**, terjemahan **Kemenag RI**, dan pewarnaan hukum
 **tajwid**. Ringan, tanpa akun, tanpa server, dan bisa dipakai luring setelah
-dibuka pertama kali.
+dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
+114 surah dapat dibaca dan dilatih, dengan data surah 1–77 dimuat saat dipilih.
 
 - Aplikasi: <https://421zona.github.io/murajaah-play/>
-- Data & versi: Juz 30, versi data `2.2.0`
+- Data & versi: Juz 30 offline, Jelajah 30 Juz, versi data `2.3.0`
 
 ## Fitur
 
@@ -39,6 +40,11 @@ dibuka pertama kali.
   mengubah warna kartu atau teks, dan ikut tersimpan di cadangan.
 - **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
   yang selesai, dengan satu tombol besar untuk melanjutkan.
+- **Jelajah 30 Juz**: tombol di bawah rak membuka katalog 114 surah per juz.
+  Surah 78–114 (Juz 30) langsung tersedia luring; surah 1–77 diunduh sekali saat
+  dibuka, lalu tersimpan di cache untuk sesi berikutnya. Pilihan juz menampilkan
+  rentang ayat bila satu surah melintasi beberapa juz (mis. Al-Baqarah di Juz
+  1–3). Hadiah bintang, latar, dan selebrasi tetap khusus Juz 30.
 - **Mode Anak** (Pengaturan → Mode Anak), dua preset:
   - **Dampingi 5–7** (bawaan instalasi baru): latihan Susun dan Baca, huruf Mudah
     dibaca ukuran besar, tanpa warna tajwid, panduan pendamping, dan rak berisi
@@ -54,8 +60,9 @@ dibuka pertama kali.
   dibaca (Noto Naskh Arabic).
 - **Dengar ayat (pilot)**: audio per ayat untuk **3 surah saja** — An-Nas,
   Al-Falaq, dan Al-Ikhlas. Lihat [Audio pilot](#audio-pilot).
-- **PWA offline-first**: service worker menyimpan shell, data, ikon, dan font;
-  audio pilot disimpan otomatis saat pertama diputar, bukan diunduh di awal.
+- **PWA offline-first**: service worker menyimpan shell, data Juz 30, ikon, dan
+  font; audio pilot disimpan otomatis saat pertama diputar, bukan diunduh di
+  awal. Berkas surah 1–77 disimpan saat pertama dibuka dan tersedia lagi luring.
 - **Statistik kunjungan**: GoatCounter (`murajaahplay.goatcounter.com`) — tanpa
   cookie, tanpa data pribadi, dan tidak dimuat saat luring. Tidak ada iklan.
   Skrip pihak ketiga satu-satunya di aplikasi ini, dipin ke `count.v5.js` dengan
@@ -68,6 +75,7 @@ dibuka pertama kali.
 | Teks Arab | Mushaf Standar Indonesia (Kemenag), rasm usmani | Tanpa hak cipta — PMA 44/2016 Pasal 8 |
 | Terjemahan | Kemenag RI via QuranEnc.com, edisi `indonesian_affairs` v1.0.1 | QuranEnc.com: atribusi, tanpa perubahan/penambahan/penghapusan |
 | Anotasi tajwid | Kode Pintar — `kodepandai/colorful-quran` | MIT (Copyright © 2021 Kode Pintar), dihitung ulang untuk teks MSI |
+| Arti per kata | QuranWBW.com — Greentech Apps Foundation | Atribusi; dipakai untuk latihan pendidikan gratis/non-komersial, bukan paket data mentah |
 | Font Mushaf | LPMQ Isep Misbah (Kemenag) | Gratis untuk aplikasi Al-Qur'an |
 | Font Mudah dibaca | Noto Naskh Arabic (Google) | SIL Open Font License 1.1 |
 
@@ -105,7 +113,9 @@ tajwid.js               segmen warna tajwid + offset potongan
 storage.js              persistensi localStorage, ekspor/impor JSON
 sfx.js                  efek suara sintetis
 sw.js                   service worker (cache shell, data, font)
-data/juz30-*.json       teks, terjemahan, potongan, anotasi tajwid
+data/katalog.json       katalog ringan 114 surah + pemetaan 30 juz
+data/full/surah-*.json  teks surah 1–77 untuk Jelajah (dimuat saat dibuka)
+data/juz30-*.json       teks, terjemahan, potongan, anotasi tajwid Juz 30
 fonts/                  font Arab lokal (TTF/WOFF2)
 audio/                  audio per ayat, pilot 3 surah (MP3)
 scripts/verify-data.mjs validasi data + aset shell
@@ -114,12 +124,16 @@ tests/                  unit test (node:test)
 
 Pembagian data:
 
+- `katalog.json` — metadata 114 surah, pemetaan juz, dan jalur berkas teks.
+- `full/surah-001.json` … `full/surah-077.json` — teks lengkap surah 1–77,
+  satu berkas per surah, dimuat saat dipilih dari Jelajah 30 Juz.
 - `juz30-sample.json` — surah 78 (An-Naba'), level contoh.
 - `juz30-tengah.json` — surah 79–92.
 - `juz30-ramah-anak.json` — surah 93–114.
 
 Setiap ayat memuat `nomor`, `arab`, `terjemahan`, `potongan` (kata + arti),
-`tajwid` (rentang aturan), dan `catatan` bila ada.
+`tajwid` (rentang aturan), dan `catatan` bila ada. Data Juz 30 tetap utuh di
+tiga berkas lama agar pembaruan tidak mengubah progres pengguna.
 
 ## Menjalankan lokal
 
@@ -136,13 +150,14 @@ python3 -m http.server 8811 --bind 127.0.0.1
 ```bash
 npm run check   # node --check app.js sfx.js tajwid.js storage.js sw.js
 npm test        # test logika: data, potongan, tajwid, jadwal muraja'ah, cadangan, aset, font
-npm run verify  # validasi 37 surah / 564 ayat + rujukan aset
+npm run verify  # validasi 114 surah / 6.236 ayat + rujukan aset
 npm ci && npm run test:ui  # alur sesi muraja'ah di browser (butuh Chrome)
 ```
 
 Test memeriksa antara lain:
 
 - 37 surah bernomor 78–114, 564 ayat, tanpa duplikasi.
+- Katalog 114 surah; teks 77 surah Jelajah (5.672 ayat) dan total 6.236 ayat.
 - Setiap ayat punya teks Arab, terjemahan, potongan, dan anotasi tajwid yang
   valid serta tidak bertumpang.
 - Potongan kata menyusun kembali teks ayat secara utuh.
@@ -164,7 +179,11 @@ tab (service worker memakai cache versi baru). Versi cache ada di `sw.js`
 - Menambah atau mengubah aset shell wajib memperbarui
   `PRECACHE_ASSETS` dan menaikkan `CACHE_NAME`.
 - Menambah data baru harus memperbarui `TOTAL_SURAH`, `TOTAL_AYAT`, dan
-  `DATA_FILES` di `scripts/verify-data.mjs`, lalu menjalankan `npm test`.
+  `DATA_FILES` di `scripts/verify-data.mjs`; untuk surah Jelajah perbarui
+  `data/katalog.json` dan jalankan `npm test` serta `npm run verify`.
+- `data/full/` sengaja tidak masuk `PRECACHE_ASSETS`: mengunduh seluruh 30 Juz
+  di awal akan membuat kunjungan pertama berat. Service worker menyimpannya
+  cache-first saat surah pertama kali dibuka.
 - Kompresi gambar/font: font TTF LPMQ (~204 KB) dan Noto (~178 KB) sengaja
   di-host lokal agar aplikasi tetap luring dan tidak memanggil Google Fonts.
 - Warna tajwid memakai `--tj-*` di `style.css`; legenda dirender dari

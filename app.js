@@ -43,6 +43,7 @@ const DATASET_URLS = [
   './data/juz30-tengah.json',
   './data/juz30-ramah-anak.json',
 ];
+const KATALOG_URL = './data/katalog.json';
 // Pilot audio qari: hanya surah ini yang punya berkas audio/<surah.id>-<nomor>.mp3.
 const AUDIO_PILOT = { 'an-nas': 6, 'al-falaq': 5, 'al-ikhlas': 4 };
 const MAX_LIVES = 3;
@@ -104,6 +105,9 @@ let fokusSebelumModal = null;
 let langkahPengenalan = 0;
 
 function modalAktif() {
+  if (dom.jelajahModal && !dom.jelajahModal.hidden) {
+    return dom.jelajahModal;
+  }
   if (dom.pengenalanModal && !dom.pengenalanModal.hidden) {
     return dom.pengenalanModal;
   }
@@ -264,7 +268,33 @@ const DatasetLoader = (() => {
     };
   }
 
-  return { loadAll };
+  async function loadCatalog(options = {}) {
+    if (!options.forceRefresh && memoryCache.has(KATALOG_URL)) {
+      return memoryCache.get(KATALOG_URL);
+    }
+    const response = await fetch(KATALOG_URL, { headers: { Accept: 'application/json' } });
+    if (!response.ok) {
+      throw new Error(`Gagal memuat katalog surah (HTTP ${response.status}).`);
+    }
+    const json = await response.json();
+    if (!json || !Array.isArray(json.surah) || json.surah.length !== 114) {
+      throw new Error('Format katalog surah tidak valid.');
+    }
+    memoryCache.set(KATALOG_URL, json);
+    return json;
+  }
+
+  async function loadSurahFile(url, options = {}) {
+    const payload = await loadSingle(url, options);
+    const surah = payload.surah?.[0];
+    if (!surah) {
+      throw new Error(`Berkas ${url} tidak memuat data surah.`);
+    }
+    for (const ayat of surah.ayat) indexChunkOffsets(ayat);
+    return surah;
+  }
+
+  return { loadAll, loadCatalog, loadSurahFile };
 })();
 
 /* ============================================================================
@@ -275,12 +305,15 @@ const persisted = loadProgressState();
 
 const AppState = {
   dataset: null,
+  katalog: null,
+  luar: new Map(), // surah 1–77 yang sudah diunduh saat dibuka dari Jelajah 30 Juz
   activeSurahId: persisted.activeSurahId,
   activeAyahIndex: persisted.activeAyahIndex,
   ayatTerakhir: persisted.ayatTerakhir,
   mode: persisted.mode, // 'susun' | 'baca' | 'potongan' | 'uji'
   filter: 'semua', // 'semua' | 'belum' | 'ulang' | 'hafal'
   activeView: 'rak', // 'rak' | 'latihan' | 'daftar'
+  jelajahJuz: 1,
   showTranslation: persisted.showTranslation,
   arabicSize: persisted.arabicSize,
   arabicFont: persisted.arabicFont,
@@ -336,10 +369,40 @@ function persistState() {
 
 function getCurrentSurah() {
   if (!AppState.dataset) return null;
+  const luar = AppState.luar.get(AppState.activeSurahId);
+  if (luar) return luar;
   return (
     AppState.dataset.surah.find((s) => s.id === AppState.activeSurahId) ||
     AppState.dataset.surah[0]
   );
+}
+
+function isJuz30Surah(surahId = AppState.activeSurahId) {
+  return Boolean(AppState.dataset?.byId?.has(surahId));
+}
+
+function cariSurahKatalog(surahId) {
+  return AppState.katalog?.surah?.find((s) => s.id === surahId) || null;
+}
+
+/** Muat surah 1–77 sekali saja; sesudahnya dibaca dari memori dan cache Service Worker. */
+async function muatSurahJelajah(surahId) {
+  if (AppState.dataset?.byId?.has(surahId)) {
+    return AppState.dataset.byId.get(surahId);
+  }
+  if (AppState.luar.has(surahId)) {
+    return AppState.luar.get(surahId);
+  }
+  const entri = cariSurahKatalog(surahId);
+  if (!entri?.file) {
+    throw new Error('Surah ini belum tersedia untuk dijelajahi.');
+  }
+  const surah = await DatasetLoader.loadSurahFile(entri.file);
+  if (surah.id !== surahId) {
+    throw new Error('Berkas surah tidak cocok dengan katalog.');
+  }
+  AppState.luar.set(surah.id, surah);
+  return surah;
 }
 
 function getCurrentAyah() {
@@ -590,7 +653,9 @@ function handleGameOptionTap(optionId) {
   dom.halaman.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   asal.y += gulirSebelum - window.scrollY;
   terbangkanAyat(dom.halamanGulir, asal).then(() => {
-    if (shouldCelebrateSurah && getCurrentSurah() === surah) openCelebrationModal(surah);
+    if (shouldCelebrateSurah && getCurrentSurah() === surah && isJuz30Surah(surah.id)) {
+      openCelebrationModal(surah);
+    }
   });
 }
 
@@ -751,6 +816,13 @@ const dom = {
   btnCloseBackupReminder: document.getElementById('btn-close-backup-reminder'),
 
   offlineBanner: document.getElementById('offline-banner'),
+  btnJelajah: document.getElementById('btn-jelajah'),
+  jelajahModal: document.getElementById('jelajah-modal'),
+  btnJelajahTutup: document.getElementById('btn-jelajah-tutup'),
+  jelajahJuz: document.getElementById('jelajah-juz'),
+  jelajahRingkas: document.getElementById('jelajah-ringkas'),
+  jelajahDaftar: document.getElementById('jelajah-daftar'),
+  jelajahFeedback: document.getElementById('jelajah-feedback'),
   pengenalanModal: document.getElementById('pengenalan-modal'),
   pengenalanLangkah: document.getElementById('pengenalan-langkah'),
   pengenalanIkon: document.getElementById('pengenalan-ikon'),
@@ -980,6 +1052,10 @@ function applyPreferencesToDOM() {
 
 function renderSurahSelector() {
   const surahs = getOrderedPlayableSurahs(AppState.surahSort);
+  const aktif = getCurrentSurah();
+  if (aktif && !surahs.some((s) => s.id === aktif.id)) {
+    surahs.unshift(aktif);
+  }
   dom.surahSelect.innerHTML = '';
 
   surahs.forEach((surah) => {
@@ -1004,11 +1080,13 @@ function ayatTertulis(surahId, nomor) {
 /** Surah yang ditawarkan tombol besar: yang terakhir dibuka, atau berikutnya bila sudah penuh. */
 function surahLanjut() {
   const aktif = getCurrentSurah();
+  const juz30 = AppState.dataset?.surah || [];
+  const aktifJuz30 = juz30.find((s) => s.id === aktif?.id) || null;
   const belumPenuh = (s) => jumlahTertulis(s, ayatTertulis) < s.ayat.length;
-  if (belumPenuh(aktif)) return aktif;
+  if (aktifJuz30 && belumPenuh(aktifJuz30)) return aktifJuz30;
   const urut = getOrderedPlayableSurahs();
-  const posisi = urut.indexOf(aktif);
-  return [...urut.slice(posisi + 1), ...urut.slice(0, posisi)].find(belumPenuh) || aktif;
+  const posisi = aktifJuz30 ? urut.indexOf(aktifJuz30) : -1;
+  return [...urut.slice(posisi + 1), ...urut.slice(0, posisi + 1)].find(belumPenuh) || urut[0] || aktif;
 }
 
 function indexUntukDibuka(surah) {
@@ -1023,11 +1101,156 @@ function bukaSurah(surah) {
   setActiveView('latihan');
 }
 
+/* ============================================================================
+   Jelajah 30 Juz — katalog ringan, surah 1–77 dimuat saat dibuka
+   ============================================================================ */
+
+function isiPilihanJuz() {
+  if (!dom.jelajahJuz || dom.jelajahJuz.options.length) return;
+  for (let juz = 1; juz <= 30; juz += 1) {
+    const option = document.createElement('option');
+    option.value = String(juz);
+    option.textContent = `Juz ${juz}`;
+    dom.jelajahJuz.appendChild(option);
+  }
+  dom.jelajahJuz.value = String(AppState.jelajahJuz || 1);
+}
+
+function rentangJuz(entri, juz) {
+  return entri.juz?.find((r) => r.juz === juz) || null;
+}
+
+function renderJelajah() {
+  if (!dom.jelajahDaftar || !AppState.katalog) return;
+  const juz = Number(dom.jelajahJuz?.value) || 1;
+  AppState.jelajahJuz = juz;
+  const daftar = AppState.katalog.surah
+    .filter((s) => rentangJuz(s, juz))
+    .sort((a, b) => (rentangJuz(a, juz).mulai - rentangJuz(b, juz).mulai) || (a.nomor - b.nomor));
+  let totalAyat = 0;
+  dom.jelajahDaftar.replaceChildren();
+  dom.jelajahFeedback.hidden = true;
+
+  if (!daftar.length) {
+    const kosong = document.createElement('p');
+    kosong.className = 'jelajah-kosong';
+    kosong.textContent = 'Belum ada surah pada juz ini.';
+    dom.jelajahDaftar.appendChild(kosong);
+    if (dom.jelajahRingkas) dom.jelajahRingkas.textContent = `Juz ${juz}`;
+    return;
+  }
+
+  for (const entri of daftar) {
+    const rentang = rentangJuz(entri, juz);
+    totalAyat += rentang.selesai - rentang.mulai + 1;
+    const tombol = document.createElement('button');
+    tombol.type = 'button';
+    tombol.className = 'jelajah-surah';
+    tombol.dataset.surah = entri.id;
+
+    const nomor = document.createElement('span');
+    nomor.className = 'jelajah-nomor tabular-nums';
+    nomor.textContent = String(entri.nomor).padStart(3, '0');
+
+    const isi = document.createElement('span');
+    isi.className = 'jelajah-surah-isi';
+    const nama = document.createElement('strong');
+    nama.textContent = entri.nama;
+    const arti = document.createElement('span');
+    arti.className = 'jelajah-surah-arti';
+    arti.textContent = `${entri.artiNama} · ${entri.golongan}`;
+    isi.append(nama, arti);
+
+    const status = document.createElement('span');
+    status.className = 'jelajah-surah-meta';
+    const penuh = rentang.mulai === 1 && rentang.selesai === entri.jumlahAyat;
+    status.textContent = penuh
+      ? `${entri.jumlahAyat} ayat`
+      : `ayat ${rentang.mulai}–${rentang.selesai}`;
+    if (AppState.luar.has(entri.id)) {
+      status.textContent += ' · tersimpan';
+    } else if (!entri.file) {
+      status.textContent += ' · siap luring';
+    } else if (entri.ukuran) {
+      status.textContent += ` · ±${Math.max(1, Math.ceil(entri.ukuran / 1024))} KB`;
+    } else {
+      status.textContent += ' · muat';
+    }
+
+    tombol.append(nomor, isi, status);
+    tombol.addEventListener('click', () => bukaSurahJelajah(entri, rentang.mulai, tombol));
+    dom.jelajahDaftar.appendChild(tombol);
+  }
+
+  if (dom.jelajahRingkas) {
+    dom.jelajahRingkas.textContent = `Juz ${juz} · ${totalAyat} ayat · ${daftar.length} surah`;
+  }
+}
+
+function openJelajah() {
+  if (!AppState.katalog || !dom.jelajahModal) return;
+  isiPilihanJuz();
+  renderJelajah();
+  simpanFokusModal();
+  dom.jelajahModal.hidden = false;
+  dom.jelajahJuz?.focus();
+}
+
+function tutupJelajah() {
+  if (!dom.jelajahModal || dom.jelajahModal.hidden) return;
+  dom.jelajahModal.hidden = true;
+  pulihkanFokusModal();
+}
+
+async function bukaSurahJelajah(entri, mulai, tombol) {
+  if (!entri) return;
+  if (tombol) {
+    tombol.disabled = true;
+    tombol.setAttribute('aria-busy', 'true');
+  }
+  if (dom.jelajahFeedback) {
+    dom.jelajahFeedback.hidden = false;
+    dom.jelajahFeedback.className = 'jelajah-feedback';
+    dom.jelajahFeedback.textContent = `Menyiapkan Surah ${entri.nama}...`;
+  }
+  try {
+    await muatSurahJelajah(entri.id);
+    tutupJelajah();
+    SFX.playTap();
+    selectSurah(entri.id, Math.max(0, mulai - 1));
+    setActiveView('latihan');
+  } catch (error) {
+    if (dom.jelajahFeedback) {
+      dom.jelajahFeedback.hidden = false;
+      dom.jelajahFeedback.className = 'jelajah-feedback is-error';
+      dom.jelajahFeedback.textContent =
+        error instanceof Error
+          ? `Surah belum bisa dibuka: ${error.message}`
+          : 'Surah belum bisa dibuka. Periksa koneksi internet lalu coba lagi.';
+    }
+  } finally {
+    if (tombol) {
+      tombol.disabled = false;
+      tombol.removeAttribute('aria-busy');
+    }
+  }
+}
+
+/** Progres Juz 30 saja: latihan Jelajah tidak boleh mengubah bintang mingguan/reward. */
+function progressJuz30() {
+  const ids = new Set((AppState.dataset?.surah || []).map((s) => s.id));
+  const hasil = {};
+  for (const [surahId, peta] of Object.entries(AppState.progress || {})) {
+    if (ids.has(surahId)) hasil[surahId] = peta;
+  }
+  return hasil;
+}
+
 /** Deretan bintang tujuh hari terakhir: satu bintang untuk tiap hari latihan. */
 function renderBintangMinggu() {
   if (!dom.bintangMinggu) return;
   dom.bintangMinggu.replaceChildren(
-    ...mingguan(AppState.progress).map((hari) => {
+    ...mingguan(progressJuz30()).map((hari) => {
       const li = document.createElement('li');
       li.className = 'bintang-hari';
       li.classList.toggle('is-terisi', hari.terisi);
@@ -1097,6 +1320,8 @@ function isiKilauCelebration() {
 
 function openCelebrationModal(surah) {
   if (!dom.celebrationModal || !surah) return;
+  // Hadiah (bintang, latar, selebrasi) hanya milik Juz 30.
+  if (!isJuz30Surah(surah.id)) return;
   hentikanAudio();
   isiKilauCelebration();
   const nextSurah = getNextPlayableSurah(surah.id);
@@ -1491,6 +1716,13 @@ function renderChunksAndHint(ayah) {
 /* Bintang capaian di samping poin: 5 bintang, terisi sesuai persentase ayat. */
 function renderBintangCapaian(surah, jumlah) {
   if (!dom.halamanBintang) return;
+  // Bintang capaian hanya untuk Juz 30; Jelajah 30 Juz tidak memakai hadiah.
+  dom.halamanBintang.hidden = !isJuz30Surah(surah.id);
+  if (!isJuz30Surah(surah.id)) {
+    dom.halamanBintang.replaceChildren();
+    dom.halamanBintang.removeAttribute('aria-label');
+    return;
+  }
   const terisi = bintangCapaian(jumlah, surah.ayat.length);
   dom.halamanBintang.replaceChildren(
     ...Array.from({ length: 5 }, (_, i) => {
@@ -2008,7 +2240,8 @@ function handleChunkTap(index) {
 }
 
 function selectSurah(surahId, ayahIndex = 0) {
-  if (!AppState.dataset?.byId?.has(surahId)) return;
+  const surah = AppState.luar.get(surahId) || AppState.dataset?.byId?.get(surahId);
+  if (!surah) return;
   hentikanAudio();
 
   AppState.activeSurahId = surahId;
@@ -2207,6 +2440,22 @@ function bindEvents() {
     renderRakMushaf();
   });
 
+  // Jelajah 30 Juz
+  dom.btnJelajah?.addEventListener('click', () => {
+    SFX.playTap();
+    openJelajah();
+  });
+  dom.btnJelajahTutup?.addEventListener('click', () => {
+    SFX.playTap();
+    tutupJelajah();
+  });
+  dom.jelajahJuz?.addEventListener('change', () => {
+    renderJelajah();
+  });
+  dom.jelajahModal?.addEventListener('click', (event) => {
+    if (event.target === dom.jelajahModal) tutupJelajah();
+  });
+
   dom.surahSortButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       SFX.playTap();
@@ -2320,6 +2569,7 @@ function bindEvents() {
 
   window.addEventListener('popstate', (event) => {
     if (!AppState.dataset) return;
+    tutupJelajah();
     tutupPengenalan();
     closeCelebrationModal();
     if (sesi) {
@@ -2567,6 +2817,10 @@ function bindEvents() {
     if (jebakFokusModal(event)) return;
 
     if (event.key === 'Escape') {
+      if (dom.jelajahModal && !dom.jelajahModal.hidden) {
+        tutupJelajah();
+        return;
+      }
       if (dom.pengenalanModal && !dom.pengenalanModal.hidden) {
         tutupPengenalan();
         return;
@@ -2757,11 +3011,27 @@ async function initializeDataset(forceRefresh = false) {
   dom.statusMessage.textContent = 'Memuat dataset Juz 30...';
 
   try {
-    const dataset = await DatasetLoader.loadAll({ forceRefresh });
+    const [dataset, katalog] = await Promise.all([
+      DatasetLoader.loadAll({ forceRefresh }),
+      DatasetLoader.loadCatalog({ forceRefresh }),
+    ]);
     AppState.dataset = dataset;
+    AppState.katalog = katalog;
     perbaruiLatarTerbuka();
 
-    const hasActiveSurah = dataset.byId.has(AppState.activeSurahId);
+    let hasActiveSurah = dataset.byId.has(AppState.activeSurahId);
+    if (!hasActiveSurah) {
+      const entri = cariSurahKatalog(AppState.activeSurahId);
+      if (entri?.file) {
+        try {
+          const surah = await DatasetLoader.loadSurahFile(entri.file, { forceRefresh });
+          AppState.luar.set(surah.id, surah);
+          hasActiveSurah = true;
+        } catch {
+          // Kembali ke Juz 30; berkas Jelajah bisa dibuka lagi saat online.
+        }
+      }
+    }
     if (!hasActiveSurah) {
       AppState.activeSurahId = dataset.surah[0].id;
       AppState.activeAyahIndex = 0;

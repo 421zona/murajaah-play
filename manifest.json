@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Hafalan Juz 30 — Latihan Muraja'ah",
   "short_name": "Juz 30",
-  "description": "PWA statis minimalis untuk latihan hafalan Al-Qur'an Juz 30 berbasis HTML5, CSS kustom, dan Vanilla JavaScript yang dapat dibuka 100% luring.",
+  "description": "PWA statis latihan hafalan Al-Qur'an Juz 30 dengan Jelajah 30 Juz, teks Mushaf Standar Indonesia, terjemahan Kemenag, dan warna tajwid. Juz 30 siap luring.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./",
@@ -11,7 +11,10 @@
   "orientation": "any",
   "background_color": "#FBF5EA",
   "theme_color": "#0F6B52",
-  "categories": ["education", "books"],
+  "categories": [
+    "education",
+    "books"
+  ],
   "icons": [
     {
       "src": "./icons/pwa-192x192.png",

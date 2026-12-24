@@ -6,15 +6,15 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>Hafalan Juz 30 — Latihan Muraja'ah Al-Qur'an</title>
+    <title>Hafalan Juz 30 — Latihan Muraja'ah & Jelajah 30 Juz</title>
     <meta
       name="description"
-      content="PWA statis minimalis untuk latihan hafalan Al-Qur'an Juz 30 dengan teks Arab per potongan, terjemahan Indonesia, dan dukungan luring."
+      content="PWA statis untuk latihan hafalan Al-Qur'an Juz 30 dan Jelajah 30 Juz dengan teks Arab per potongan, terjemahan Indonesia, dan dukungan luring."
     />
     <meta property="og:title" content="Hafalan Juz 30" />
     <meta
       property="og:description"
-      content="PWA statis minimalis untuk latihan hafalan Al-Qur'an Juz 30 dengan teks Arab per potongan, terjemahan Indonesia, dan dukungan luring."
+      content="PWA statis untuk latihan hafalan Al-Qur'an Juz 30 dan Jelajah 30 Juz dengan teks Arab per potongan, terjemahan Indonesia, dan dukungan luring."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -209,6 +209,14 @@
 
           <div id="rak-buku" class="rak-buku" role="group" aria-label="Pilih surah"></div>
           <button type="button" id="btn-semua-surah" class="btn-semua-surah" aria-expanded="false" aria-controls="rak-buku" hidden>Semua surah</button>
+          <button type="button" id="btn-jelajah" class="btn-jelajah" aria-haspopup="dialog">
+            <span class="btn-jelajah-ikon" aria-hidden="true">☰</span>
+            <span class="btn-jelajah-teks">
+              <strong>Jelajah 30 Juz</strong>
+              <small>114 surah · teks lengkap</small>
+            </span>
+            <span class="btn-jelajah-panah" aria-hidden="true">→</span>
+          </button>
         </section>
 
         <!-- Kolom Utama: Area Latihan Hafalan -->
@@ -944,6 +952,35 @@
       <span>Kamu sedang offline — data di perangkat tetap bisa dipakai.</span>
     </div>
 
+    <!-- Modal Jelajah 30 Juz: katalog ringan; surah 1–77 dimuat saat dibuka -->
+    <div
+      id="jelajah-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="jelajah-judul"
+      hidden
+    >
+      <div class="modal-card modal-card-jelajah">
+        <button type="button" id="btn-jelajah-tutup" class="btn-jelajah-tutup" aria-label="Tutup Jelajah 30 Juz">×</button>
+        <p class="modal-eyebrow">Jelajah</p>
+        <h2 id="jelajah-judul" class="modal-title">30 Juz Al-Qur'an</h2>
+        <p class="modal-desc">
+          Pilih juz, lalu pilih surah. Juz 30 tetap siap luring; surah lain dimuat sekali saat dibuka lalu tersimpan untuk dibaca lagi.
+        </p>
+        <div class="jelajah-pilih">
+          <label for="jelajah-juz">Pilih juz</label>
+          <select id="jelajah-juz"></select>
+          <p id="jelajah-ringkas" class="jelajah-ringkas tabular-nums"></p>
+        </div>
+        <div id="jelajah-daftar" class="jelajah-daftar" aria-live="polite"></div>
+        <p id="jelajah-feedback" class="jelajah-feedback" role="status" hidden></p>
+        <p class="jelajah-catatan">
+          Catatan: bintang dan latar hadiah tetap khusus Juz 30. Latihan di surah lain disimpan sebagai progres biasa.
+        </p>
+      </div>
+    </div>
+
     <!-- Modal Pengenalan Awal (tampil otomatis sekali; bisa dibuka ulang lewat Pengaturan → Cara pakai) -->
     <div
       id="pengenalan-modal"
@@ -1128,7 +1165,8 @@
         <strong>Kemenag RI</strong> via QuranEnc.com, edisi
         <em>indonesian_affairs</em> v1.0.1 — dimuat tanpa perubahan. Font: LPMQ
         Isep Misbah (Kemenag) &amp; Noto Naskh Arabic (SIL OFL). Anotasi tajwid:
-        <strong>Kode Pintar</strong> (MIT).
+        <strong>Kode Pintar</strong> (MIT). Arti per kata:
+        <strong>QuranWBW.com</strong> (Greentech Apps Foundation).
       </p>
       <p>
         Statistik kunjungan: GoatCounter — tanpa cookie dan tanpa data pribadi,

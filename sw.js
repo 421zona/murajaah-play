@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v39';
+const CACHE_NAME = 'hafalan-juz30-cache-v40';
 
 const PRECACHE_ASSETS = [
   './',
@@ -26,6 +26,7 @@ const PRECACHE_ASSETS = [
   './data/juz30-sample.json',
   './data/juz30-tengah.json',
   './data/juz30-ramah-anak.json',
+  './data/katalog.json',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
   './icons/pwa-192x192.png',

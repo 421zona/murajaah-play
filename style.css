@@ -2483,6 +2483,10 @@ a:focus-visible {
   min-width: 0;
 }
 
+.halaman-bintang[hidden] {
+  display: none;
+}
+
 .halaman-bintang {
   display: inline-flex;
   align-items: center;
@@ -3562,5 +3566,256 @@ html[data-theme='dark'][data-latar='fajar'],
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Jelajah 30 Juz: tombol pembuka + modal katalog
+   ========================================================================== */
+.btn-jelajah {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  min-height: var(--touch-min);
+  margin: 12px auto 0;
+  padding: 12px 16px;
+  border: 1.5px dashed var(--accent-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.btn-jelajah:hover {
+  background: var(--accent-soft);
+}
+
+.btn-jelajah-ikon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.btn-jelajah-teks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btn-jelajah-teks strong {
+  font-size: 0.9375rem;
+}
+
+.btn-jelajah-teks small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.btn-jelajah-panah {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.modal-card-jelajah {
+  position: relative;
+  max-width: 560px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  animation: kartuMuncul 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn-jelajah-tutup {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-jelajah-tutup:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.modal-eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.modal-card-jelajah .modal-title {
+  padding-right: 40px;
+}
+
+.jelajah-pilih {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.jelajah-pilih label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.jelajah-pilih select {
+  flex: 1;
+  min-width: 120px;
+  min-height: var(--touch-min);
+  padding: 8px 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.jelajah-ringkas {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.jelajah-daftar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(48vh, 420px);
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.jelajah-surah {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jelajah-surah:hover,
+.jelajah-surah:focus-visible {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.jelajah-surah:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.jelajah-nomor {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.jelajah-surah-isi {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jelajah-surah-isi strong {
+  overflow: hidden;
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jelajah-surah-arti {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jelajah-surah-meta {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.jelajah-catatan {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.jelajah-feedback {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.jelajah-feedback.is-error {
+  color: var(--review);
+}
+
+.jelajah-kosong {
+  margin: 8px 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 380px) {
+  .modal-card-jelajah {
+    padding: 20px 16px;
+  }
+
+  .jelajah-surah {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .jelajah-surah-meta {
+    grid-column: 2;
+    font-size: 0.72rem;
   }
 }

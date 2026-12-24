@@ -55,7 +55,6 @@ menampilkan teks Al-Qur'an. Nama dan sumber font tidak diubah.
   footer aplikasi dan metadata setiap berkas data.
 
 ## 5. Audio murattal (pilot 3 surah)
-
 Bacaan An-Nas, Al-Falaq, dan Al-Ikhlas (15 berkas MP3 di `audio/`) oleh qari
 **Mishary Rashid Alafasy**, dari
 [EveryAyah.com — Verse By Verse Quran Project](https://everyayah.com/), folder
@@ -66,3 +65,12 @@ lisensi situs yang seragam, sehingga audio ini **tidak** dinyatakan berlisensi
 bebas. Audio dipakai untuk aplikasi pendidikan gratis/non-komersial dengan
 atribusi, dan akan dihapus bila diminta oleh pemegang hak. Lihat
 [`audio/README.md`](audio/README.md).
+
+## 6. Arti per kata bahasa Indonesia — QuranWBW.com
+
+Arti per kata untuk surah 1–77 diambil dari data terjemahan kata
+**QuranWBW.com**, yang dikembangkan oleh **Greentech Apps Foundation**
+(<https://quranwbw.com/>). Data dipakai sebagai alat bantu belajar di aplikasi
+pendidikan gratis/non-komersial ini dengan atribusi; bukan diterbitkan ulang
+sebagai paket data mentah. Hak cipta dan ketentuan penggunaan data tetap pada
+pemiliknya. Bila pemilik data meminta, bagian ini akan diganti atau dihapus.
