@@ -48,7 +48,9 @@ dibuka pertama kali.
   Al-Falaq, dan Al-Ikhlas. Lihat [Audio pilot](#audio-pilot).
 - **PWA offline-first**: service worker menyimpan shell, data, ikon, font, dan
   audio pilot.
-- **Tanpa pelacakan** dan tanpa permintaan jaringan setelah aset tersimpan.
+- **Statistik kunjungan**: GoatCounter (`murajaahplay.goatcounter.com`) — tanpa
+  cookie, tanpa data pribadi, dan tidak dimuat saat luring. Tidak ada iklan.
+  Skrip pihak ketiga satu-satunya di aplikasi ini.
 
 ## Sumber data dan lisensi
 
