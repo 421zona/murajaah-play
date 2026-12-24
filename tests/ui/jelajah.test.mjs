@@ -185,6 +185,31 @@ test('Beranda default Juz 30 dan Juz lain muncul setelah surah diunduh', async (
   assert.match(await page.textContent('.juz-kartu[data-juz="1"]'), /1\/2 surah/);
 });
 
+test('Juz 1 memakai kartu buku dan memperlihatkan progres setelah dimainkan', async (t) => {
+  const page = await buka(t, {
+    mode: 'baca',
+    progress: { 'al-fatihah': { 1: { status: 'hafal' } } },
+    levelSelesai: ['al-fatihah:1'],
+    surahDiunduh: ['al-fatihah'],
+    presetAnak: 'mandiri',
+  });
+  await page.click('.juz-kartu[data-juz="1"]');
+  await page.waitForSelector('#juz-inline:not([hidden])');
+  assert.equal(await page.locator('#rak-buku .buku').count(), 2);
+  assert.equal(
+    await page.textContent('#rak-buku .buku[data-surah="al-fatihah"] .buku-jumlah'),
+    '1/7'
+  );
+  assert.equal(
+    await page.locator('#rak-buku .buku[data-surah="al-fatihah"] .buku-isi').count(),
+    1
+  );
+  assert.equal(
+    await page.textContent('#rak-buku .buku[data-surah="al-baqarah"] .buku-jumlah'),
+    '1–141 · Unduh'
+  );
+});
+
 test('Al-Fatihah selesai: tombol Selesai membuka pilihan lanjut atau Beranda', async (t) => {
   const page = await buka(t, {
     mode: 'susun',

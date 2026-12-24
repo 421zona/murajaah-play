@@ -1544,6 +1544,13 @@ function renderBukuJuz(wadah, daftar, juz) {
   wadah.replaceChildren(
     ...daftar.map((entri) => {
       const rentang = rentangJuz(entri, juz);
+      const totalAyat = Number(entri.jumlahAyat) || 0;
+      let hafal = 0;
+      for (let nomor = 1; nomor <= totalAyat; nomor += 1) {
+        if (ayatTertulis(entri.id, nomor)) hafal += 1;
+      }
+      const penuh = totalAyat > 0 && hafal === totalAyat;
+      const adaProgres = hafal > 0;
       const tersimpan =
         AppState.luar.has(entri.id) || AppState.surahDiunduh.includes(entri.id);
       const status = tersimpan
@@ -1556,13 +1563,23 @@ function renderBukuJuz(wadah, daftar, juz) {
       tombol.type = 'button';
       tombol.className = 'buku buku-jelajah';
       tombol.dataset.surah = entri.id;
+      tombol.classList.toggle('is-penuh', penuh);
+      const labelProgres = penuh ? 'sudah penuh' : `${hafal} dari ${totalAyat} ayat hafal`;
       tombol.setAttribute(
         'aria-label',
-        `Surah ${entri.nama}, ayat ${rentang.mulai}–${rentang.selesai}, ${status}`
+        `Surah ${entri.nama}, ${
+          adaProgres ? labelProgres : `ayat ${rentang.mulai}–${rentang.selesai}, ${status}`
+        }`
       );
 
       const sampul = document.createElement('span');
       sampul.className = 'buku-sampul';
+      if (adaProgres) {
+        const isi = document.createElement('span');
+        isi.className = 'buku-isi';
+        isi.style.height = `${(hafal / totalAyat) * 100}%`;
+        sampul.appendChild(isi);
+      }
       const arab = document.createElement('span');
       arab.className = 'buku-arab';
       arab.lang = 'ar';
@@ -1576,7 +1593,11 @@ function renderBukuJuz(wadah, daftar, juz) {
 
       const jumlah = document.createElement('span');
       jumlah.className = 'buku-jumlah';
-      jumlah.textContent = `${rentang.mulai}–${rentang.selesai} · ${status}`;
+      jumlah.textContent = adaProgres
+        ? penuh
+          ? '★ Penuh'
+          : `${hafal}/${totalAyat}`
+        : `${rentang.mulai}–${rentang.selesai} · ${status}`;
 
       tombol.append(sampul, nama, jumlah);
       tombol.addEventListener('click', () =>

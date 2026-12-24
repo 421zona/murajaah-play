@@ -45,6 +45,8 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
   lalu ketuk lagi atau tekan **Tutup** untuk menutupnya. Semua Juz memakai
   kartu buku yang sama: Juz 30 menampilkan 37 buku dengan progres; juz lain
   menampilkan buku surah dengan rentang ayat dan status **Tersimpan/Unduh**.
+  Begitu surah luar Juz 30 punya progres hafalan, meta kartunya berubah menjadi
+  progres seperti Juz 30 (mis. `1/7`), dan menjadi **★ Penuh** saat selesai.
 - **Hafalanku**: ringkasan progres, bintang mingguan, dan tombol besar untuk
   melanjutkan. Daftar surah Juz 30 tidak lagi selalu tampil di sini; daftar itu
   muncul di Beranda setelah Juz 30 diketuk.
