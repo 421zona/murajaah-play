@@ -513,7 +513,13 @@ test('huruf Arab di halaman mushaf punya ruang vertikal di semua ukuran', async 
           const info = `${id} ${width}px root ${root}px ${size}: ${JSON.stringify(u)}`;
           assert.ok(u.ruangAtas >= 1 && u.ruangBawah >= 1, `judul terpotong — ${info}`);
           assert.ok(u.sisaBaris >= 0, `huruf lebih tinggi daripada barisnya — ${info}`);
-          assert.ok(u.jumlahBaris >= 3 && u.jumlahBaris < 3.5, `bukan 3 baris — ${info}`);
+          // Di HP (<=600px) halaman yang belum dibuka sengaja 2 baris agar latihan tidak
+          // terdorong jauh; di layar lebar tetap 3 baris. Yang penting huruf tidak terpotong.
+          const barisMin = width <= 600 ? 2 : 3;
+          assert.ok(
+            u.jumlahBaris >= barisMin && u.jumlahBaris < barisMin + 0.5,
+            `bukan ${barisMin} baris — ${info}`,
+          );
           assert.ok(u.luberIsi <= 0 && u.luberLayar <= 0 && u.luberJudul <= 0, `meluber — ${info}`);
           assert.equal(u.arab, `سُورَةُ ${surah.namaArab}`);
           assert.equal(u.arti, surah.artiNama);
