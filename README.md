@@ -30,10 +30,10 @@ dibuka pertama kali.
 - **Bintang mingguan**: deretan tujuh bintang di layar Hafalanku menandai
   hari-hari yang ada latihan, dihitung dari tanggal muraja'ah terakhir
   tiap ayat.
-- **Latar halaman**: lima latar (Kertas, Taman, Langit, Senja, Malam
-  Berbintang) terbuka seiring hafalan — 5 ayat, 1 surah penuh, 50 ayat, dan
-  10 surah penuh. Pilihan ada di Pengaturan; latar tidak mengubah warna kartu
-  atau teks, dan ikut tersimpan di cadangan.
+- **Latar halaman**: enam latar (Kertas, Taman, Langit, Senja, Malam
+  Berbintang, Fajar) terbuka seiring hafalan — 3 ayat, 1 surah penuh, 20 ayat,
+  8 surah penuh, dan 20 surah penuh. Pilihan ada di Pengaturan; latar tidak
+  mengubah warna kartu atau teks, dan ikut tersimpan di cadangan.
 - **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
   yang selesai, dengan satu tombol besar untuk melanjutkan.
 - **Mode Anak** (Pengaturan → Mode Anak), dua preset:

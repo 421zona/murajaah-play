@@ -8,10 +8,11 @@ export const LATAR_BAWAAN = 'kertas';
 /** Urutan tampil di Pengaturan. `syarat: null` berarti terbuka sejak awal. */
 export const DAFTAR_LATAR = [
   { id: 'kertas', nama: 'Kertas', syarat: null },
-  { id: 'taman', nama: 'Taman', syarat: { jenis: 'ayat', jumlah: 5 } },
+  { id: 'taman', nama: 'Taman', syarat: { jenis: 'ayat', jumlah: 3 } },
   { id: 'langit', nama: 'Langit', syarat: { jenis: 'surah', jumlah: 1 } },
-  { id: 'senja', nama: 'Senja', syarat: { jenis: 'ayat', jumlah: 50 } },
-  { id: 'malam', nama: 'Malam Berbintang', syarat: { jenis: 'surah', jumlah: 10 } },
+  { id: 'senja', nama: 'Senja', syarat: { jenis: 'ayat', jumlah: 20 } },
+  { id: 'malam', nama: 'Malam Berbintang', syarat: { jenis: 'surah', jumlah: 8 } },
+  { id: 'fajar', nama: 'Fajar', syarat: { jenis: 'surah', jumlah: 20 } },
 ];
 
 export const ID_LATAR = DAFTAR_LATAR.map((latar) => latar.id);

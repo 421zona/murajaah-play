@@ -38,11 +38,36 @@ test('syarat latar: ayat, surah, dan latar bawaan', () => {
   assert.equal(satuanSyarat({ jenis: 'ayat', jumlah: 5 }), 'ayat');
 });
 
-test('daftar latar: lima pilihan, id unik, kertas terbuka sejak awal', () => {
-  assert.equal(DAFTAR_LATAR.length, 5);
+test('daftar latar: enam pilihan, id unik, kertas terbuka sejak awal', () => {
+  assert.equal(DAFTAR_LATAR.length, 6);
   assert.equal(new Set(ID_LATAR).size, ID_LATAR.length);
   assert.equal(DAFTAR_LATAR[0].id, 'kertas');
   assert.equal(DAFTAR_LATAR[0].syarat, null);
+  assert.deepEqual(
+    DAFTAR_LATAR.slice(1).map((l) => [l.id, l.syarat.jenis, l.syarat.jumlah]),
+    [
+      ['taman', 'ayat', 3],
+      ['langit', 'surah', 1],
+      ['senja', 'ayat', 20],
+      ['malam', 'surah', 8],
+      ['fajar', 'surah', 20],
+    ]
+  );
+});
+
+test('ambang latar berurutan dan tidak bertumpuk', () => {
+  const km = (ayat, surah) => ({ ayat, surah });
+  const syarat = (i) => DAFTAR_LATAR[i].syarat;
+  // Taman vs Langit: 3 ayat dulu, surah penuh kemudian.
+  assert.equal(memenuhiSyarat(syarat(1), km(3, 1)), true);
+  assert.equal(memenuhiSyarat(syarat(2), km(3, 1)), false);
+  // Senja (20 ayat) belum cukup untuk Malam (8 surah penuh = 39 ayat).
+  assert.equal(memenuhiSyarat(syarat(3), km(20, 4)), true);
+  assert.equal(memenuhiSyarat(syarat(4), km(20, 4)), false);
+  // Malam terbuka di 8 surah penuh; Fajar baru di 20 surah penuh (138 ayat).
+  assert.equal(memenuhiSyarat(syarat(4), km(39, 8)), true);
+  assert.equal(memenuhiSyarat(syarat(5), km(39, 8)), false);
+  assert.equal(memenuhiSyarat(syarat(5), km(138, 20)), true);
 });
 
 test('state baru memakai latar kertas', () => {
