@@ -176,6 +176,24 @@
             </button>
           </section>
 
+          <!-- Daftar surah muncul di Beranda setelah Juz diklik -->
+          <section id="juz-inline" class="juz-inline" aria-labelledby="juz-judul" hidden>
+            <div class="juz-kepala">
+              <div>
+                <p class="juz-eyebrow">Daftar surah</p>
+                <h2 id="juz-judul" class="juz-judul">Juz 30</h2>
+                <p id="juz-info" class="juz-info"></p>
+              </div>
+              <button type="button" id="btn-juz-kembali" class="btn-tutup-juz" aria-label="Tutup daftar Juz">
+                Tutup
+              </button>
+            </div>
+            <p id="juz-feedback" class="juz-feedback" role="status" hidden></p>
+            <div id="rak-buku" class="rak-buku" role="group" aria-label="Pilih surah"></div>
+            <button type="button" id="btn-semua-surah" class="btn-semua-surah" aria-expanded="false" aria-controls="rak-buku" hidden>Semua surah</button>
+            <div id="juz-daftar" class="juz-daftar" hidden></div>
+          </section>
+
           <div class="rak-kepala">
             <h2 id="rak-judul" class="rak-judul">Hafalanku</h2>
             <p id="rak-info" class="rak-info tabular-nums" title="Satu bintang untuk satu surah yang semua ayatnya selesai."></p>
@@ -250,23 +268,6 @@
               </button>
             </div>
           </aside>
-
-          <div id="rak-buku" class="rak-buku" role="group" aria-label="Pilih surah"></div>
-          <button type="button" id="btn-semua-surah" class="btn-semua-surah" aria-expanded="false" aria-controls="rak-buku" hidden>Semua surah</button>
-        </section>
-
-        <!-- Daftar surah untuk satu Juz -->
-        <section id="juz-view" class="juz-view" aria-labelledby="juz-judul">
-          <div class="juz-kepala">
-            <p class="juz-eyebrow">Beranda</p>
-            <h1 id="juz-judul" class="juz-judul">Juz 30</h1>
-            <p id="juz-info" class="juz-info"></p>
-          </div>
-          <p id="juz-feedback" class="juz-feedback" role="status" hidden></p>
-          <div id="juz-daftar" class="juz-daftar"></div>
-          <button type="button" id="btn-juz-kembali" class="btn-kembali-beranda">
-            ← Kembali ke Beranda
-          </button>
         </section>
 
         <!-- Kolom Utama: Area Latihan Hafalan -->

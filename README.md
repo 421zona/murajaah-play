@@ -40,11 +40,13 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
   Pilihan ada di Pengaturan; latar tidak mengubah warna kartu atau teks, dan
   ikut tersimpan di cadangan.
 - **Beranda**: barisan Juz di layar awal. Juz 30 langsung tersedia; juz lain
-  muncul setelah ada surah yang diunduh. Ketuk Juz untuk melihat daftar surah
-  di dalamnya. Juz 30 menampilkan 37 buku; juz lain menampilkan surah beserta
-  rentang ayat dan status unduhan.
-- **Hafalanku**: rak 37 surah Juz 30 di bawah Beranda; tiap buku terisi seiring
-  ayat yang selesai, dengan satu tombol besar untuk melanjutkan.
+  muncul setelah ada surah yang diunduh. Daftar surah tertutup secara default;
+  ketuk Juz untuk membukanya tepat di bawah barisan Juz (tanpa pindah halaman),
+  lalu ketuk lagi atau tekan **Tutup** untuk menutupnya. Juz 30 menampilkan 37
+  buku; juz lain menampilkan surah beserta rentang ayat dan status unduhan.
+- **Hafalanku**: ringkasan progres, bintang mingguan, dan tombol besar untuk
+  melanjutkan. Daftar surah Juz 30 tidak lagi selalu tampil di sini; daftar itu
+  muncul di Beranda setelah Juz 30 diketuk.
 - **Jelajah 30 Juz**: tombol di Beranda membuka katalog 114 surah per juz.
   Surah 78–114 (Juz 30) langsung tersedia offline; surah 1–77 diunduh sekali saat
   dibuka, lalu tersimpan di cache untuk sesi berikutnya. Pilihan juz menampilkan

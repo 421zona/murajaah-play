@@ -66,6 +66,10 @@ async function buka(t, anNas, state = {}) {
   ]);
   await page.goto(url);
   await page.waitForSelector('#workspace:not([hidden])');
+  // Tes sesi fokus pada latihan; buka rak Juz 30 seperti pengguna yang baru
+  // mengetuk kartu Juz 30 di Beranda.
+  await page.click('.juz-kartu[data-juz="30"]');
+  await page.waitForSelector('#juz-inline:not([hidden])');
   return {
     page,
     tampil: (s) => page.locator(s).isVisible(),
@@ -580,6 +584,7 @@ test('label baru muat di layar 320px dan mengikuti status', async (t) => {
   await periksa('.rak-judul', '.rak-info');
 
   await a.page.click('.buku[data-surah="an-nas"]');
+  await a.page.waitForTimeout(450);
   assert.equal(await a.page.textContent('#surah-meta'), '6 Ayat · Manusia');
   await periksa('.btn-ke-rak', '#btn-mark-ulang', '#btn-mark-hafal', '#btn-repeat');
   await a.page.click('#btn-mark-ulang');

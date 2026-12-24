@@ -4201,16 +4201,55 @@ html[data-latar='kertas'] .pita-latar {
   margin: 4px 0 0;
 }
 
-.juz-view {
+.juz-kartu.is-aktif {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.juz-inline {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.juz-inline[hidden] {
   display: none;
 }
 
-body[data-view='juz'] .juz-view {
-  display: block;
+.juz-inline [hidden] {
+  display: none;
 }
 
 .juz-kepala {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0 0 14px;
+}
+
+.btn-tutup-juz {
+  flex: none;
+  min-width: 64px;
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-tutup-juz:hover,
+.btn-tutup-juz:focus-visible {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .juz-eyebrow {
@@ -4246,29 +4285,6 @@ body[data-view='juz'] .juz-view {
 .juz-daftar.rak-buku {
   display: grid;
   gap: 18px 12px;
-}
-
-.btn-kembali-beranda {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--touch-min);
-  margin: 18px 0 8px;
-  padding: 10px 16px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-kembali-beranda:hover,
-.btn-kembali-beranda:focus-visible {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
 }
 
 @media (max-width: 380px) {

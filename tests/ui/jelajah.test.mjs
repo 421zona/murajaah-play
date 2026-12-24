@@ -160,13 +160,18 @@ test('Beranda default Juz 30 dan Juz lain muncul setelah surah diunduh', async (
   assert.equal(await page.locator('.juz-kartu').count(), 1);
   assert.equal(await page.getAttribute('.juz-kartu', 'data-juz'), '30');
   assert.match(await page.textContent('.juz-kartu'), /37 surah/);
+  assert.equal(await page.locator('#juz-inline').isVisible(), false, 'daftar surah belum terbuka');
+  assert.equal(await page.locator('#rak-buku').isVisible(), false, 'rak Juz 30 tersembunyi di Beranda');
 
   await page.click('.juz-kartu[data-juz="30"]');
-  await page.waitForFunction(() => document.body.dataset.view === 'juz');
-  assert.equal(await page.locator('#juz-daftar .buku').count(), 37);
+  await page.waitForSelector('#juz-inline:not([hidden])');
+  assert.equal(await page.evaluate(() => document.body.dataset.view), 'rak', 'tetap di Beranda');
+  assert.equal(await page.locator('#rak-buku .buku').count(), 37);
   assert.match(await page.textContent('#juz-info'), /37 surah · 564 ayat/);
+  assert.equal(await page.getAttribute('.juz-kartu[data-juz="30"]', 'aria-expanded'), 'true');
 
-  await page.click('.btn-ke-rak');
+  await page.click('#btn-juz-kembali');
+  assert.equal(await page.locator('#juz-inline').isVisible(), false);
   await page.click('#btn-jelajah');
   await page.waitForSelector('#jelajah-modal:not([hidden])');
   await page.locator('#jelajah-daftar .jelajah-surah').first().click();
@@ -201,7 +206,7 @@ test('Al-Fatihah selesai: tombol Selesai membuka pilihan lanjut atau Beranda', a
     presetAnak: 'mandiri',
   });
   await page.click('.juz-kartu[data-juz="1"]');
-  await page.waitForFunction(() => document.body.dataset.view === 'juz');
+  await page.waitForSelector('#juz-inline:not([hidden])');
   await page.waitForTimeout(450);
   await page.click('#juz-daftar .jelajah-surah');
   await page.waitForSelector('#btn-next-ayah', { state: 'visible' });
@@ -243,7 +248,7 @@ test('Al-Fatihah selesai: lanjut membuka Al-Baqarah', async (t) => {
     presetAnak: 'mandiri',
   });
   await page.click('.juz-kartu[data-juz="1"]');
-  await page.waitForFunction(() => document.body.dataset.view === 'juz');
+  await page.waitForSelector('#juz-inline:not([hidden])');
   await page.waitForTimeout(450);
   await page.click('#juz-daftar .jelajah-surah');
   await page.waitForSelector('#btn-next-ayah', { state: 'visible' });

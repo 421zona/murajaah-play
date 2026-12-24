@@ -324,8 +324,8 @@ const AppState = {
   ayatTerakhir: persisted.ayatTerakhir,
   mode: persisted.mode, // 'susun' | 'baca' | 'potongan' | 'uji'
   filter: 'semua', // 'semua' | 'belum' | 'ulang' | 'hafal'
-  activeView: 'rak', // 'rak' (Beranda) | 'juz' | 'latihan' | 'daftar'
-  juzAktif: 30,
+  activeView: 'rak', // 'rak' (Beranda) | 'latihan' | 'daftar'
+  juzAktif: null, // Juz yang daftarnya sedang terbuka di Beranda; null = tertutup
   jelajahJuz: 1,
   showTranslation: persisted.showTranslation,
   arabicSize: persisted.arabicSize,
@@ -406,7 +406,7 @@ function catatSurahDiunduh(surahId) {
   AppState.surahDiunduh = [...AppState.surahDiunduh, surahId];
   persistState();
   renderHomeJuz();
-  if (AppState.activeView === 'juz') renderJuz();
+  if (AppState.activeView === 'rak' && AppState.juzAktif) renderJuz();
 }
 
 /**
@@ -915,7 +915,7 @@ const dom = {
   rakBuku: document.getElementById('rak-buku'),
   homeJuzDaftar: document.getElementById('home-juz-daftar'),
   homeJuzInfo: document.getElementById('home-juz-info'),
-  juzView: document.getElementById('juz-view'),
+  juzInline: document.getElementById('juz-inline'),
   juzJudul: document.getElementById('juz-judul'),
   juzInfo: document.getElementById('juz-info'),
   juzDaftar: document.getElementById('juz-daftar'),
@@ -1439,15 +1439,18 @@ function renderHomeJuz() {
             ).length;
 
       const tombol = document.createElement('button');
+      const aktif = juz === AppState.juzAktif;
       tombol.type = 'button';
       tombol.className = 'juz-kartu';
       tombol.dataset.juz = String(juz);
       if (juz === 30) tombol.classList.add('is-utama');
+      tombol.classList.toggle('is-aktif', aktif);
+      tombol.setAttribute('aria-expanded', String(aktif));
       tombol.setAttribute(
         'aria-label',
-        juz === 30
-          ? `Buka Juz 30, ${total} surah`
-          : `Buka Juz ${juz}, ${tersimpan} dari ${total} surah tersimpan`
+        `${aktif ? 'Tutup' : 'Buka'} Juz ${juz}, ${
+          juz === 30 ? `${total} surah` : `${tersimpan} dari ${total} surah tersimpan`
+        }`
       );
 
       const kepala = document.createElement('span');
@@ -1484,28 +1487,36 @@ function renderHomeJuz() {
 
 function bukaJuz(juz) {
   SFX.playTap();
-  AppState.juzAktif = Number(juz) || 30;
-  setActiveView('juz');
+  const target = Number(juz) || 30;
+  AppState.juzAktif = AppState.juzAktif === target ? null : target;
+  renderRakMushaf();
+  renderJuz();
 }
 
 function renderJuz() {
-  if (!dom.juzDaftar) return;
-  const juz = Number(AppState.juzAktif) || 30;
+  if (!dom.juzInline) return;
+  const juz = Number(AppState.juzAktif);
+
+  if (!juz) {
+    dom.juzInline.hidden = true;
+    return;
+  }
+
+  dom.juzInline.hidden = false;
   dom.juzJudul.textContent = `Juz ${juz}`;
   if (dom.juzFeedback) {
     dom.juzFeedback.hidden = true;
     dom.juzFeedback.textContent = '';
   }
-  dom.juzDaftar.replaceChildren();
 
   if (juz === 30) {
     const surahs = getOrderedPlayableSurahs();
-    dom.juzDaftar.className = 'juz-daftar rak-buku';
-    renderRak(dom.juzDaftar, {
-      surahs,
-      tertulis: ayatTertulis,
-      saatDipilih: bukaSurah,
-    });
+    dom.juzDaftar.hidden = true;
+    dom.juzDaftar.replaceChildren();
+    dom.rakBuku.hidden = false;
+    dom.btnSemuaSurah.hidden = !(
+      AppState.presetAnak === 'dampingi' && surahs.length > BUKU_AWAL_DAMPINGI
+    );
     if (dom.juzInfo) {
       dom.juzInfo.textContent = `${surahs.length} surah · ${surahs.reduce(
         (total, surah) => total + surah.ayat.length,
@@ -1515,8 +1526,13 @@ function renderJuz() {
     return;
   }
 
-  const daftar = surahDiJuz(juz);
+  dom.rakBuku.hidden = true;
+  dom.btnSemuaSurah.hidden = true;
+  dom.juzDaftar.hidden = false;
   dom.juzDaftar.className = 'juz-daftar';
+  dom.juzDaftar.replaceChildren();
+
+  const daftar = surahDiJuz(juz);
   if (dom.juzInfo) {
     dom.juzInfo.textContent = `${daftar.length} surah · ${totalAyatJuz(daftar, juz)} ayat`;
   }
@@ -2852,7 +2868,6 @@ function setActiveView(viewName, { catatRiwayat = true } = {}) {
   if (viewName === 'rak') {
     renderRakMushaf();
     renderKartuMurajaah();
-  } else if (viewName === 'juz') {
     renderJuz();
   } else if (viewName === 'latihan') {
     gulirKeAyatAktif(dom.halamanGulir); // posisi baru bisa dihitung setelah tampil
@@ -3142,7 +3157,9 @@ function bindEvents() {
   // Beranda: daftar Juz
   dom.btnJuzKembali?.addEventListener('click', () => {
     SFX.playTap();
-    setActiveView('rak');
+    AppState.juzAktif = null;
+    renderRakMushaf();
+    renderJuz();
   });
 
   // Jelajah 30 Juz
