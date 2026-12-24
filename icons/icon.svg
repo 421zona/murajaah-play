@@ -1,17 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MP30 — Qur'an terbuka dan tombol play 30">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MP30 — Qur'an terbuka, tombol play 30, dan pita emas">
   <rect width="512" height="512" rx="112" fill="#0F6B52"/>
-  <g transform="translate(256 256) scale(0.94) translate(-272 -269)">
-    <polygon points="44,352 44,168 163,252 163,352" fill="#FBF5EA"/>
-    <polygon points="296,352 296,168 177,252 177,352" fill="#FBF5EA"/>
-    <g stroke="#0F6B52" stroke-width="6">
-      <line x1="68" y1="238" x2="145" y2="238"/>
-      <line x1="68" y1="276" x2="145" y2="276"/>
-      <line x1="195" y1="238" x2="272" y2="238"/>
-      <line x1="195" y1="276" x2="272" y2="276"/>
+  <g transform="translate(256 256) scale(0.92) translate(-256 -298)">
+    <rect x="50" y="148" width="412" height="242" rx="28" fill="#FBF5EA"/>
+    <g stroke="#0F6B52" stroke-width="8">
+      <line x1="78" y1="238" x2="204" y2="238"/>
+      <line x1="78" y1="296" x2="204" y2="296"/>
+      <line x1="308" y1="238" x2="434" y2="238"/>
+      <line x1="308" y1="296" x2="434" y2="296"/>
     </g>
-    <polygon points="164,246 180,246 180,370 172,354 164,370" fill="#E6B84A"/>
-    <circle cx="409" cy="260" r="91" fill="#E6B84A"/>
-    <polygon points="377,201 377,319 455,260" fill="#0F6B52"/>
-    <text x="409" y="260" text-anchor="middle" dominant-baseline="central" font-family="'Plus Jakarta Sans', 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="800" fill="#FBF5EA">30</text>
+    <polygon points="245,330 267,330 267,448 256,432 245,448" fill="#E6B84A"/>
+    <polygon points="192,172 192,350 372,261" fill="#0F6B52"/>
+    <text x="256" y="261" text-anchor="middle" dominant-baseline="central" font-family="'Plus Jakarta Sans', 'DejaVu Sans', Arial, sans-serif" font-size="60" font-weight="800" fill="#FBF5EA">30</text>
   </g>
 </svg>
