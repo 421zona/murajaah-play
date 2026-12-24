@@ -290,7 +290,7 @@ export function exportProgressToFile(state) {
   const exportedAt = new Date().toISOString();
   const clean = sanitizeState(state);
   const payload = {
-    aplikasi: 'Hafalan Juz 30',
+    aplikasi: "Al-Qur'an 30 Juz",
     versi: EXPORT_SCHEMA_VERSION,
     dieksportPada: exportedAt,
     skor: clean.skor,
@@ -416,7 +416,7 @@ export function parseImportedProgress(jsonText) {
 
   if (!hasKnownKey) {
     throw new Error(
-      'Berkas JSON tidak memuat data progres Hafalan Juz 30 yang valid.'
+      'Berkas JSON tidak memuat data progres Al-Qur\'an 30 Juz yang valid.'
     );
   }
 

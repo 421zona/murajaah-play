@@ -1,10 +1,10 @@
 /**
- * sw.js — Service Worker Offline untuk PWA Hafalan Juz 30
+ * sw.js — Service Worker Offline untuk PWA Al-Qur'an 30 Juz
  * Memastikan seluruh shell aplikasi, teks Al-Qur'an (JSON), ikon, dan font
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v41';
+const CACHE_NAME = 'hafalan-juz30-cache-v42';
 
 const PRECACHE_ASSETS = [
   './',
@@ -103,7 +103,7 @@ async function layaniAudio(request) {
 }
 
 // 1. Install: simpan seluruh aset inti ke cache. Gagal satu aset = instalasi
-// gagal, supaya aplikasi tidak pernah mengaku "siap luring" dengan shell bolong.
+// gagal, supaya aplikasi tidak pernah mengaku "siap offline" dengan shell bolong.
 async function precacheShell() {
   const cache = await caches.open(CACHE_NAME);
   await Promise.all(
@@ -187,7 +187,7 @@ self.addEventListener('fetch', (event) => {
             return cache.match(request).then(
               (cached) =>
                 cached ||
-                new Response('Konten tidak tersedia saat luring.', {
+                new Response('Konten tidak tersedia saat offline.', {
                   status: 503,
                   statusText: 'Offline',
                   headers: { 'Content-Type': 'text/plain; charset=utf-8' },
@@ -220,7 +220,7 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(
             () =>
-              new Response('Konten tidak tersedia saat luring.', {
+              new Response('Konten tidak tersedia saat offline.', {
                 status: 503,
                 statusText: 'Offline',
                 headers: { 'Content-Type': 'text/plain; charset=utf-8' },

@@ -1,11 +1,11 @@
 /**
- * Hafalan Juz 30 — Aplikasi PWA Statis (Vanilla JS Murni)
+ * Al-Qur'an 30 Juz — Aplikasi PWA Statis (Vanilla JS Murni)
  * Arsitektur modular ringan:
  * - storage.js     : Persistensi skor, level selesai, ayat terakhir, serta ekspor/impor JSON.
  * - DatasetLoader  : Memuat dan memvalidasi dataset JSON surah Juz 30.
  * - SusunAyatGame  : Gameplay menyusun baris ayat dari opsi kata acak dengan indikator nyawa.
  * - Renderer       : Memperbarui antarmuka DOM tanpa framework eksternal.
- * - PWAController  : Registrasi Service Worker, tombol pemasangan, dan indikator luring.
+ * - PWAController  : Registrasi Service Worker, tombol pemasangan, dan indikator offline.
  */
 
 import {
@@ -56,7 +56,7 @@ const BONUS_STANDARD = 15;
 const PENGENALAN_SLIDES = [
   {
     ikon: 'buku',
-    judul: 'Selamat datang di Hafalan Juz 30',
+    judul: 'Selamat datang di Al-Qur\'an 30 Juz',
     teks: 'Pilih satu surah dari rak, lalu mulai berlatih. Progresmu tersimpan otomatis di perangkat ini.',
   },
   {
@@ -1170,7 +1170,7 @@ function renderJelajah() {
     if (AppState.luar.has(entri.id)) {
       status.textContent += ' · tersimpan';
     } else if (!entri.file) {
-      status.textContent += ' · siap luring';
+      status.textContent += ' · siap offline';
     } else if (entri.ukuran) {
       status.textContent += ` · ±${Math.max(1, Math.ceil(entri.ukuran / 1024))} KB`;
     } else {
@@ -2861,7 +2861,7 @@ function bindEvents() {
 }
 
 /* ============================================================================
-   8. Kontroler PWA (Service Worker, Install Prompt, iOS Guide, Status Luring)
+   8. Kontroler PWA (Service Worker, Install Prompt, iOS Guide, Status Offline)
    ============================================================================ */
 
 function initPWA() {

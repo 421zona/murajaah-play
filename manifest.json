@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Hafalan Juz 30 — Latihan Muraja'ah",
-  "short_name": "Juz 30",
-  "description": "PWA statis latihan hafalan Al-Qur'an Juz 30 dengan Jelajah 30 Juz, teks Mushaf Standar Indonesia, terjemahan Kemenag, dan warna tajwid. Juz 30 siap luring.",
+  "name": "Al-Qur'an 30 Juz — Hafalan & Jelajah",
+  "short_name": "Al-Qur'an 30 Juz",
+  "description": "Aplikasi Al-Qur'an 30 Juz untuk latihan hafalan Juz 30 dan jelajah seluruh juz, dengan teks Mushaf Standar Indonesia, terjemahan Kemenag, warna tajwid, dan dukungan offline.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./",

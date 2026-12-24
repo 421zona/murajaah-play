@@ -1,8 +1,8 @@
-# Hafalan Juz 30 — Latihan Muraja'ah
+# Al-Qur'an 30 Juz — Hafalan, Muraja'ah & Jelajah
 
 PWA statis untuk latihan hafalan **Juz 30** (37 surah, 564 ayat) dengan teks
 **Mushaf Standar Indonesia**, terjemahan **Kemenag RI**, dan pewarnaan hukum
-**tajwid**. Ringan, tanpa akun, tanpa server, dan bisa dipakai luring setelah
+**tajwid**. Ringan, tanpa akun, tanpa server, dan bisa dipakai offline setelah
 dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
 114 surah dapat dibaca dan dilatih, dengan data surah 1–77 dimuat saat dipilih.
 
@@ -41,7 +41,7 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
 - **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
   yang selesai, dengan satu tombol besar untuk melanjutkan.
 - **Jelajah 30 Juz**: tombol di bawah rak membuka katalog 114 surah per juz.
-  Surah 78–114 (Juz 30) langsung tersedia luring; surah 1–77 diunduh sekali saat
+  Surah 78–114 (Juz 30) langsung tersedia offline; surah 1–77 diunduh sekali saat
   dibuka, lalu tersimpan di cache untuk sesi berikutnya. Pilihan juz menampilkan
   rentang ayat bila satu surah melintasi beberapa juz (mis. Al-Baqarah di Juz
   1–3). Hadiah bintang, latar, dan selebrasi tetap khusus Juz 30.
@@ -62,9 +62,9 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
   Al-Falaq, dan Al-Ikhlas. Lihat [Audio pilot](#audio-pilot).
 - **PWA offline-first**: service worker menyimpan shell, data Juz 30, ikon, dan
   font; audio pilot disimpan otomatis saat pertama diputar, bukan diunduh di
-  awal. Berkas surah 1–77 disimpan saat pertama dibuka dan tersedia lagi luring.
+  awal. Berkas surah 1–77 disimpan saat pertama dibuka dan tersedia lagi offline.
 - **Statistik kunjungan**: GoatCounter (`murajaahplay.goatcounter.com`) — tanpa
-  cookie, tanpa data pribadi, dan tidak dimuat saat luring. Tidak ada iklan.
+  cookie, tanpa data pribadi, dan tidak dimuat saat offline. Tidak ada iklan.
   Skrip pihak ketiga satu-satunya di aplikasi ini, dipin ke `count.v5.js` dengan
   SRI; memperbarui versinya berarti mengganti URL dan hash `integrity` sekaligus.
 
@@ -98,7 +98,7 @@ Tombol **Dengar** di mode Susun dan Baca memutar bacaan ayat yang sedang aktif.
   1,26 MB. Ini **bukan** audio seluruh Juz 30; di surah lain tombolnya tidak
   tampil.
 - Berkas ada di `audio/` dan ikut disimpan service worker, sehingga bisa diputar
-  luring.
+  offline.
 - Audio tidak pernah diputar otomatis dan tidak menyorot kata, karena tidak ada
   data waktu per kata.
 - Sumber dan catatan hak cipta: [`audio/README.md`](audio/README.md).
@@ -185,7 +185,7 @@ tab (service worker memakai cache versi baru). Versi cache ada di `sw.js`
   di awal akan membuat kunjungan pertama berat. Service worker menyimpannya
   cache-first saat surah pertama kali dibuka.
 - Kompresi gambar/font: font TTF LPMQ (~204 KB) dan Noto (~178 KB) sengaja
-  di-host lokal agar aplikasi tetap luring dan tidak memanggil Google Fonts.
+  di-host lokal agar aplikasi tetap offline dan tidak memanggil Google Fonts.
 - Warna tajwid memakai `--tj-*` di `style.css`; legenda dirender dari
   `TAJWEED_RULES` di `tajwid.js` agar label dan warna tidak terduplikasi.
 - Pewarnaan memakai **CSS Custom Highlight API** (`clippedRuns` + Range).

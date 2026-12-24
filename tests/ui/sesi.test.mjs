@@ -751,7 +751,7 @@ test('tombol Dengar cukup besar dan muat di layar sempit', async (t) => {
   }
 });
 
-test('service worker menyimpan audio dan melayani permintaan Range (iOS, luring)', async (t) => {
+test('service worker menyimpan audio dan melayani permintaan Range (iOS, offline)', async (t) => {
   const context = await browser.newContext();
   t.after(() => context.close());
   const page = await context.newPage();
