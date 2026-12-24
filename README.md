@@ -12,6 +12,9 @@ dibuka pertama kali.
 
 - **Empat mode latihan**: Susun Ayat (game menyusun potongan), Baca Penuh,
   Sembunyi Potong (cloze), dan Uji Ayat.
+- **Panduan awal**: tiga kartu singkat tampil otomatis saat pertama membuka
+  aplikasi dan tidak muncul lagi setelah dilewati/diselesaikan. Panduan bisa
+  dibaca ulang kapan saja lewat **Pengaturan → Cara pakai**.
 - **Warna tajwid** untuk 12 hukum bacaan (ghunnah, idgham, ikhfa, iqlab,
   qalqalah, mad wajib/jaiz/arid/lazim) dengan legenda warna dan tombol
   aktif/mati.

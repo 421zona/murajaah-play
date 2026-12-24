@@ -45,6 +45,7 @@ export function createDefaultPersistedState() {
     progress: {}, // { [surahId]: { [ayahNomor]: { status: 'belum'|'ulang'|'hafal', repeats: number } } }
     terakhirEkspor: null, // ISO timestamp cadangan terakhir
     pengingatCadanganDitutup: null, // ISO timestamp pengingat ditutup
+    pengenalanSelesai: false, // Panduan awal hanya tampil otomatis sekali
   };
 }
 
@@ -213,6 +214,7 @@ function sanitizeState(raw) {
     progress: safeProgress,
     terakhirEkspor: toIsoTimestamp(raw.terakhirEkspor),
     pengingatCadanganDitutup: toIsoTimestamp(raw.pengingatCadanganDitutup),
+    pengenalanSelesai: raw.pengenalanSelesai === true,
   };
 }
 
@@ -265,6 +267,7 @@ export function saveProgressState(state) {
       progress: state.progress,
       terakhirEkspor: state.terakhirEkspor,
       pengingatCadanganDitutup: state.pengingatCadanganDitutup,
+      pengenalanSelesai: state.pengenalanSelesai,
     });
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
     return true;

@@ -51,6 +51,30 @@ const POINTS_PER_WORD = 10;
 const BONUS_PERFECT = 25;
 const BONUS_STANDARD = 15;
 
+// Panduan awal: hanya tampil otomatis sekali. Isi dibaca ulang lewat Pengaturan → Cara pakai.
+const PENGENALAN_SLIDES = [
+  {
+    ikon: 'buku',
+    judul: 'Selamat datang di Hafalan Juz 30',
+    teks: 'Pilih satu surah dari rak, lalu mulai berlatih. Progresmu tersimpan otomatis di perangkat ini.',
+  },
+  {
+    ikon: 'mode',
+    judul: 'Belajar dengan cara yang kamu suka',
+    teks: 'Susun kata menjadi ayat, baca dengan terjemahan, sembunyikan bagian ayat, atau uji ingatanmu. Mode Sembunyi dan Uji ada di Mode Mandiri.',
+  },
+  {
+    ikon: 'bintang',
+    judul: 'Kumpulkan bintang dan buka latar',
+    teks: 'Tandai ayat yang sudah hafal untuk mengisi bintang. Progres membuka latar baru. Panduan ini bisa dibuka lagi lewat Pengaturan → Cara pakai.',
+  },
+];
+const PENGENALAN_IKON = {
+  buku: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg>',
+  mode: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>',
+  bintang: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+};
+
 /* ============================================================================
    1. Utilitas Dasar
    ============================================================================ */
@@ -77,8 +101,12 @@ function shuffleArray(items) {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 let fokusSebelumModal = null;
+let langkahPengenalan = 0;
 
 function modalAktif() {
+  if (dom.pengenalanModal && !dom.pengenalanModal.hidden) {
+    return dom.pengenalanModal;
+  }
   if (dom.celebrationModal && !dom.celebrationModal.hidden) {
     return dom.celebrationModal;
   }
@@ -271,6 +299,7 @@ const AppState = {
   progress: persisted.progress,
   terakhirEkspor: persisted.terakhirEkspor,
   pengingatCadanganDitutup: persisted.pengingatCadanganDitutup,
+  pengenalanSelesai: persisted.pengenalanSelesai === true,
 
   // State gameplay interaktif Susun Ayat
   game: {
@@ -722,6 +751,16 @@ const dom = {
   btnCloseBackupReminder: document.getElementById('btn-close-backup-reminder'),
 
   offlineBanner: document.getElementById('offline-banner'),
+  pengenalanModal: document.getElementById('pengenalan-modal'),
+  pengenalanLangkah: document.getElementById('pengenalan-langkah'),
+  pengenalanIkon: document.getElementById('pengenalan-ikon'),
+  pengenalanJudul: document.getElementById('pengenalan-judul'),
+  pengenalanTeks: document.getElementById('pengenalan-teks'),
+  pengenalanTitik: document.querySelectorAll('.pengenalan-titik'),
+  btnPengenalanLanjut: document.getElementById('btn-pengenalan-lanjut'),
+  btnPengenalanKembali: document.getElementById('btn-pengenalan-kembali'),
+  btnPengenalanLewati: document.getElementById('btn-pengenalan-lewati'),
+  btnCaraPakai: document.getElementById('btn-cara-pakai'),
   iosInstallModal: document.getElementById('ios-install-modal'),
   btnCloseIosModal: document.getElementById('btn-close-ios-modal'),
 
@@ -1088,6 +1127,50 @@ function closeCelebrationModal() {
     toastLatarTertunda = [];
     setTimeout(() => tampilkanToastLatar(tertunda), 350);
   }
+}
+
+function renderPengenalan() {
+  const total = PENGENALAN_SLIDES.length;
+  const slide = PENGENALAN_SLIDES[langkahPengenalan];
+  if (!slide) return;
+
+  if (dom.pengenalanIkon) {
+    dom.pengenalanIkon.innerHTML = PENGENALAN_IKON[slide.ikon] || '';
+  }
+  if (dom.pengenalanJudul) dom.pengenalanJudul.textContent = slide.judul;
+  if (dom.pengenalanTeks) dom.pengenalanTeks.textContent = slide.teks;
+  if (dom.pengenalanLangkah) {
+    dom.pengenalanLangkah.textContent = `Langkah ${langkahPengenalan + 1} dari ${total}`;
+  }
+  dom.pengenalanTitik.forEach((titik, i) => {
+    titik.classList.toggle('is-aktif', i === langkahPengenalan);
+  });
+  if (dom.btnPengenalanKembali) {
+    dom.btnPengenalanKembali.hidden = langkahPengenalan === 0;
+  }
+  if (dom.btnPengenalanLanjut) {
+    dom.btnPengenalanLanjut.textContent =
+      langkahPengenalan === total - 1 ? 'Mulai' : 'Lanjut';
+  }
+}
+
+function openPengenalan() {
+  if (!dom.pengenalanModal) return;
+  langkahPengenalan = 0;
+  renderPengenalan();
+  simpanFokusModal();
+  dom.pengenalanModal.hidden = false;
+  dom.btnPengenalanLanjut?.focus();
+}
+
+function tutupPengenalan() {
+  if (!dom.pengenalanModal || dom.pengenalanModal.hidden) return;
+  dom.pengenalanModal.hidden = true;
+  if (!AppState.pengenalanSelesai) {
+    AppState.pengenalanSelesai = true;
+    persistState();
+  }
+  pulihkanFokusModal();
 }
 
 function renderSurahProgress() {
@@ -2180,6 +2263,43 @@ function bindEvents() {
     }
   });
 
+  // Panduan awal: sekali tampil, bisa dibaca ulang lewat Pengaturan → Cara pakai
+  dom.btnCaraPakai?.addEventListener('click', () => {
+    SFX.playTap();
+    openPengenalan();
+  });
+
+  dom.btnPengenalanLanjut?.addEventListener('click', () => {
+    SFX.playTap();
+    if (langkahPengenalan < PENGENALAN_SLIDES.length - 1) {
+      langkahPengenalan += 1;
+      renderPengenalan();
+      dom.btnPengenalanLanjut.focus();
+    } else {
+      tutupPengenalan();
+    }
+  });
+
+  dom.btnPengenalanKembali?.addEventListener('click', () => {
+    SFX.playTap();
+    if (langkahPengenalan > 0) {
+      langkahPengenalan -= 1;
+      renderPengenalan();
+      dom.btnPengenalanLanjut.focus();
+    }
+  });
+
+  dom.btnPengenalanLewati?.addEventListener('click', () => {
+    SFX.playTap();
+    tutupPengenalan();
+  });
+
+  dom.pengenalanModal?.addEventListener('click', (event) => {
+    if (event.target === dom.pengenalanModal) {
+      tutupPengenalan();
+    }
+  });
+
   // Tombol Mute / Unmute SFX di pojok kanan atas
   dom.btnMuteToggle?.addEventListener('click', toggleMute);
 
@@ -2200,6 +2320,7 @@ function bindEvents() {
 
   window.addEventListener('popstate', (event) => {
     if (!AppState.dataset) return;
+    tutupPengenalan();
     closeCelebrationModal();
     if (sesi) {
       akhiriSesi();
@@ -2446,6 +2567,10 @@ function bindEvents() {
     if (jebakFokusModal(event)) return;
 
     if (event.key === 'Escape') {
+      if (dom.pengenalanModal && !dom.pengenalanModal.hidden) {
+        tutupPengenalan();
+        return;
+      }
       if (dom.celebrationModal && !dom.celebrationModal.hidden) {
         closeCelebrationModal();
         return;
@@ -2460,6 +2585,7 @@ function bindEvents() {
       event.target instanceof HTMLInputElement ||
       event.target instanceof HTMLTextAreaElement ||
       !dom.iosInstallModal.hidden ||
+      (dom.pengenalanModal && !dom.pengenalanModal.hidden) ||
       (dom.celebrationModal && !dom.celebrationModal.hidden)
     ) {
       return;
@@ -2655,6 +2781,7 @@ async function initializeDataset(forceRefresh = false) {
 
     dom.statusScreen.hidden = true;
     dom.workspace.hidden = false;
+    if (!AppState.pengenalanSelesai) openPengenalan();
     document.fonts?.ready.then(() => gulirKeAyatAktif(dom.halamanGulir));
   } catch (error) {
     dom.statusMessage.textContent =

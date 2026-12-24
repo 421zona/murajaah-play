@@ -65,3 +65,25 @@ test('impor membaca preset anak; cadangan lama menjadi Mandiri', () => {
   assert.equal(impor({ presetAnak: 7 }), 'mandiri');
   assert.equal(impor(undefined), 'mandiri');
 });
+
+test('pengenalan awal: default belum selesai dan hanya nilai boolean yang disimpan', () => {
+  const simpanan = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => simpanan.get(k) ?? null,
+      setItem: (k, v) => simpanan.set(k, v),
+    },
+  };
+  try {
+    assert.equal(loadProgressState().pengenalanSelesai, false);
+    const s = loadProgressState();
+    s.pengenalanSelesai = true;
+    saveProgressState(s);
+    assert.equal(loadProgressState().pengenalanSelesai, true);
+    simpanan.clear();
+    simpanan.set(STORAGE_KEY, JSON.stringify({ pengenalanSelesai: 'ya' }));
+    assert.equal(loadProgressState().pengenalanSelesai, false);
+  } finally {
+    delete globalThis.window;
+  }
+});

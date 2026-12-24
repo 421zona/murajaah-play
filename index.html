@@ -656,6 +656,29 @@
             <span>Pasang Aplikasi</span>
           </button>
 
+            <button
+              type="button"
+              id="btn-cara-pakai"
+              class="btn-outline-sm btn-cara-pakai"
+              aria-haspopup="dialog"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.7 9a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2 1-1.2 1.9" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span>Cara pakai</span>
+            </button>
+
             <div class="setting-row">
               <span class="setting-label">Mode Anak</span>
               <div class="size-segmented" role="group" aria-label="Mode anak">
@@ -919,6 +942,79 @@
         <line x1="12" y1="20" x2="12.01" y2="20" />
       </svg>
       <span>Kamu sedang offline — data di perangkat tetap bisa dipakai.</span>
+    </div>
+
+    <!-- Modal Pengenalan Awal (tampil otomatis sekali; bisa dibuka ulang lewat Pengaturan → Cara pakai) -->
+    <div
+      id="pengenalan-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pengenalan-judul"
+      aria-describedby="pengenalan-teks"
+      hidden
+    >
+      <div class="modal-card modal-card-pengenalan">
+        <div class="pengenalan-kepala">
+          <span id="pengenalan-langkah" class="pengenalan-langkah tabular-nums">
+            Langkah 1 dari 3
+          </span>
+          <button
+            type="button"
+            id="btn-pengenalan-lewati"
+            class="text-action-btn pengenalan-lewati"
+          >
+            Lewati
+          </button>
+        </div>
+
+        <div id="pengenalan-slide" class="pengenalan-slide" aria-live="polite">
+          <div id="pengenalan-ikon" class="pengenalan-ikon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z" />
+              <path d="M12 6.5v13" />
+            </svg>
+          </div>
+          <h2 id="pengenalan-judul" class="modal-title">
+            Selamat datang di Hafalan Juz 30
+          </h2>
+          <p id="pengenalan-teks" class="modal-desc">
+            Pilih satu surah dari rak, lalu mulai berlatih. Progresmu tersimpan
+            otomatis di perangkat ini.
+          </p>
+        </div>
+
+        <div class="pengenalan-titik-baris" aria-hidden="true">
+          <span class="pengenalan-titik is-aktif"></span>
+          <span class="pengenalan-titik"></span>
+          <span class="pengenalan-titik"></span>
+        </div>
+
+        <div class="pengenalan-aksi">
+          <button
+            type="button"
+            id="btn-pengenalan-kembali"
+            class="touch-btn btn-nav"
+            hidden
+          >
+            Kembali
+          </button>
+          <button
+            type="button"
+            id="btn-pengenalan-lanjut"
+            class="touch-btn btn-nav-primary"
+          >
+            Lanjut
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Modal Panduan Pemasangan iOS / iPadOS Safari -->

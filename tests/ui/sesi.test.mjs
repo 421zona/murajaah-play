@@ -54,7 +54,14 @@ async function buka(t, anNas, state = {}) {
     assert.deepEqual(galat, []);
   });
   await page.addInitScript(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [
-    KEY, { activeSurahId: 'an-nas', mode: 'baca', progress: { 'an-nas': anNas }, ...state },
+    KEY,
+    {
+      activeSurahId: 'an-nas',
+      mode: 'baca',
+      progress: { 'an-nas': anNas },
+      pengenalanSelesai: true,
+      ...state,
+    },
   ]);
   await page.goto(url);
   await page.waitForSelector('#workspace:not([hidden])');
@@ -545,7 +552,7 @@ test('Al-Kafirun dengan tajwid menyala: lam-alif diwarnai utuh, dengan atau tanp
   await page.addInitScript(([k, s]) => {
     delete window.Highlight;
     localStorage.setItem(k, JSON.stringify(s));
-  }, [KEY, { progress: {}, ...state }]);
+  }, [KEY, { progress: {}, pengenalanSelesai: true, ...state }]);
   await page.goto(url);
   await page.click('#btn-lanjut');
   const teks = await page.evaluate(() => [...document.querySelectorAll('.halaman-teks')]
@@ -880,6 +887,50 @@ test('tombol Mode Anak memasang seluruh preset dan Dengar tetap berfungsi', asyn
   await a.page.click('button[data-view="daftar"]');
   await a.page.click('.latihan-btn[data-lengkap="ya"]');
   await periksa(MANDIRI, 37);
+});
+
+test('pengenalan tampil sekali lalu bisa dibuka ulang dari Pengaturan', async (t) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  const galat = [];
+  page.on('pageerror', (e) => galat.push(e.message));
+  t.after(async () => {
+    await context.close();
+    assert.deepEqual(galat, []);
+  });
+
+  await page.goto(url);
+  await page.waitForSelector('#pengenalan-modal:not([hidden])');
+  assert.match(await page.textContent('#pengenalan-langkah'), /Langkah 1 dari 3/);
+  assert.equal(await page.locator('.pengenalan-titik.is-aktif').count(), 1);
+  assert.equal(await page.locator('#btn-pengenalan-kembali').isVisible(), false);
+
+  await page.click('#btn-pengenalan-lanjut');
+  assert.match(await page.textContent('#pengenalan-langkah'), /Langkah 2 dari 3/);
+  await page.click('#btn-pengenalan-kembali');
+  assert.match(await page.textContent('#pengenalan-langkah'), /Langkah 1 dari 3/);
+
+  await page.click('#btn-pengenalan-lanjut');
+  await page.click('#btn-pengenalan-lanjut');
+  assert.equal(await page.textContent('#btn-pengenalan-lanjut'), 'Mulai');
+  await page.click('#btn-pengenalan-lanjut');
+  assert.equal(await page.locator('#pengenalan-modal').isVisible(), false);
+  assert.equal(
+    await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).pengenalanSelesai, KEY),
+    true
+  );
+
+  await page.reload();
+  await page.waitForSelector('#workspace:not([hidden])');
+  assert.equal(await page.locator('#pengenalan-modal').isVisible(), false, 'tidak tampil lagi setelah selesai');
+
+  await page.click('button[data-view="daftar"]');
+  await page.click('#btn-cara-pakai');
+  await page.waitForSelector('#pengenalan-modal:not([hidden])');
+  assert.match(await page.textContent('#pengenalan-langkah'), /Langkah 1 dari 3/);
+  await page.click('#btn-pengenalan-lewati');
+  assert.equal(await page.locator('#pengenalan-modal').isVisible(), false);
 });
 
 test('Dampingi menyembunyikan hati dan Diulang, umpan balik dan Dengar tetap ada', async (t) => {
