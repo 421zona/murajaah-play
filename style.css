@@ -2388,9 +2388,14 @@ a:focus-visible {
     margin-bottom: 8px;
   }
 
+  /* Halaman yang belum dibuka cukup dua baris di HP agar latihan tidak terdorong jauh */
+  .workspace[data-mode='susun'] .halaman:not(.is-terbuka) .halaman-gulir {
+    height: calc(var(--baris) * 2 + 10px);
+  }
+
   .workspace[data-mode='susun'] .ayah-card {
-    padding: 12px;
-    gap: 12px;
+    padding: 10px;
+    gap: 10px;
   }
 
   .workspace[data-mode='susun'] .ayah-card-head {
@@ -2398,11 +2403,11 @@ a:focus-visible {
   }
 
   .workspace[data-mode='susun'] .susun-stage {
-    gap: 12px;
+    gap: 8px;
   }
 
   .workspace[data-mode='susun'] .assembly-box {
-    padding: 10px;
+    padding: 8px;
   }
 
   .workspace[data-mode='susun'] .assembly-line {
@@ -2554,7 +2559,10 @@ body[data-view='rak'] .btn-ke-rak,
 }
 
 .bintang-hari.is-hari-ini .bintang-label {
-  color: var(--text-primary);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 800;
 }
 
