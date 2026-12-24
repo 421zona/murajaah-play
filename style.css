@@ -3989,3 +3989,89 @@ html[data-theme='dark'][data-latar='fajar'],
   justify-content: center;
   text-align: center;
 }
+
+/* ==========================================================================
+   Latar Halaman versi playful: enam kegiatan, bukan enam lanskap senja.
+   Ilustrasi SVG transparan agar warna dasar tetap mengikuti tema terang/gelap.
+   ========================================================================== */
+.pita-latar {
+  background-size: cover;
+  background-position: center;
+}
+
+html[data-latar='kertas'],
+.latar-contoh[data-latar='kertas'] {
+  --latar-warna: #dcefff;
+  --latar-pita: url('latar/pesawat.svg');
+}
+
+html[data-latar='taman'],
+.latar-contoh[data-latar='taman'] {
+  --latar-warna: #eaf7e4;
+  --latar-pita: url('latar/mobil.svg');
+}
+
+html[data-latar='langit'],
+.latar-contoh[data-latar='langit'] {
+  --latar-warna: #eaf2ff;
+  --latar-pita: url('latar/panahan.svg');
+}
+
+html[data-latar='senja'],
+.latar-contoh[data-latar='senja'] {
+  --latar-warna: #dff7f3;
+  --latar-pita: url('latar/renang.svg');
+}
+
+html[data-latar='malam'],
+.latar-contoh[data-latar='malam'] {
+  --latar-warna: #eee9ff;
+  --latar-pita: url('latar/layang.svg');
+}
+
+html[data-latar='fajar'],
+.latar-contoh[data-latar='fajar'] {
+  --latar-warna: #fff0db;
+  --latar-pita: url('latar/sepeda.svg');
+}
+
+html[data-theme='dark'][data-latar='kertas'],
+[data-theme='dark'] .latar-contoh[data-latar='kertas'] {
+  --latar-warna: #121c2a;
+  --latar-pita: url('latar/pesawat.svg');
+}
+
+html[data-theme='dark'][data-latar='taman'],
+[data-theme='dark'] .latar-contoh[data-latar='taman'] {
+  --latar-warna: #142018;
+  --latar-pita: url('latar/mobil.svg');
+}
+
+html[data-theme='dark'][data-latar='langit'],
+[data-theme='dark'] .latar-contoh[data-latar='langit'] {
+  --latar-warna: #141b2a;
+  --latar-pita: url('latar/panahan.svg');
+}
+
+html[data-theme='dark'][data-latar='senja'],
+[data-theme='dark'] .latar-contoh[data-latar='senja'] {
+  --latar-warna: #0f2020;
+  --latar-pita: url('latar/renang.svg');
+}
+
+html[data-theme='dark'][data-latar='malam'],
+[data-theme='dark'] .latar-contoh[data-latar='malam'] {
+  --latar-warna: #151226;
+  --latar-pita: url('latar/layang.svg');
+}
+
+html[data-theme='dark'][data-latar='fajar'],
+[data-theme='dark'] .latar-contoh[data-latar='fajar'] {
+  --latar-warna: #221a14;
+  --latar-pita: url('latar/sepeda.svg');
+}
+
+/* Kertas bukan lagi latar kosong: pesawat kertas juga tampil sebagai pita. */
+html[data-latar='kertas'] .pita-latar {
+  display: block;
+}

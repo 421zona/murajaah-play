@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">
+  <g fill="#A8D98A" opacity=".75">
+    <ellipse cx="120" cy="178" rx="170" ry="44"/><ellipse cx="690" cy="180" rx="190" ry="46"/>
+  </g>
+  <rect x="45" y="146" width="710" height="28" rx="14" fill="#BFCBC8"/>
+  <path d="M70 160 H730" stroke="#FBF5EA" stroke-width="4" stroke-dasharray="18 18" stroke-linecap="round"/>
+  <!-- pohon -->
+  <g>
+    <rect x="92" y="112" width="10" height="44" rx="4" fill="#8A6A4A"/>
+    <circle cx="97" cy="100" r="28" fill="#5FAE6C"/><circle cx="79" cy="112" r="18" fill="#74C27D"/>
+  </g>
+  <!-- bendera -->
+  <g>
+    <rect x="748" y="52" width="6" height="92" rx="3" fill="#0F6B52"/>
+    <g>
+      <rect x="754" y="56" width="18" height="16" fill="#FBF5EA"/><rect x="772" y="56" width="18" height="16" fill="#2E3B37"/>
+      <rect x="754" y="72" width="18" height="16" fill="#2E3B37"/><rect x="772" y="72" width="18" height="16" fill="#FBF5EA"/>
+      <rect x="754" y="88" width="18" height="16" fill="#FBF5EA"/><rect x="772" y="88" width="18" height="16" fill="#2E3B37"/>
+    </g>
+  </g>
+  <!-- mobil utama -->
+  <g>
+    <rect x="312" y="108" width="188" height="44" rx="20" fill="#F0796B"/>
+    <rect x="348" y="80" width="104" height="46" rx="17" fill="#F6A28E"/>
+    <rect x="360" y="88" width="36" height="27" rx="8" fill="#CDEBFF"/>
+    <rect x="402" y="88" width="36" height="27" rx="8" fill="#CDEBFF"/>
+    <circle cx="354" cy="153" r="17" fill="#2E3B37"/><circle cx="462" cy="153" r="17" fill="#2E3B37"/>
+    <circle cx="354" cy="153" r="7" fill="#FBF5EA"/><circle cx="462" cy="153" r="7" fill="#FBF5EA"/>
+    <rect x="478" y="123" width="14" height="8" rx="4" fill="#FFE08A"/>
+    <rect x="300" y="116" width="16" height="9" rx="4" fill="#D45B50"/>
+    <circle cx="380" cy="132" r="10" fill="#FFE08A"/><path d="M380 125 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#0F6B52"/>
+  </g>
+  <!-- mobil kecil -->
+  <g transform="translate(50 0)">
+    <rect x="532" y="123" width="110" height="28" rx="13" fill="#6CB6E8"/>
+    <rect x="556" y="107" width="58" height="29" rx="11" fill="#9CD1F2"/>
+    <rect x="563" y="112" width="22" height="17" rx="5" fill="#FBF5EA"/>
+    <rect x="589" y="112" width="18" height="17" rx="5" fill="#FBF5EA"/>
+    <circle cx="556" cy="153" r="12" fill="#2E3B37"/><circle cx="620" cy="153" r="12" fill="#2E3B37"/>
+    <circle cx="556" cy="153" r="5" fill="#FBF5EA"/><circle cx="620" cy="153" r="5" fill="#FBF5EA"/>
+  </g>
+</svg>

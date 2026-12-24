@@ -34,10 +34,11 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
 - **Bintang mingguan**: deretan tujuh bintang di layar Hafalanku menandai
   hari-hari yang ada latihan, dihitung dari tanggal muraja'ah terakhir
   tiap ayat.
-- **Latar halaman**: enam latar (Kertas, Taman, Langit, Senja, Malam
-  Berbintang, Fajar) terbuka seiring hafalan — 3 ayat, 1 surah penuh, 20 ayat,
-  8 surah penuh, dan 20 surah penuh. Pilihan ada di Pengaturan; latar tidak
-  mengubah warna kartu atau teks, dan ikut tersimpan di cadangan.
+- **Latar halaman**: enam latar kegiatan yang terbuka seiring hafalan —
+  Pesawat Kertas, Mobil-Mobilan (3 ayat), Panahan (1 surah penuh), Renang
+  (20 ayat), Layang-Layang (8 surah penuh), dan Sepeda (20 surah penuh).
+  Pilihan ada di Pengaturan; latar tidak mengubah warna kartu atau teks, dan
+  ikut tersimpan di cadangan.
 - **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
   yang selesai, dengan satu tombol besar untuk melanjutkan.
 - **Jelajah 30 Juz**: tombol di bawah rak membuka katalog 114 surah per juz.

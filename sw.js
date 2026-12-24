@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v47';
+const CACHE_NAME = 'hafalan-juz30-cache-v48';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
 const AUDIO_QARI_URL = 'https://everyayah.com/data/Alafasy_128kbps/';
 
@@ -35,6 +35,12 @@ const PRECACHE_ASSETS = [
   './icons/pwa-192x192.png',
   './icons/pwa-512x512.png',
   './icons/pwa-maskable-512x512.png',
+  './latar/pesawat.svg',
+  './latar/mobil.svg',
+  './latar/panahan.svg',
+  './latar/renang.svg',
+  './latar/layang.svg',
+  './latar/sepeda.svg',
 ];
 
 // Audio qari tidak ikut precache: Juz 30 diunduh sebagai satu paket (±51 MB)

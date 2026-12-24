@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">
+  <g fill="#FFFFFF" opacity=".8">
+    <ellipse cx="116" cy="50" rx="58" ry="17"/><ellipse cx="690" cy="145" rx="60" ry="16"/>
+  </g>
+  <g fill="#F6C85A">
+    <path d="M138 30 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+    <path d="M626 42 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+    <path d="M228 158 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+  </g>
+  <!-- layang utama -->
+  <g>
+    <polygon points="400,18 468,80 400,142 332,80" fill="#F0796B"/>
+    <polygon points="400,18 468,80 400,80" fill="#F6C85A"/>
+    <polygon points="400,80 468,80 400,142" fill="#6CB6E8"/>
+    <polygon points="400,80 400,142 332,80" fill="#B9A7F5"/>
+    <path d="M400 18 V142 M332 80 H468" stroke="#FBF5EA" stroke-width="4"/>
+    <path d="M400 142 Q430 165 470 150 Q500 138 540 160 Q570 176 610 158" fill="none" stroke="#0F6B52" stroke-width="5"/>
+    <g fill="#F6C85A">
+      <polygon points="470,150 482,140 486,156 472,162"/><polygon points="540,160 552,150 556,166 542,172"/>
+    </g>
+  </g>
+  <path d="M400 80 Q310 120 210 172" fill="none" stroke="#0F6B52" stroke-width="4" opacity=".85"/>
+  <!-- layang kecil -->
+  <g transform="translate(588 60) scale(.45)">
+    <polygon points="0,-62 68,0 0,62 -68,0" fill="#6CB6E8"/>
+    <polygon points="0,-62 68,0 0,0" fill="#F6C85A"/>
+    <polygon points="0,0 68,0 0,62" fill="#F0796B"/>
+    <polygon points="0,0 0,62 -68,0" fill="#B9A7F5"/>
+    <path d="M0 -62 V62 M-68 0 H68" stroke="#FBF5EA" stroke-width="6"/>
+  </g>
+</svg>

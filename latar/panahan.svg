@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">
+  <g fill="#A8D98A" opacity=".8">
+    <ellipse cx="160" cy="186" rx="200" ry="46"/><ellipse cx="660" cy="188" rx="210" ry="44"/>
+  </g>
+  <g fill="#FFFFFF" opacity=".9">
+    <ellipse cx="112" cy="45" rx="56" ry="17"/><ellipse cx="676" cy="52" rx="58" ry="17"/>
+  </g>
+  <!-- target -->
+  <g>
+    <rect x="370" y="168" width="60" height="8" rx="4" fill="#8A6A4A"/>
+    <path d="M398 164 L360 196 M402 164 L440 196" stroke="#0F6B52" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="400" cy="105" r="66" fill="#FBF5EA" stroke="#E6B84A" stroke-width="6"/>
+    <circle cx="400" cy="105" r="51" fill="#F6C85A"/>
+    <circle cx="400" cy="105" r="36" fill="#FBF5EA"/>
+    <circle cx="400" cy="105" r="21" fill="#F0796B"/>
+    <circle cx="400" cy="105" r="8" fill="#0F6B52"/>
+  </g>
+  <!-- panah -->
+  <g>
+    <path d="M238 126 L396 106" stroke="#0F6B52" stroke-width="8" stroke-linecap="round"/>
+    <polygon points="400,105 378,94 382,116" fill="#0F6B52"/>
+    <polygon points="238,126 266,106 271,132" fill="#F0796B"/>
+    <polygon points="238,126 258,112 263,136" fill="#FBF5EA"/>
+  </g>
+  <!-- bendera kecil -->
+  <g>
+    <rect x="650" y="90" width="5" height="62" rx="2" fill="#0F6B52"/>
+    <polygon points="655,92 690,102 655,112" fill="#F6C85A"/>
+  </g>
+</svg>

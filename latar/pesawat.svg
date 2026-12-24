@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">
+  <g fill="#FFFFFF" opacity=".9">
+    <ellipse cx="110" cy="48" rx="58" ry="19"/><ellipse cx="155" cy="40" rx="42" ry="15"/>
+    <ellipse cx="690" cy="142" rx="62" ry="17"/><ellipse cx="642" cy="136" rx="36" ry="12"/>
+  </g>
+  <circle cx="690" cy="52" r="34" fill="#F6C85A" opacity=".22"/>
+  <circle cx="690" cy="52" r="22" fill="#F6C85A"/>
+  <path d="M110 160 C225 155 255 95 350 100" fill="none" stroke="#6CB6E8" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
+  <g stroke="#6CB6E8" stroke-width="3" stroke-linejoin="round">
+    <polygon points="350,100 470,62 422,108 400,122" fill="#FFFFFF"/>
+    <polygon points="422,108 470,62 432,128" fill="#D9ECFF"/>
+    <polygon points="400,122 422,108 432,128" fill="#A9D3F2"/>
+    <polygon points="470,62 455,92 422,108" fill="#F3F8FF"/>
+  </g>
+  <g transform="translate(555 65) scale(.55)" stroke="#6CB6E8" stroke-width="3" stroke-linejoin="round">
+    <polygon points="0,0 110,-35 62,8 40,22" fill="#FFFFFF"/>
+    <polygon points="62,8 110,-35 72,28" fill="#D9ECFF"/>
+    <polygon points="40,22 62,8 72,28" fill="#A9D3F2"/>
+  </g>
+  <g transform="translate(245 55) scale(.42)" stroke="#6CB6E8" stroke-width="3" stroke-linejoin="round">
+    <polygon points="0,0 110,-35 62,8 40,22" fill="#FFFFFF"/>
+    <polygon points="62,8 110,-35 72,28" fill="#D9ECFF"/>
+    <polygon points="40,22 62,8 72,28" fill="#A9D3F2"/>
+  </g>
+  <g fill="#F6C85A">
+    <path d="M530 45 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+    <path d="M300 125 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+  </g>
+</svg>
