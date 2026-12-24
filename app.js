@@ -714,6 +714,7 @@ const dom = {
   iconSoundOn: document.getElementById('icon-sound-on'),
   iconSoundOff: document.getElementById('icon-sound-off'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
+  btnInstallTop: document.getElementById('btn-install-top'),
 
   surahTitle: document.getElementById('surah-title'),
   surahMeta: document.getElementById('surah-meta'),
@@ -3383,8 +3384,13 @@ function initPWA() {
     pulihkanFokusModal();
   }
 
+  const tombolInstall = [dom.btnInstallPwa, dom.btnInstallTop].filter(Boolean);
+
   function syncInstallButton() {
-    dom.btnInstallPwa.hidden = isStandalone || !(deferredPrompt || isIOS);
+    const tampil = !isStandalone && Boolean(deferredPrompt || isIOS);
+    tombolInstall.forEach((tombol) => {
+      tombol.hidden = !tampil;
+    });
   }
 
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -3395,16 +3401,20 @@ function initPWA() {
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    dom.btnInstallPwa.hidden = true;
+    tombolInstall.forEach((tombol) => {
+      tombol.hidden = true;
+    });
   });
 
-  dom.btnInstallPwa.addEventListener('click', async () => {
+  const mintaPasang = async () => {
     if (deferredPrompt) {
       await deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
         deferredPrompt = null;
-        dom.btnInstallPwa.hidden = true;
+        tombolInstall.forEach((tombol) => {
+          tombol.hidden = true;
+        });
       }
       return;
     }
@@ -3414,7 +3424,8 @@ function initPWA() {
       dom.iosInstallModal.hidden = false;
       dom.btnCloseIosModal.focus();
     }
-  });
+  };
+  tombolInstall.forEach((tombol) => tombol.addEventListener('click', mintaPasang));
 
   dom.btnCloseIosModal.addEventListener('click', () => {
     tutupIosInstallModal();

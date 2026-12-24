@@ -2273,12 +2273,16 @@ a:focus-visible {
     gap: 6px;
   }
 
-  .btn-primary-compact span {
-    display: none;
+  .btn-primary-compact {
+    padding: 8px 14px;
   }
 
-  .btn-primary-compact {
-    padding: 8px 11px;
+  .topbar-action {
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: clamp(0.85rem, 4.2vw, 1.125rem);
   }
 
   .app-shell {
@@ -2637,6 +2641,7 @@ body[data-view='rak'] .btn-ke-rak,
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--accent);
+  white-space: nowrap;
 }
 
 .btn-icon-compact[aria-current='page'] {
@@ -3969,5 +3974,11 @@ html[data-theme='dark'][data-latar='fajar'],
 
   .audio-modal-aksi {
     gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand {
+    font-size: clamp(0.85rem, 4.2vw, 1.125rem);
   }
 }
