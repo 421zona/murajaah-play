@@ -9,7 +9,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F7F9F8",
+  "background_color": "#FBF5EA",
   "theme_color": "#0F6B52",
   "categories": ["education", "books"],
   "icons": [

@@ -756,19 +756,23 @@ test('service worker menyimpan audio dan melayani permintaan Range (iOS, luring)
     if (!navigator.serviceWorker.controller) {
       await new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }));
     }
-    const tersimpan = (await (await caches.open((await caches.keys())[0])).keys())
-      .filter((r) => r.url.endsWith('.mp3')).length;
+    const hitungMp3 = async () =>
+      (await (await caches.open((await caches.keys())[0])).keys())
+        .filter((r) => r.url.endsWith('.mp3')).length;
+    const tersimpanAwal = await hitungMp3();
     const minta = async (range) => {
       const r = await fetch('/audio/an-nas-1.mp3', range ? { headers: { Range: range } } : {});
       return { status: r.status, rentang: r.headers.get('content-range'), panjang: (await r.arrayBuffer()).byteLength };
     };
     return {
-      tersimpan, utuh: await minta(), awal: await minta('bytes=0-1'),
+      tersimpanAwal, utuh: await minta(), awal: await minta('bytes=0-1'),
       sisa: await minta('bytes=100-'), akhir: await minta('bytes=-50'), lewat: await minta('bytes=99999999-'),
+      tersimpanAkhir: await hitungMp3(),
     };
   });
   const total = hasil.utuh.panjang;
-  assert.equal(hasil.tersimpan, 15);
+  assert.equal(hasil.tersimpanAwal, 0, 'audio tidak boleh ikut precache');
+  assert.equal(hasil.tersimpanAkhir, 1, 'audio disimpan setelah diputar');
   assert.equal(hasil.utuh.status, 200);
   assert.deepEqual(hasil.awal, { status: 206, rentang: `bytes 0-1/${total}`, panjang: 2 });
   assert.deepEqual(hasil.sisa, { status: 206, rentang: `bytes 100-${total - 1}/${total}`, panjang: total - 100 });

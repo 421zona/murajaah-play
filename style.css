@@ -78,6 +78,10 @@
   --coral-soft: #fdece7;
   --coral-border: #f0bdb0;
 
+  /* Bintang capaian di samping poin (kontras ≥3:1 pada kertas) */
+  --capaian-bintang: #b47600;
+  --capaian-bintang-garis: #8a5a00;
+
   /* Warna Kartu Kata Arab Ramah Anak (Krem Lembut & Hijau Botol Pekat) */
   --arabic-card-bg: #fdf8ec;
   --arabic-card-bg-hover: #f5edd8;
@@ -132,8 +136,8 @@
   --text-secondary: #b1c1ba;
   --text-muted: #8ea098;
 
-  --accent: #2ea382;
-  --accent-hover: #38b893;
+  --accent: #38b08e;
+  --accent-hover: #45c39f;
   --accent-soft: #17332b;
   --accent-border: #255a4b;
   --accent-contrast: #081511;
@@ -156,6 +160,9 @@
   --coral: #f39a86;
   --coral-soft: #3a1f19;
   --coral-border: #6b382d;
+
+  --capaian-bintang: var(--sun-bright);
+  --capaian-bintang-garis: var(--sun);
 
   --arabic-card-bg: #1f2e29;
   --arabic-card-bg-hover: #273b34;
@@ -517,7 +524,7 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
@@ -2264,6 +2271,13 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.halaman-judul-arti::before {
+  content: '|';
+  margin-inline-end: 6px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
 .halaman-gulir {
   /* 3 baris + padding bawah; padding atas ikut tergulir agar sisa baris sebelumnya tidak makin terlihat */
   height: calc(var(--baris) * 3 + 10px);
@@ -2303,7 +2317,7 @@ a:focus-visible {
 }
 
 .halaman-nomor {
-  color: var(--bingkai);
+  color: var(--text-muted);
   font-size: 0.75em;
   white-space: nowrap;
 }
@@ -2325,13 +2339,47 @@ a:focus-visible {
 
 .halaman-kaki {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   padding: 0 4px;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-secondary);
+}
+
+.halaman-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.halaman-bintang {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+.bintang-capaian {
+  color: transparent;
+  -webkit-text-stroke: 1.2px color-mix(in srgb, var(--text-secondary) 65%, transparent);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.bintang-capaian.is-terisi {
+  color: var(--capaian-bintang);
+  -webkit-text-stroke: 1px var(--capaian-bintang-garis);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+}
+
+.halaman-kaki > #btn-halaman {
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .ayat-terbang {
@@ -2542,7 +2590,7 @@ body[data-view='rak'] .btn-ke-rak,
   font-size: 1.5rem;
   line-height: 1.15;
   color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-secondary) 45%, transparent);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-secondary) 65%, transparent);
 }
 
 .bintang-hari.is-terisi .bintang-ikon {
@@ -2552,7 +2600,7 @@ body[data-view='rak'] .btn-ke-rak,
 }
 
 .bintang-label {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.3;
   color: var(--text-muted);
@@ -3224,7 +3272,7 @@ html[data-theme='dark'][data-latar='fajar'],
 }
 
 .latar-info {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -3289,7 +3337,7 @@ html[data-theme='dark'][data-latar='fajar'],
   border-radius: 999px;
   background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
   color: var(--text-secondary);
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.01em;
 }
@@ -3301,7 +3349,7 @@ html[data-theme='dark'][data-latar='fajar'],
 }
 
 .latar-status {
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
   color: var(--text-muted);
@@ -3355,7 +3403,7 @@ html[data-theme='dark'][data-latar='fajar'],
 
 .btn-toast-latar {
   flex-shrink: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
@@ -3369,8 +3417,8 @@ html[data-theme='dark'][data-latar='fajar'],
 
 .btn-toast-latar-tutup {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 50%;
   background: transparent;

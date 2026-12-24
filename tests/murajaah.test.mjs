@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { antreanHariIni, hariTerlambat, jadwalkan, mingguan } from '../murajaah.js';
+import { antreanHariIni, bintangCapaian, hariTerlambat, jadwalkan, mingguan } from '../murajaah.js';
 import { parseImportedProgress } from '../storage.js';
 
 test('jadwal naik 1-3-7 hari bila diingat, kembali ke awal bila lupa', () => {
@@ -59,4 +59,18 @@ test('bintang mingguan: tanpa progres tetap tujuh hari dan tidak ada yang terisi
   assert.equal(hari[0].tanggal, '2025-12-27');
   assert.equal(hari[6].tanggal, '2026-01-02');
   assert.ok(hari.every((h) => h.terisi === false));
+});
+
+test('bintang capaian: persentase ayat jadi 0–5 bintang', () => {
+  assert.equal(bintangCapaian(0, 3), 0);
+  assert.equal(bintangCapaian(1, 3), 2);
+  assert.equal(bintangCapaian(2, 3), 3);
+  assert.equal(bintangCapaian(3, 3), 5);
+  assert.equal(bintangCapaian(1, 6), 1);
+  assert.equal(bintangCapaian(3, 6), 3);
+  assert.equal(bintangCapaian(5, 6), 4);
+  assert.equal(bintangCapaian(6, 6), 5);
+  assert.equal(bintangCapaian(0, 0), 0);
+  assert.equal(bintangCapaian(-2, 6), 0);
+  assert.equal(bintangCapaian(99, 6), 5);
 });

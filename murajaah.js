@@ -83,3 +83,15 @@ export function antreanHariIni(progress, surahList, today = hariIni()) {
   }
   return antrean.sort((a, b) => b.lupa - a.lupa || b.terlambat - a.terlambat);
 }
+
+/**
+ * Jumlah bintang capaian (0–5) untuk status ayat satu surah.
+ * 0% = 0 bintang, 100% = 5 bintang, dibulatkan ke bintang terdekat.
+ */
+export function bintangCapaian(jumlahSelesai, jumlahAyat, maksimal = 5) {
+  const total = Number(jumlahAyat);
+  const batas = Math.max(0, Math.floor(Number(maksimal) || 0));
+  if (!Number.isFinite(total) || total <= 0 || batas === 0) return 0;
+  const selesai = Math.min(Math.max(Number(jumlahSelesai) || 0, 0), total);
+  return Math.min(batas, Math.round((selesai / total) * batas));
+}

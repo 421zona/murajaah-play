@@ -222,7 +222,7 @@ test('aset yang dirujuk index.html dan precache sw.js tersedia', async () => {
   assert.deepEqual(errors, []);
 });
 
-test('15 berkas audio pilot ada, tidak kosong, dan masuk precache', async () => {
+test('15 berkas audio pilot ada, tidak kosong, dan disimpan saat diputar', async () => {
   const { readFile, stat } = await import('node:fs/promises');
   const path = await import('node:path');
   const { ROOT } = await import('../scripts/verify-data.mjs');
@@ -233,11 +233,12 @@ test('15 berkas audio pilot ada, tidak kosong, dan masuk precache', async () => 
     for (const { nomor } of surah.find((s) => s.id === id).ayat) {
       const file = `audio/${id}-${nomor}.mp3`;
       assert.ok((await stat(path.join(ROOT, file))).size > 0, `${file} kosong`);
-      assert.ok(sw.includes(`'./${file}'`), `${file} tidak ada di precache`);
+      assert.ok(!sw.includes(`'./${file}'`), `${file} tidak boleh ikut precache`);
       jumlah += 1;
     }
   }
   assert.equal(jumlah, 15);
+  assert.ok(sw.includes('layaniAudio'), 'audio harus disimpan lewat layaniAudio');
 });
 
 test('font Arab lokal (LPMQ + Noto Naskh) tersedia dan dipakai CSS', async () => {

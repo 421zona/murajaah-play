@@ -21,7 +21,7 @@
 
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://murajaahplay.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; connect-src 'self' https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
 
     <!-- PWA & iOS Safari / iPadOS Meta -->
@@ -34,35 +34,13 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
 
-    <!-- Font Arab lokal (offline): Mushaf Standar Indonesia + opsi mudah dibaca -->
-    <link
-      rel="preload"
-      href="./fonts/lpmq-isep-misbah.ttf"
-      as="font"
-      type="font/ttf"
-      crossorigin
-    />
+    <!-- Font Arab lokal: cukup preload font preset bawaan (Dampingi).
+         LPMQ (mode Mushaf) dan font cadangan dimuat oleh CSS saat dipakai. -->
     <link
       rel="preload"
       href="./fonts/noto-naskh-arabic-regular.ttf"
       as="font"
       type="font/ttf"
-      crossorigin
-    />
-
-    <!-- Preload Font Arab Lokal WOFF2 (Offline-First) -->
-    <link
-      rel="preload"
-      href="./fonts/scheherazade-new-arabic-700.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="./fonts/amiri-quran-arabic-400.woff2"
-      as="font"
-      type="font/woff2"
       crossorigin
     />
 
@@ -336,7 +314,10 @@
               </div>
             </div>
             <div class="halaman-kaki">
-              <span id="halaman-info" class="tabular-nums"></span>
+              <span class="halaman-status">
+                <span id="halaman-info" class="tabular-nums"></span>
+                <span id="halaman-bintang" class="halaman-bintang" role="img"></span>
+              </span>
               <button
                 type="button"
                 id="btn-halaman"
@@ -1090,7 +1071,9 @@
     <script
       data-goatcounter="https://murajaahplay.goatcounter.com/count"
       async
-      src="https://gc.zgo.at/count.js"
+      src="https://gc.zgo.at/count.v5.js"
+      integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"
+      crossorigin="anonymous"
     ></script>
   </body>
 </html>

@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v37';
+const CACHE_NAME = 'hafalan-juz30-cache-v38';
 
 const PRECACHE_ASSETS = [
   './',
@@ -31,22 +31,10 @@ const PRECACHE_ASSETS = [
   './icons/pwa-192x192.png',
   './icons/pwa-512x512.png',
   './icons/pwa-maskable-512x512.png',
-  './audio/an-nas-1.mp3',
-  './audio/an-nas-2.mp3',
-  './audio/an-nas-3.mp3',
-  './audio/an-nas-4.mp3',
-  './audio/an-nas-5.mp3',
-  './audio/an-nas-6.mp3',
-  './audio/al-falaq-1.mp3',
-  './audio/al-falaq-2.mp3',
-  './audio/al-falaq-3.mp3',
-  './audio/al-falaq-4.mp3',
-  './audio/al-falaq-5.mp3',
-  './audio/al-ikhlas-1.mp3',
-  './audio/al-ikhlas-2.mp3',
-  './audio/al-ikhlas-3.mp3',
-  './audio/al-ikhlas-4.mp3',
 ];
+
+// Audio pilot tidak ikut precache: diunduh & disimpan saat pertama diputar
+// (lihat layaniAudio), supaya kunjungan pertama tidak menarik ±1,2 MB audio.
 
 function isInternalDevPath(pathname) {
   return (
@@ -113,30 +101,28 @@ async function layaniAudio(request) {
   });
 }
 
-// 1. Install: simpan seluruh aset inti dan dataset ke cache
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) =>
-        Promise.allSettled(
-          PRECACHE_ASSETS.map((asset) => {
-            const headers = asset.endsWith('.css')
-              ? { Accept: 'text/css,*/*;q=0.1' }
-              : undefined;
-            const req = new Request(asset, { headers, cache: 'reload' });
-            return fetch(req).then((response) => {
-              const pathname = new URL(req.url).pathname;
-              if (isCacheableResponse(pathname, response)) {
-                return cache.put(asset, response);
-              }
-              return undefined;
-            });
-          })
-        )
-      )
-      .then(() => self.skipWaiting())
+// 1. Install: simpan seluruh aset inti ke cache. Gagal satu aset = instalasi
+// gagal, supaya aplikasi tidak pernah mengaku "siap luring" dengan shell bolong.
+async function precacheShell() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(
+    PRECACHE_ASSETS.map(async (asset) => {
+      const headers = asset.endsWith('.css')
+        ? { Accept: 'text/css,*/*;q=0.1' }
+        : undefined;
+      const request = new Request(asset, { headers, cache: 'reload' });
+      const response = await fetch(request);
+      const pathname = new URL(request.url).pathname;
+      if (!isCacheableResponse(pathname, response)) {
+        throw new Error(`Aset inti gagal disimpan: ${asset}`);
+      }
+      await cache.put(asset, response);
+    })
   );
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precacheShell().then(() => self.skipWaiting()));
 });
 
 // 2. Activate: bersihkan semua cache versi lama agar tidak terjadi bentrok versi

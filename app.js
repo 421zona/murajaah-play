@@ -21,7 +21,7 @@ import {
 import { SFX } from './sfx.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
-import { BATAS_SESI, antreanHariIni, jadwalkan, mingguan } from './murajaah.js';
+import { BATAS_SESI, antreanHariIni, bintangCapaian, jadwalkan, mingguan } from './murajaah.js';
 import {
   DAFTAR_LATAR,
   LATAR_BAWAAN,
@@ -71,6 +71,93 @@ function shuffleArray(items) {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+/* Fokus modal: simpan asal fokus, kurung Tab di dalam dialog, lalu pulihkan. */
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let fokusSebelumModal = null;
+
+function modalAktif() {
+  if (dom.celebrationModal && !dom.celebrationModal.hidden) {
+    return dom.celebrationModal;
+  }
+  if (dom.iosInstallModal && !dom.iosInstallModal.hidden) {
+    return dom.iosInstallModal;
+  }
+  return null;
+}
+
+function simpanFokusModal() {
+  const aktif = document.activeElement;
+  fokusSebelumModal =
+    aktif instanceof HTMLElement && aktif !== document.body ? aktif : null;
+}
+
+function pulihkanFokusModal() {
+  const asal = fokusSebelumModal;
+  fokusSebelumModal = null;
+  const pilihFallback = () => {
+    const keRak = document.querySelector('.topbar [data-view="rak"]');
+    const pilihan =
+      document.body.dataset.view === 'rak'
+        ? [dom.btnLanjut, dom.rakBuku, dom.btnMuteToggle]
+        : [keRak, dom.btnMarkHafal, dom.btnMarkUlang, dom.btnNextAyah, dom.btnMuteToggle];
+    return (
+      pilihan.find(
+        (el) =>
+          el &&
+          !el.disabled &&
+          !el.hidden &&
+          el.getClientRects().length > 0
+      ) || null
+    );
+  };
+  // Tunggu agar perubahan tampilan dan pemindahan fokus bawaan browser selesai.
+  setTimeout(() => {
+    if (modalAktif()) return;
+    const tujuan =
+      asal &&
+      asal !== document.body &&
+      asal.matches(FOCUSABLE_SELECTOR) &&
+      !asal.disabled &&
+      asal.getClientRects().length > 0
+        ? asal
+        : pilihFallback();
+    tujuan?.focus({ preventScroll: true });
+  }, 120);
+}
+
+function jebakFokusModal(event) {
+  if (event.key !== 'Tab') return false;
+  const modal = modalAktif();
+  if (!modal) return false;
+  const fokusable = [...modal.querySelectorAll(FOCUSABLE_SELECTOR)].filter(
+    (el) => !el.hidden && el.getClientRects().length > 0
+  );
+  if (!fokusable.length) {
+    event.preventDefault();
+    return true;
+  }
+  const pertama = fokusable[0];
+  const terakhir = fokusable[fokusable.length - 1];
+  const aktif = document.activeElement;
+  if (!modal.contains(aktif)) {
+    event.preventDefault();
+    (event.shiftKey ? terakhir : pertama).focus();
+    return true;
+  }
+  if (event.shiftKey && aktif === pertama) {
+    event.preventDefault();
+    terakhir.focus();
+    return true;
+  }
+  if (!event.shiftKey && aktif === terakhir) {
+    event.preventDefault();
+    pertama.focus();
+    return true;
+  }
+  return false;
 }
 
 /* ============================================================================
@@ -617,6 +704,7 @@ const dom = {
   halamanGulir: document.getElementById('halaman-gulir'),
   halamanIsi: document.getElementById('halaman-isi'),
   halamanInfo: document.getElementById('halaman-info'),
+  halamanBintang: document.getElementById('halaman-bintang'),
   btnHalaman: document.getElementById('btn-halaman'),
   kartuMurajaah: document.getElementById('kartu-murajaah'),
   kartuMurajaahJumlah: document.getElementById('kartu-murajaah-jumlah'),
@@ -986,6 +1074,7 @@ function openCelebrationModal(surah) {
     dom.btnCelebrationNext.hidden = !nextSurah;
   }
 
+  simpanFokusModal();
   dom.celebrationModal.hidden = false;
   (nextSurah ? dom.btnCelebrationNext : dom.btnCelebrationRepeat)?.focus();
 }
@@ -993,6 +1082,7 @@ function openCelebrationModal(surah) {
 function closeCelebrationModal() {
   if (!dom.celebrationModal) return;
   dom.celebrationModal.hidden = true;
+  pulihkanFokusModal();
   if (toastLatarTertunda.length) {
     const tertunda = toastLatarTertunda;
     toastLatarTertunda = [];
@@ -1315,6 +1405,25 @@ function renderChunksAndHint(ayah) {
   }
 }
 
+/* Bintang capaian di samping poin: 5 bintang, terisi sesuai persentase ayat. */
+function renderBintangCapaian(surah, jumlah) {
+  if (!dom.halamanBintang) return;
+  const terisi = bintangCapaian(jumlah, surah.ayat.length);
+  dom.halamanBintang.replaceChildren(
+    ...Array.from({ length: 5 }, (_, i) => {
+      const bintang = document.createElement('span');
+      bintang.className = i < terisi ? 'bintang-capaian is-terisi' : 'bintang-capaian';
+      bintang.textContent = '★';
+      bintang.setAttribute('aria-hidden', 'true');
+      return bintang;
+    })
+  );
+  dom.halamanBintang.setAttribute(
+    'aria-label',
+    `Capaian ${surah.nama}: ${terisi} dari 5 bintang`
+  );
+}
+
 /* Halaman mushaf di mode Susun: ayat yang selesai disusun "ditulis" di sini. */
 function renderHalaman(surah) {
   const tertulis = (nomor) => ayatTertulis(surah.id, nomor);
@@ -1330,6 +1439,7 @@ function renderHalaman(surah) {
   dom.halamanInfo.textContent = penuh
     ? `${surah.nama} selesai ditulis · ${AppState.skor} poin`
     : `${surah.nama} · ${jumlah}/${surah.ayat.length} ayat · ${AppState.skor} poin`;
+  renderBintangCapaian(surah, jumlah);
 
   renderIsiHalaman(dom.halamanIsi, {
     surah,
@@ -2333,6 +2443,8 @@ function bindEvents() {
 
   // Pintasan papan ketik
   window.addEventListener('keydown', (event) => {
+    if (jebakFokusModal(event)) return;
+
     if (event.key === 'Escape') {
       if (dom.celebrationModal && !dom.celebrationModal.hidden) {
         closeCelebrationModal();
@@ -2451,6 +2563,11 @@ function initPWA() {
 
   let deferredPrompt = null;
 
+  function tutupIosInstallModal() {
+    dom.iosInstallModal.hidden = true;
+    pulihkanFokusModal();
+  }
+
   function syncInstallButton() {
     dom.btnInstallPwa.hidden = isStandalone || !(deferredPrompt || isIOS);
   }
@@ -2478,24 +2595,25 @@ function initPWA() {
     }
 
     if (isIOS) {
+      simpanFokusModal();
       dom.iosInstallModal.hidden = false;
       dom.btnCloseIosModal.focus();
     }
   });
 
   dom.btnCloseIosModal.addEventListener('click', () => {
-    dom.iosInstallModal.hidden = true;
+    tutupIosInstallModal();
   });
 
   dom.iosInstallModal.addEventListener('click', (event) => {
     if (event.target === dom.iosInstallModal) {
-      dom.iosInstallModal.hidden = true;
+      tutupIosInstallModal();
     }
   });
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !dom.iosInstallModal.hidden) {
-      dom.iosInstallModal.hidden = true;
+      tutupIosInstallModal();
     }
   });
 
