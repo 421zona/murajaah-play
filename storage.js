@@ -4,6 +4,8 @@
  * secara otomatis ke localStorage tanpa dependensi eksternal.
  */
 
+import { ID_LATAR, LATAR_BAWAAN } from './latar.js';
+
 export const STORAGE_KEY = 'hafalan_juz30_state_v2';
 const LEGACY_STORAGE_KEY = 'hafalan_juz30_state_v1';
 const EXPORT_SCHEMA_VERSION = '1.1';
@@ -34,6 +36,8 @@ export function createDefaultPersistedState() {
     // dan modeLengkap (tampilkan juga latihan Sembunyi & Uji)
     ...PRESET_ANAK.dampingi,
     theme: 'light', // 'light' | 'dark'
+    latar: LATAR_BAWAAN, // latar halaman yang dipakai
+    latarTerbuka: [LATAR_BAWAAN], // latar yang sudah terbuka karena progres
     soundMuted: false,
     surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
     skor: 0,
@@ -163,6 +167,17 @@ function sanitizeState(raw) {
   }
   const safeProgress = { ...cleanProgress };
 
+  const latarValid = new Set(ID_LATAR);
+  const latarTerbukaSet = new Set([LATAR_BAWAAN]);
+  if (Array.isArray(raw.latarTerbuka)) {
+    for (const item of raw.latarTerbuka) {
+      if (typeof item === 'string' && latarValid.has(item)) latarTerbukaSet.add(item);
+    }
+  }
+  const latarTerbuka = Array.from(latarTerbukaSet);
+  const latar =
+    typeof raw.latar === 'string' && latarTerbukaSet.has(raw.latar) ? raw.latar : LATAR_BAWAAN;
+
   return {
     activeSurahId,
     activeAyahIndex,
@@ -185,6 +200,8 @@ function sanitizeState(raw) {
     tajwidColors:
       typeof raw.tajwidColors === 'boolean' ? raw.tajwidColors : bawaan.tajwidColors,
     theme: validThemes.has(raw.theme) ? raw.theme : base.theme,
+    latar,
+    latarTerbuka,
     soundMuted:
       typeof raw.soundMuted === 'boolean' ? raw.soundMuted : base.soundMuted,
     surahSort:
@@ -239,6 +256,8 @@ export function saveProgressState(state) {
       modeLengkap: state.modeLengkap,
       tajwidColors: state.tajwidColors,
       theme: state.theme,
+      latar: state.latar,
+      latarTerbuka: state.latarTerbuka,
       soundMuted: state.soundMuted,
       surahSort: state.surahSort,
       skor: state.skor,
@@ -284,6 +303,8 @@ export function exportProgressToFile(state) {
       modeLengkap: clean.modeLengkap,
       tajwidColors: clean.tajwidColors,
       theme: clean.theme,
+      latar: clean.latar,
+      latarTerbuka: clean.latarTerbuka,
       soundMuted: clean.soundMuted,
       surahSort: clean.surahSort,
     },
@@ -416,6 +437,8 @@ export function parseImportedProgress(jsonText) {
     tajwidColors: prefs.tajwidColors ?? parsed.tajwidColors,
     modeLengkap: prefs.modeLengkap ?? parsed.modeLengkap,
     theme: prefs.theme ?? parsed.theme,
+    latar: prefs.latar ?? parsed.latar,
+    latarTerbuka: prefs.latarTerbuka ?? parsed.latarTerbuka,
     soundMuted: prefs.soundMuted ?? parsed.soundMuted,
     surahSort: prefs.surahSort ?? parsed.surahSort,
   });

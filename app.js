@@ -23,6 +23,14 @@ import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
 import { BATAS_SESI, antreanHariIni, jadwalkan, mingguan } from './murajaah.js';
 import {
+  DAFTAR_LATAR,
+  LATAR_BAWAAN,
+  hitungKemajuan,
+  memenuhiSyarat,
+  sisaSyarat,
+  satuanSyarat,
+} from './latar.js';
+import {
   TAJWEED_RULES,
   HIGHLIGHT_SUPPORTED,
   clippedRuns,
@@ -165,6 +173,10 @@ const AppState = {
   presetAnak: persisted.presetAnak, // 'dampingi' | 'mandiri'
   modeLengkap: persisted.modeLengkap,
   theme: persisted.theme,
+  latar: persisted.latar || LATAR_BAWAAN,
+  latarTerbuka: Array.isArray(persisted.latarTerbuka)
+    ? [...persisted.latarTerbuka]
+    : [LATAR_BAWAAN],
   soundMuted: persisted.soundMuted,
   surahSort: persisted.surahSort || 'ramah-anak', // 'mushaf' | 'ramah-anak'
   skor: persisted.skor,
@@ -245,7 +257,14 @@ function setAyahProgress(surahId, ayahNomor, patch) {
       ? jadwalkan(current, patch.status === 'hafal')
       : {}),
   };
+  const latarBaru = perbaruiLatarTerbuka();
   persistState();
+  if (latarBaru.length) {
+    // Tunggu satu tick: bila ayat ini menuntaskan surah, modal selebrasi
+    // sudah tampil dan toast akan diantre sampai modalnya ditutup.
+    setTimeout(() => tampilkanToastLatar(latarBaru), 0);
+    renderLatarGrid();
+  }
   if (!sesi) ringkasanSesi = '';
   renderKartuMurajaah();
 }
@@ -576,6 +595,12 @@ const dom = {
   tajwidButtons: document.querySelectorAll('.tajwid-btn'),
   tajwidLegendList: document.getElementById('tajwid-legend-list'),
   btnThemePanel: document.getElementById('btn-theme-panel'),
+  latarGrid: document.getElementById('latar-grid'),
+  latarInfo: document.getElementById('latar-info'),
+  toastLatar: document.getElementById('toast-latar'),
+  toastLatarTeks: document.getElementById('toast-latar-teks'),
+  btnToastLatarPasang: document.getElementById('btn-toast-latar-pasang'),
+  btnToastLatarTutup: document.getElementById('btn-toast-latar-tutup'),
   btnResetProgress: document.getElementById('btn-reset-progress'),
   btnResetConfirm: document.getElementById('btn-reset-confirm'),
   btnResetCancel: document.getElementById('btn-reset-cancel'),
@@ -655,10 +680,117 @@ function createHeartSvg(isActive) {
   return svg;
 }
 
+function kemajuanLatar() {
+  return hitungKemajuan(AppState.progress, AppState.dataset?.surah);
+}
+
+/** Panel latar di Pengaturan: yang terkunci menampilkan sisa syaratnya. */
+function renderLatarGrid() {
+  if (!dom.latarGrid) return;
+  const kemajuan = kemajuanLatar();
+  const terbukaJumlah = DAFTAR_LATAR.filter((latar) => AppState.latarTerbuka.includes(latar.id)).length;
+  if (dom.latarInfo) {
+    dom.latarInfo.textContent = `${terbukaJumlah}/${DAFTAR_LATAR.length} terbuka`;
+  }
+
+  dom.latarGrid.replaceChildren(
+    ...DAFTAR_LATAR.map((latar) => {
+      const terbuka = AppState.latarTerbuka.includes(latar.id);
+      const aktif = AppState.latar === latar.id;
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.className = 'latar-pilihan';
+      tombol.classList.toggle('is-aktif', aktif);
+      tombol.classList.toggle('is-terkunci', !terbuka);
+      tombol.dataset.latar = latar.id;
+      tombol.disabled = !terbuka;
+      tombol.setAttribute('aria-pressed', String(aktif));
+      tombol.setAttribute(
+        'aria-label',
+        terbuka
+          ? `Latar ${latar.nama}${aktif ? ', sedang dipakai' : ''}`
+          : `Latar ${latar.nama}, terkunci, sisa ${sisaSyarat(latar.syarat, kemajuan)} ${satuanSyarat(latar.syarat)} lagi`
+      );
+
+      const contoh = document.createElement('span');
+      contoh.className = 'latar-contoh';
+      contoh.dataset.latar = latar.id;
+      contoh.setAttribute('aria-hidden', 'true');
+
+      const nama = document.createElement('span');
+      nama.className = 'latar-nama';
+      nama.textContent = latar.nama;
+
+      const status = document.createElement('span');
+      status.className = 'latar-status';
+      if (terbuka) {
+        status.textContent = aktif ? 'Dipakai' : 'Terbuka';
+      } else {
+        status.textContent = `Sisa ${sisaSyarat(latar.syarat, kemajuan)} ${satuanSyarat(latar.syarat)} lagi`;
+      }
+
+      tombol.append(contoh, nama, status);
+      tombol.addEventListener('click', () => pasangLatar(latar.id));
+      return tombol;
+    })
+  );
+}
+
+function pasangLatar(id) {
+  if (!AppState.latarTerbuka.includes(id) || AppState.latar === id) return;
+  SFX.playTap();
+  AppState.latar = id;
+  persistState();
+  applyPreferencesToDOM();
+}
+
+/**
+ * Buka latar yang syaratnya baru tercapai. Mengembalikan daftar latar yang
+ * baru terbuka agar bisa diberitahukan ke anak.
+ */
+function perbaruiLatarTerbuka() {
+  if (!AppState.dataset) return [];
+  const kemajuan = kemajuanLatar();
+  const baru = [];
+  for (const latar of DAFTAR_LATAR) {
+    if (!latar.syarat) continue;
+    if (AppState.latarTerbuka.includes(latar.id)) continue;
+    if (memenuhiSyarat(latar.syarat, kemajuan)) {
+      AppState.latarTerbuka.push(latar.id);
+      baru.push(latar);
+    }
+  }
+  return baru;
+}
+
+let toastLatarTimer = null;
+let toastLatarTertunda = [];
+
+function sembunyikanToastLatar() {
+  if (dom.toastLatar) dom.toastLatar.hidden = true;
+  toastLatarTimer = null;
+}
+
+function tampilkanToastLatar(daftar) {
+  if (!dom.toastLatar || !daftar.length) return;
+  // Jangan menutupi modal selebrasi; tampilkan setelah modalnya ditutup.
+  if (dom.celebrationModal && !dom.celebrationModal.hidden) {
+    toastLatarTertunda.push(...daftar);
+    return;
+  }
+  dom.toastLatarTeks.textContent = `Latar baru terbuka: ${daftar.map((l) => l.nama).join(', ')}!`;
+  if (dom.btnToastLatarPasang) dom.btnToastLatarPasang.dataset.latar = daftar[0].id;
+  dom.toastLatar.hidden = false;
+  clearTimeout(toastLatarTimer);
+  toastLatarTimer = setTimeout(sembunyikanToastLatar, 7000);
+}
+
 function applyPreferencesToDOM() {
   dom.html.dataset.theme = AppState.theme;
+  dom.html.dataset.latar = AppState.latar;
   dom.html.dataset.arabicSize = AppState.arabicSize;
   dom.html.dataset.arabicFont = AppState.arabicFont;
+  renderLatarGrid();
 
   const isDark = AppState.theme === 'dark';
   if (dom.themeColorMeta) {
@@ -861,6 +993,11 @@ function openCelebrationModal(surah) {
 function closeCelebrationModal() {
   if (!dom.celebrationModal) return;
   dom.celebrationModal.hidden = true;
+  if (toastLatarTertunda.length) {
+    const tertunda = toastLatarTertunda;
+    toastLatarTertunda = [];
+    setTimeout(() => tampilkanToastLatar(tertunda), 350);
+  }
 }
 
 function renderSurahProgress() {
@@ -1779,12 +1916,15 @@ async function handleImportFileSelected(event) {
     AppState.presetAnak = restored.presetAnak;
     AppState.modeLengkap = restored.modeLengkap;
     AppState.theme = restored.theme;
+    AppState.latar = restored.latar;
+    AppState.latarTerbuka = [...restored.latarTerbuka];
     AppState.soundMuted = restored.soundMuted;
     AppState.surahSort = restored.surahSort || 'ramah-anak';
     AppState.skor = restored.skor;
     AppState.levelSelesai = restored.levelSelesai;
     AppState.progress = restored.progress;
     ringkasanSesi = '';
+    perbaruiLatarTerbuka();
 
     // Pastikan surah yang dipulihkan tersedia pada dataset saat ini
     if (AppState.dataset) {
@@ -2097,6 +2237,16 @@ function bindEvents() {
   // Tema terang / gelap
   dom.btnThemePanel.addEventListener('click', toggleTheme);
 
+  // Toast latar baru terbuka
+  dom.btnToastLatarPasang?.addEventListener('click', () => {
+    pasangLatar(dom.btnToastLatarPasang.dataset.latar);
+    sembunyikanToastLatar();
+  });
+  dom.btnToastLatarTutup?.addEventListener('click', () => {
+    SFX.playTap();
+    sembunyikanToastLatar();
+  });
+
   // Reset progres surah ini
   dom.btnResetProgress.addEventListener('click', () => {
     SFX.playTap();
@@ -2365,6 +2515,7 @@ async function initializeDataset(forceRefresh = false) {
   try {
     const dataset = await DatasetLoader.loadAll({ forceRefresh });
     AppState.dataset = dataset;
+    perbaruiLatarTerbuka();
 
     const hasActiveSurah = dataset.byId.has(AppState.activeSurahId);
     if (!hasActiveSurah) {

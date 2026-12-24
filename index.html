@@ -153,6 +153,7 @@
       <div id="workspace" class="workspace" hidden>
         <!-- Layar awal: rak "Hafalanku" -->
         <section id="rak-mushaf" class="rak" aria-labelledby="rak-judul">
+          <div id="pita-latar" class="pita-latar" aria-hidden="true"></div>
           <div class="rak-kepala">
             <h1 id="rak-judul" class="rak-judul">Hafalanku</h1>
             <p id="rak-info" class="rak-info tabular-nums" title="Satu bintang untuk satu surah yang semua ayatnya selesai."></p>
@@ -787,6 +788,19 @@
               </button>
             </div>
 
+            <div class="setting-latar">
+              <div class="setting-latar-kepala">
+                <span class="setting-label">Latar Halaman</span>
+                <span id="latar-info" class="latar-info tabular-nums"></span>
+              </div>
+              <div
+                id="latar-grid"
+                class="latar-grid"
+                role="group"
+                aria-label="Pilihan latar halaman"
+              ></div>
+            </div>
+
             <div class="setting-row setting-row-reset">
               <span class="setting-label">Progres Surah Ini</span>
               <div class="reset-actions">
@@ -1055,6 +1069,21 @@
         <button type="button" id="btn-sesi-lupa" class="btn-sesi">Lupa</button>
         <button type="button" id="btn-sesi-ingat" class="btn-sesi is-utama">Ingat</button>
       </div>
+    </div>
+
+    <div id="toast-latar" class="toast-latar" hidden>
+      <span id="toast-latar-teks" class="toast-latar-teks" aria-live="polite"></span>
+      <button type="button" id="btn-toast-latar-pasang" class="btn-toast-latar">
+        Pasang
+      </button>
+      <button
+        type="button"
+        id="btn-toast-latar-tutup"
+        class="btn-toast-latar-tutup"
+        aria-label="Tutup pemberitahuan latar"
+      >
+        ×
+      </button>
     </div>
 
     <script type="module" src="./app.js"></script>

@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v35';
+const CACHE_NAME = 'hafalan-juz30-cache-v36';
 
 const PRECACHE_ASSETS = [
   './',
@@ -15,6 +15,7 @@ const PRECACHE_ASSETS = [
   './storage.js',
   './sfx.js',
   './murajaah.js',
+  './latar.js',
   './halaman.js',
   './rak.js',
   './manifest.json',
