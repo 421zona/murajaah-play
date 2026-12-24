@@ -3594,6 +3594,11 @@ html[data-theme='dark'][data-latar='fajar'],
   background: var(--accent-soft);
 }
 
+.btn-jelajah:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
 .btn-jelajah-ikon {
   display: grid;
   place-items: center;

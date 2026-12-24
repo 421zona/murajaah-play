@@ -3017,6 +3017,7 @@ async function initializeDataset(forceRefresh = false) {
     ]);
     AppState.dataset = dataset;
     AppState.katalog = katalog;
+    if (dom.btnJelajah) dom.btnJelajah.disabled = false;
     perbaruiLatarTerbuka();
 
     let hasActiveSurah = dataset.byId.has(AppState.activeSurahId);
@@ -3059,6 +3060,7 @@ async function initializeDataset(forceRefresh = false) {
         ? error.message
         : 'Terjadi kesalahan saat memuat dataset Juz 30.';
     dom.btnRetryLoad.hidden = false;
+    if (dom.btnJelajah) dom.btnJelajah.disabled = true;
   }
 }
 
