@@ -65,6 +65,19 @@
   --danger: #b42318;
   --danger-soft: #fef2f2;
 
+  /* Aksen ramah anak: warna cerah tapi tetap kalem, dipakai untuk sampul
+     buku, bintang, dan sorotan. Teks tetap memakai tinta gelap. */
+  --sun: #e8a215;
+  --sun-bright: #f6c244;
+  --sun-soft: #fff4d6;
+  --sun-border: #eac56d;
+  --sky: #2b7fc4;
+  --sky-soft: #e7f2fb;
+  --sky-border: #aed0ec;
+  --coral: #d9614c;
+  --coral-soft: #fdece7;
+  --coral-border: #f0bdb0;
+
   /* Warna Kartu Kata Arab Ramah Anak (Krem Lembut & Hijau Botol Pekat) */
   --arabic-card-bg: #fdf8ec;
   --arabic-card-bg-hover: #f5edd8;
@@ -131,6 +144,18 @@
 
   --danger: #f87171;
   --danger-soft: #2f1919;
+
+  /* Aksen ramah anak versi gelap */
+  --sun: #f6c244;
+  --sun-bright: #ffd35e;
+  --sun-soft: #3a2d14;
+  --sun-border: #6b5322;
+  --sky: #7cc0f0;
+  --sky-soft: #15293a;
+  --sky-border: #274a66;
+  --coral: #f39a86;
+  --coral-soft: #3a1f19;
+  --coral-border: #6b382d;
 
   --arabic-card-bg: #1f2e29;
   --arabic-card-bg-hover: #273b34;
@@ -1943,7 +1968,7 @@ a:focus-visible {
 }
 
 .celebration-star {
-  color: #e5a000;
+  color: var(--sun);
   filter: drop-shadow(0 4px 10px rgba(229, 160, 0, 0.28));
   animation: starPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -2502,6 +2527,23 @@ body[data-view='rak'] .btn-ke-rak,
   background: var(--arabic-card-bg);
 }
 
+/* Variasi warna sampul: tiap empat buku berganti warna lembut supaya rak
+   terasa hidup tanpa mengalahkan teks Arab. Buku yang penuh tetap hijau. */
+.buku:nth-child(4n + 2) .buku-sampul {
+  border-color: var(--sky-border);
+  background: var(--sky-soft);
+}
+
+.buku:nth-child(4n + 3) .buku-sampul {
+  border-color: var(--sun-border);
+  background: var(--sun-soft);
+}
+
+.buku:nth-child(4n) .buku-sampul {
+  border-color: var(--coral-border);
+  background: var(--coral-soft);
+}
+
 /* Buku terisi dari bawah ke atas mengikuti jumlah ayat yang tertulis */
 .buku-isi {
   position: absolute;
@@ -2521,6 +2563,7 @@ body[data-view='rak'] .btn-ke-rak,
 
 .buku.is-penuh .buku-sampul {
   background: var(--accent);
+  border-color: var(--accent-hover);
 }
 
 .buku.is-penuh .buku-isi {
@@ -2876,6 +2919,12 @@ html[data-preset='dampingi'] .btn-lanjut {
 
 html[data-preset='dampingi'] .btn-lanjut:active {
   margin-bottom: 23px;
+}
+
+/* Mode anak: tombol utama tetap hijau, lingkaran ikonnya diberi kuning cerah */
+html[data-preset='dampingi'] .btn-lanjut-ikon {
+  background: var(--sun-bright);
+  color: #3a2a05;
 }
 
 html[data-preset='dampingi'] :is(.size-btn, .filter-btn, .text-action-btn, .btn-outline-sm, .btn-danger-sm) {
