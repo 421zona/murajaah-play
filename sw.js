@@ -13,6 +13,7 @@ const PRECACHE_ASSETS = [
   './index.html',
   './style.css',
   './app.js',
+  './audio.js',
   './tajwid.js',
   './storage.js',
   './sfx.js',
