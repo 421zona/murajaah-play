@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { antreanHariIni, hariTerlambat, jadwalkan } from '../murajaah.js';
+import { antreanHariIni, hariTerlambat, jadwalkan, mingguan } from '../murajaah.js';
 import { parseImportedProgress } from '../storage.js';
 
 test('jadwal naik 1-3-7 hari bila diingat, kembali ke awal bila lupa', () => {
@@ -35,4 +35,28 @@ test('ayat lupa masuk sesi pertama walau banyak ayat lain terlambat', () => {
   a[11] = { status: 'ulang' };
   const antrean = antreanHariIni({ a }, [{ id: 'a', ayat }], '2026-03-01');
   assert.equal(antrean[0].index, 10);
+});
+
+test('bintang mingguan: tujuh hari berakhir hari ini, terisi bila ada latihan', () => {
+  const progress = {
+    'an-nas': {
+      1: { status: 'hafal', terakhir: '2026-03-01' },
+      2: { status: 'ulang', terakhir: '2026-03-03' },
+      3: { status: 'hafal' },
+    },
+  };
+  const hari = mingguan(progress, new Date(2026, 2, 4, 10));
+  assert.equal(hari.length, 7);
+  assert.equal(hari[6].tanggal, '2026-03-04');
+  assert.equal(hari[6].nama, 'Rab');
+  assert.equal(hari[6].iniHari, true);
+  assert.deepEqual(hari.map((h) => h.terisi), [false, false, false, true, false, true, false]);
+});
+
+test('bintang mingguan: tanpa progres tetap tujuh hari dan tidak ada yang terisi', () => {
+  const hari = mingguan(undefined, new Date(2026, 0, 2, 8));
+  assert.equal(hari.length, 7);
+  assert.equal(hari[0].tanggal, '2025-12-27');
+  assert.equal(hari[6].tanggal, '2026-01-02');
+  assert.ok(hari.every((h) => h.terisi === false));
 });

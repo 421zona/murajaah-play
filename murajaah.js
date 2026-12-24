@@ -40,6 +40,35 @@ export function jadwalkan(entry, ingat, today = hariIni()) {
   return { status: 'hafal', tingkat, terakhir: today };
 }
 
+/** Nama hari singkat, dimulai dari Minggu. */
+export const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+/**
+ * Tujuh hari terakhir (terlama lebih dulu, hari ini paling kanan).
+ * `terisi` benar bila ada ayat yang ditandai hafal/ulang pada tanggal itu.
+ */
+export function mingguan(progress, now = new Date(), jumlahHari = 7) {
+  const sudah = new Set();
+  for (const peta of Object.values(progress || {})) {
+    if (!peta || typeof peta !== 'object') continue;
+    for (const entri of Object.values(peta)) {
+      if (entri && typeof entri.terakhir === 'string') sudah.add(entri.terakhir);
+    }
+  }
+  const hasil = [];
+  for (let i = jumlahHari - 1; i >= 0; i -= 1) {
+    const tanggal = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const kunci = hariIni(tanggal);
+    hasil.push({
+      tanggal: kunci,
+      nama: NAMA_HARI[tanggal.getDay()],
+      terisi: sudah.has(kunci),
+      iniHari: i === 0,
+    });
+  }
+  return hasil;
+}
+
 /** Antrean ayat jatuh tempo: yang lupa ('ulang') lebih dulu, lalu yang paling terlambat. */
 export function antreanHariIni(progress, surahList, today = hariIni()) {
   const antrean = [];

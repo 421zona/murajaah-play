@@ -21,7 +21,7 @@ import {
 import { SFX } from './sfx.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
-import { BATAS_SESI, antreanHariIni, jadwalkan } from './murajaah.js';
+import { BATAS_SESI, antreanHariIni, jadwalkan, mingguan } from './murajaah.js';
 import {
   TAJWEED_RULES,
   HIGHLIGHT_SUPPORTED,
@@ -615,6 +615,7 @@ const dom = {
   // Rak "Hafalanku"
   rakInfo: document.getElementById('rak-info'),
   rakBuku: document.getElementById('rak-buku'),
+  bintangMinggu: document.getElementById('bintang-minggu'),
   btnSemuaSurah: document.getElementById('btn-semua-surah'),
   panduanPendamping: document.getElementById('panduan-pendamping'),
   btnLanjut: document.getElementById('btn-lanjut'),
@@ -623,6 +624,7 @@ const dom = {
 
   // Modal Selebrasi Selesai Surah
   celebrationModal: document.getElementById('celebration-modal'),
+  celebrationSparkles: document.getElementById('celebration-sparkles'),
   celebrationDesc: document.getElementById('celebration-desc'),
   celebrationMeta: document.getElementById('celebration-meta'),
   btnCelebrationNext: document.getElementById('btn-celebration-next'),
@@ -762,6 +764,33 @@ function bukaSurah(surah) {
   setActiveView('latihan');
 }
 
+/** Deretan bintang tujuh hari terakhir: satu bintang untuk tiap hari latihan. */
+function renderBintangMinggu() {
+  if (!dom.bintangMinggu) return;
+  dom.bintangMinggu.replaceChildren(
+    ...mingguan(AppState.progress).map((hari) => {
+      const li = document.createElement('li');
+      li.className = 'bintang-hari';
+      li.classList.toggle('is-terisi', hari.terisi);
+      li.classList.toggle('is-hari-ini', hari.iniHari);
+      li.setAttribute('aria-label', `${hari.nama}: ${hari.terisi ? 'ada latihan' : 'belum latihan'}`);
+      li.title = `${hari.nama}, ${hari.tanggal}`;
+
+      const ikon = document.createElement('span');
+      ikon.className = 'bintang-ikon';
+      ikon.setAttribute('aria-hidden', 'true');
+      ikon.textContent = '★';
+
+      const label = document.createElement('span');
+      label.className = 'bintang-label';
+      label.textContent = hari.nama;
+
+      li.append(ikon, label);
+      return li;
+    })
+  );
+}
+
 function renderRakMushaf() {
   if (!AppState.dataset) return;
   const surahs = getOrderedPlayableSurahs();
@@ -772,6 +801,7 @@ function renderRakMushaf() {
   const pernahMulai = AppState.levelSelesai.length > 0 || Object.keys(AppState.progress).length > 0;
 
   dom.rakInfo.textContent = `${totalAyatSelesai} ayat selesai · ★ ${penuh}/${surahs.length} surah selesai`;
+  renderBintangMinggu();
   dom.lanjutAjakan.textContent = pernahMulai ? 'Lanjutkan' : 'Mulai dari sini';
   dom.lanjutSurah.textContent = `${lanjut.nama} · Ayat ${lanjut.ayat[indexUntukDibuka(lanjut)].nomor}`;
 
@@ -788,9 +818,28 @@ function renderRakMushaf() {
   renderRak(dom.rakBuku, { surahs: tampil, tertulis: ayatTertulis, saatDipilih: bukaSurah });
 }
 
+/** Kilau kecil yang beterbangan saat selebrasi; murni hiasan. */
+function isiKilauCelebration() {
+  if (!dom.celebrationSparkles) return;
+  const warna = ['var(--sun-bright)', 'var(--sky)', 'var(--coral)'];
+  dom.celebrationSparkles.replaceChildren(
+    ...Array.from({ length: 10 }, (_, i) => {
+      const kilau = document.createElement('span');
+      kilau.className = 'celebration-kilau';
+      kilau.style.setProperty('--x', `${6 + Math.round(Math.random() * 88)}%`);
+      kilau.style.setProperty('--dx', `${Math.round(Math.random() * 48 - 24)}px`);
+      kilau.style.setProperty('--delay', `${Math.round(Math.random() * 180)}ms`);
+      kilau.style.setProperty('--dur', `${760 + Math.round(Math.random() * 420)}ms`);
+      kilau.style.setProperty('--warna', warna[i % warna.length]);
+      return kilau;
+    })
+  );
+}
+
 function openCelebrationModal(surah) {
   if (!dom.celebrationModal || !surah) return;
   hentikanAudio();
+  isiKilauCelebration();
   const nextSurah = getNextPlayableSurah(surah.id);
 
   if (dom.celebrationDesc) {

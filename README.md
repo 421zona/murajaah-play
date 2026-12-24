@@ -27,6 +27,9 @@ dibuka pertama kali.
 - **Muraja'ah hari ini**: ayat yang ditandai hafal dijadwalkan ulang setelah
   1, 3, 7, 14, lalu 30 hari; ayat yang lupa langsung masuk antrean. Sesi
   maksimal 10 ayat: baca dari ingatan, lihat, lalu jawab Lupa atau Ingat.
+- **Bintang mingguan**: deretan tujuh bintang di layar Hafalanku menandai
+  hari-hari yang ada latihan, dihitung dari tanggal muraja'ah terakhir
+  tiap ayat.
 - **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
   yang selesai, dengan satu tombol besar untuk melanjutkan.
 - **Mode Anak** (Pengaturan → Mode Anak), dua preset:

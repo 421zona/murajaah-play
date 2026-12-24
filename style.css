@@ -40,17 +40,17 @@
 }
 
 :root {
-  /* 60-30-10 Palette — Light Mode (Cool Alabaster & Forest Emerald) */
-  --bg-canvas: #f7f9f8;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eff3f1;
-  --bg-hover: #e7eeeb;
-  --border-hairline: #dfe7e3;
-  --border-strong: #c7d4ce;
+  /* 60-30-10 Palette — Light Mode (Krem Kertas & Hijau Botol) */
+  --bg-canvas: #fbf5ea;
+  --bg-surface: #fffdf8;
+  --bg-subtle: #f5eddd;
+  --bg-hover: #efe5d1;
+  --border-hairline: #eadfca;
+  --border-strong: #d6c7a8;
 
   --text-primary: #14201c;
   --text-secondary: #4c5d56;
-  --text-muted: #65756e;
+  --text-muted: #5f6c66;
 
   --accent: #0f6b52;
   --accent-hover: #0b5340;
@@ -1950,6 +1950,8 @@ a:focus-visible {
    Celebration Modal (Selesai Satu Surah)
    ========================================================================== */
 .modal-card-celebration {
+  position: relative;
+  overflow: hidden;
   max-width: 440px;
   padding: 32px 26px 24px;
   text-align: center;
@@ -1957,6 +1959,71 @@ a:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  animation: kartuMuncul 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-card-celebration > :not(.celebration-sparkles) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Kilau kecil yang naik dari bintang saat surah selesai */
+.celebration-sparkles {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  height: 104px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.celebration-kilau {
+  position: absolute;
+  top: 74%;
+  left: var(--x, 50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warna, var(--sun-bright));
+  opacity: 0;
+  animation: kilauNaik var(--dur, 900ms) cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay, 0ms) both;
+}
+
+.celebration-kilau:nth-child(3n) {
+  width: 6px;
+  height: 6px;
+}
+
+.celebration-kilau:nth-child(3n + 2) {
+  width: 10px;
+  height: 10px;
+}
+
+@keyframes kartuMuncul {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kilauNaik {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 0px), -78px, 0) scale(1.05);
+  }
 }
 
 .celebration-stars {
@@ -2444,6 +2511,53 @@ body[data-view='rak'] .btn-ke-rak,
   color: var(--text-secondary);
 }
 
+/* Deretan bintang tujuh hari terakhir */
+.bintang-minggu {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 0 0 14px;
+  padding: 6px 10px 4px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  list-style: none;
+}
+
+.bintang-hari {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bintang-ikon {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-secondary) 45%, transparent);
+}
+
+.bintang-hari.is-terisi .bintang-ikon {
+  color: var(--sun-bright);
+  -webkit-text-stroke-color: var(--sun);
+  filter: drop-shadow(0 2px 5px rgba(232, 162, 21, 0.28));
+}
+
+.bintang-label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.bintang-hari.is-hari-ini .bintang-label {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
 .btn-lanjut {
   display: flex;
   align-items: center;
@@ -2474,8 +2588,8 @@ body[data-view='rak'] .btn-ke-rak,
   height: 48px;
   padding: 10px;
   border-radius: 50%;
-  background: var(--accent-contrast);
-  color: var(--accent);
+  background: var(--sun-bright);
+  color: #3a2a05;
 }
 
 .btn-lanjut-teks {
@@ -2889,16 +3003,6 @@ body.sedang-murajaah .app-shell {
   cursor: pointer;
 }
 
-html[data-preset='dampingi']:not([data-theme='dark']) {
-  --bg-canvas: #fbf5ea;
-  --bg-surface: #fffdf8;
-  --bg-subtle: #f5eddd;
-  --bg-hover: #efe5d1;
-  --border-hairline: #eadfca;
-  --border-strong: #d6c7a8;
-  --text-muted: #5f6c66;
-}
-
 /* Label Mode Anak lebih panjang; tetap di dalam kartu pada layar 320px */
 .latihan-btn {
   padding-inline: 9px;
@@ -2919,12 +3023,6 @@ html[data-preset='dampingi'] .btn-lanjut {
 
 html[data-preset='dampingi'] .btn-lanjut:active {
   margin-bottom: 23px;
-}
-
-/* Mode anak: tombol utama tetap hijau, lingkaran ikonnya diberi kuning cerah */
-html[data-preset='dampingi'] .btn-lanjut-ikon {
-  background: var(--sun-bright);
-  color: #3a2a05;
 }
 
 html[data-preset='dampingi'] :is(.size-btn, .filter-btn, .text-action-btn, .btn-outline-sm, .btn-danger-sm) {
