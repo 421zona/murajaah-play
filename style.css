@@ -3982,3 +3982,10 @@ html[data-theme='dark'][data-latar='fajar'],
     font-size: clamp(0.85rem, 4.2vw, 1.125rem);
   }
 }
+
+/* Tombol download di Pengaturan: ikon dan teks rata tengah. */
+#btn-install-pwa {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}

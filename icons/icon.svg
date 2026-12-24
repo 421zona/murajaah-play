@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Al-Qur'an 30 Juz">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MP30 — Murajaah Play 30 Juz">
   <rect width="512" height="512" rx="112" fill="#0F6B52"/>
-  <polygon points="256.0,116.0 279.9,198.3 355.0,157.0 313.7,232.1 396.0,256.0 313.7,279.9 355.0,355.0 279.9,313.7 256.0,396.0 232.1,313.7 157.0,355.0 198.3,279.9 116.0,256.0 198.3,232.1 157.0,157.0 232.1,198.3" fill="#F7F9F8"/>
-  <circle cx="256" cy="256" r="55" fill="#FBF5EA"/>
-  <text x="256" y="274" text-anchor="middle" font-family="'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="50" font-weight="700" fill="#0F6B52">30</text>
+  <g transform="rotate(-4 256 256)">
+    <text x="256" y="256" text-anchor="middle" dominant-baseline="central" font-family="'Plus Jakarta Sans', 'DejaVu Sans', Arial, sans-serif" font-size="140" font-weight="800" letter-spacing="-1">
+      <tspan fill="#FBF5EA">MP</tspan><tspan fill="#E6B84A">30</tspan>
+    </text>
+  </g>
 </svg>
