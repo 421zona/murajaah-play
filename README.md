@@ -39,13 +39,17 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
   (20 ayat), Layang-Layang (8 surah penuh), dan Sepeda (20 surah penuh).
   Pilihan ada di Pengaturan; latar tidak mengubah warna kartu atau teks, dan
   ikut tersimpan di cadangan.
-- **Hafalanku**: layar awal berupa rak 37 surah; tiap buku terisi seiring ayat
-  yang selesai, dengan satu tombol besar untuk melanjutkan.
-- **Jelajah 30 Juz**: tombol di bawah rak membuka katalog 114 surah per juz.
+- **Beranda**: barisan Juz di layar awal. Juz 30 langsung tersedia; juz lain
+  muncul setelah ada surah yang diunduh. Ketuk Juz untuk melihat daftar surah
+  di dalamnya. Juz 30 menampilkan 37 buku; juz lain menampilkan surah beserta
+  rentang ayat dan status unduhan.
+- **Hafalanku**: rak 37 surah Juz 30 di bawah Beranda; tiap buku terisi seiring
+  ayat yang selesai, dengan satu tombol besar untuk melanjutkan.
+- **Jelajah 30 Juz**: tombol di Beranda membuka katalog 114 surah per juz.
   Surah 78–114 (Juz 30) langsung tersedia offline; surah 1–77 diunduh sekali saat
   dibuka, lalu tersimpan di cache untuk sesi berikutnya. Pilihan juz menampilkan
   rentang ayat bila satu surah melintasi beberapa juz (mis. Al-Baqarah di Juz
-  1–3). Hadiah bintang, latar, dan selebrasi tetap khusus Juz 30.
+  1–3). Hadiah bintang dan latar tetap khusus Juz 30.
 - **Mode Anak** (Pengaturan → Mode Anak), dua preset:
   - **Dampingi 5–7** (bawaan instalasi baru): latihan Susun dan Baca, huruf Mudah
     dibaca ukuran besar, tanpa warna tajwid, panduan pendamping, dan rak berisi

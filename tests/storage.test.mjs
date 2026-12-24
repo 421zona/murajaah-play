@@ -66,6 +66,13 @@ test('impor membaca preset anak; cadangan lama menjadi Mandiri', () => {
   assert.equal(impor(undefined), 'mandiri');
 });
 
+test('daftar surah diunduh tersimpan, tersaring, dan ikut impor', () => {
+  const s = parseImportedProgress(
+    JSON.stringify({ skor: 1, surahDiunduh: ['al-fatihah', 'al-fatihah', '../jahat', 7] })
+  );
+  assert.deepEqual(s.surahDiunduh, ['al-fatihah']);
+});
+
 test('pengenalan awal: default belum selesai dan hanya nilai boolean yang disimpan', () => {
   const simpanan = new Map();
   globalThis.window = {

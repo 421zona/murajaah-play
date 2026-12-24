@@ -43,6 +43,7 @@ export function createDefaultPersistedState() {
     skor: 0,
     levelSelesai: [], // Array ID unik level selesai, mis. ["an-naba:1", "an-naba:2"]
     progress: {}, // { [surahId]: { [ayahNomor]: { status: 'belum'|'ulang'|'hafal', repeats: number } } }
+    surahDiunduh: [], // ID surah 1–77 yang teksnya sudah pernah diunduh/dibuka dari Jelajah
     terakhirEkspor: null, // ISO timestamp cadangan terakhir
     pengingatCadanganDitutup: null, // ISO timestamp pengingat ditutup
     pengenalanSelesai: false, // Panduan awal hanya tampil otomatis sekali
@@ -179,6 +180,15 @@ function sanitizeState(raw) {
   const latar =
     typeof raw.latar === 'string' && latarTerbukaSet.has(raw.latar) ? raw.latar : LATAR_BAWAAN;
 
+  const surahDiunduhSet = new Set();
+  if (Array.isArray(raw.surahDiunduh)) {
+    for (const item of raw.surahDiunduh) {
+      if (typeof item === 'string' && /^[a-z0-9-]+$/i.test(item.trim())) {
+        surahDiunduhSet.add(item.trim());
+      }
+    }
+  }
+
   return {
     activeSurahId,
     activeAyahIndex,
@@ -212,6 +222,7 @@ function sanitizeState(raw) {
     skor,
     levelSelesai: Array.from(levelSet),
     progress: safeProgress,
+    surahDiunduh: Array.from(surahDiunduhSet),
     terakhirEkspor: toIsoTimestamp(raw.terakhirEkspor),
     pengingatCadanganDitutup: toIsoTimestamp(raw.pengingatCadanganDitutup),
     pengenalanSelesai: raw.pengenalanSelesai === true,
@@ -265,6 +276,7 @@ export function saveProgressState(state) {
       skor: state.skor,
       levelSelesai: state.levelSelesai,
       progress: state.progress,
+      surahDiunduh: state.surahDiunduh,
       terakhirEkspor: state.terakhirEkspor,
       pengingatCadanganDitutup: state.pengingatCadanganDitutup,
       pengenalanSelesai: state.pengenalanSelesai,
@@ -297,6 +309,7 @@ export function exportProgressToFile(state) {
     levelSelesai: clean.levelSelesai,
     ayatTerakhir: clean.ayatTerakhir,
     progres: clean.progress,
+    surahDiunduh: clean.surahDiunduh,
     preferensi: {
       presetAnak: clean.presetAnak,
       mode: clean.mode,
@@ -432,6 +445,7 @@ export function parseImportedProgress(jsonText) {
     skor: parsed.skor,
     levelSelesai: parsed.levelSelesai,
     progress: parsed.progres ?? parsed.progress,
+    surahDiunduh: parsed.surahDiunduh ?? prefs.surahDiunduh,
     presetAnak: prefs.presetAnak ?? parsed.presetAnak,
     mode: prefs.mode ?? parsed.mode,
     showTranslation: prefs.showTranslation ?? parsed.showTranslation,

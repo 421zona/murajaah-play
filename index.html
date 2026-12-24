@@ -55,7 +55,7 @@
         <div class="topbar-left">
           <button type="button" class="btn-pilih-surat btn-ke-rak" data-view="rak">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-            <span>Hafalanku</span>
+            <span>Beranda</span>
           </button>
           <span class="brand">Al-Qur'an 30 Juz</span>
         </div>
@@ -156,8 +156,28 @@
         <!-- Layar awal: rak "Hafalanku" -->
         <section id="rak-mushaf" class="rak" aria-labelledby="rak-judul">
           <div id="pita-latar" class="pita-latar" aria-hidden="true"></div>
+
+          <section class="home-juz" aria-labelledby="home-judul">
+            <div class="home-juz-kepala">
+              <div>
+                <p class="home-juz-eyebrow">Beranda</p>
+                <h1 id="home-judul" class="home-juz-judul">Pilih Juz</h1>
+              </div>
+              <p id="home-juz-info" class="home-juz-info">Juz 30 siap dipakai</p>
+            </div>
+            <div id="home-juz-daftar" class="home-juz-daftar" role="group" aria-label="Daftar Juz"></div>
+            <button type="button" id="btn-jelajah" class="btn-jelajah" aria-haspopup="dialog" disabled>
+              <span class="btn-jelajah-ikon" aria-hidden="true">☰</span>
+              <span class="btn-jelajah-teks">
+                <strong>Jelajah 30 Juz</strong>
+                <small>114 surah · teks lengkap</small>
+              </span>
+              <span class="btn-jelajah-panah" aria-hidden="true">→</span>
+            </button>
+          </section>
+
           <div class="rak-kepala">
-            <h1 id="rak-judul" class="rak-judul">Hafalanku</h1>
+            <h2 id="rak-judul" class="rak-judul">Hafalanku</h2>
             <p id="rak-info" class="rak-info tabular-nums" title="Satu bintang untuk satu surah yang semua ayatnya selesai."></p>
           </div>
 
@@ -233,13 +253,19 @@
 
           <div id="rak-buku" class="rak-buku" role="group" aria-label="Pilih surah"></div>
           <button type="button" id="btn-semua-surah" class="btn-semua-surah" aria-expanded="false" aria-controls="rak-buku" hidden>Semua surah</button>
-          <button type="button" id="btn-jelajah" class="btn-jelajah" aria-haspopup="dialog" disabled>
-            <span class="btn-jelajah-ikon" aria-hidden="true">☰</span>
-            <span class="btn-jelajah-teks">
-              <strong>Jelajah 30 Juz</strong>
-              <small>114 surah · teks lengkap</small>
-            </span>
-            <span class="btn-jelajah-panah" aria-hidden="true">→</span>
+        </section>
+
+        <!-- Daftar surah untuk satu Juz -->
+        <section id="juz-view" class="juz-view" aria-labelledby="juz-judul">
+          <div class="juz-kepala">
+            <p class="juz-eyebrow">Beranda</p>
+            <h1 id="juz-judul" class="juz-judul">Juz 30</h1>
+            <p id="juz-info" class="juz-info"></p>
+          </div>
+          <p id="juz-feedback" class="juz-feedback" role="status" hidden></p>
+          <div id="juz-daftar" class="juz-daftar"></div>
+          <button type="button" id="btn-juz-kembali" class="btn-kembali-beranda">
+            ← Kembali ke Beranda
           </button>
         </section>
 
@@ -1215,7 +1241,7 @@
           id="btn-celebration-close"
           class="text-action-btn celebration-dismiss"
         >
-          Lihat Hafalanku
+          Kembali ke Beranda
         </button>
       </div>
     </div>

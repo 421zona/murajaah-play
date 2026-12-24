@@ -4075,3 +4075,204 @@ html[data-theme='dark'][data-latar='fajar'],
 html[data-latar='kertas'] .pita-latar {
   display: block;
 }
+
+/* ==========================================================================
+   Beranda: barisan Juz dan daftar surah per Juz
+   ========================================================================== */
+.home-juz {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.home-juz-kepala {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.home-juz-eyebrow {
+  margin: 0 0 2px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-juz-judul {
+  margin: 0;
+  font-size: clamp(1.3rem, 6vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.home-juz-info {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.home-juz-daftar {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.juz-kartu {
+  display: flex;
+  flex: 1 0 150px;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-hairline);
+  border-radius: 18px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.juz-kartu:nth-child(2n) {
+  background: var(--sky-soft);
+  border-color: var(--sky-border);
+}
+
+.juz-kartu.is-utama {
+  border-color: var(--accent-hover);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.juz-kartu:active {
+  transform: scale(0.97);
+}
+
+.juz-kartu-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.juz-kartu-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.juz-kartu-panah {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.juz-kartu-angka {
+  font-size: 2.15rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.juz-kartu-meta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.home-juz .btn-jelajah {
+  max-width: none;
+  margin: 4px 0 0;
+}
+
+.juz-view {
+  display: none;
+}
+
+body[data-view='juz'] .juz-view {
+  display: block;
+}
+
+.juz-kepala {
+  margin: 0 0 14px;
+}
+
+.juz-eyebrow {
+  margin: 0 0 2px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.juz-judul {
+  margin: 0;
+  font-size: clamp(1.45rem, 6.5vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.juz-info {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.juz-daftar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.juz-daftar.rak-buku {
+  display: grid;
+  gap: 18px 12px;
+}
+
+.btn-kembali-beranda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--touch-min);
+  margin: 18px 0 8px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-kembali-beranda:hover,
+.btn-kembali-beranda:focus-visible {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+@media (max-width: 380px) {
+  .juz-kartu {
+    flex-basis: 136px;
+  }
+}

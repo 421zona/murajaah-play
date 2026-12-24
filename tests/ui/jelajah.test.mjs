@@ -40,7 +40,7 @@ after(async () => {
   server?.close();
 });
 
-async function buka(t) {
+async function buka(t, state = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 780 } });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
@@ -52,7 +52,13 @@ async function buka(t) {
   });
   await page.addInitScript(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [
     KEY,
-    { activeSurahId: 'an-nas', mode: 'baca', progress: { 'an-nas': {} }, pengenalanSelesai: true },
+    {
+      activeSurahId: 'an-nas',
+      mode: 'baca',
+      progress: { 'an-nas': {} },
+      pengenalanSelesai: true,
+      ...state,
+    },
   ]);
   await page.goto(url);
   await page.waitForSelector('#workspace:not([hidden])');
@@ -133,4 +139,123 @@ test('audio surah Jelajah: info ukuran, unduh per surah, lalu putar', async (t) 
     return !audio.paused && audio.currentTime > 0;
   });
   assert.equal(await page.getAttribute('#audio-ayah', 'src'), 'audio/qari/001/001.mp3');
+});
+
+async function susunAyatPenuh(page, surahId, nomorAyat) {
+  const potongan = await page.evaluate(async ([id, nomor]) => {
+    const entri = (await (await fetch('./data/katalog.json')).json()).surah.find((s) => s.id === id);
+    const data = await (await fetch(`./${entri.file}`)).json();
+    const surah = data.surah.find((s) => s.id === id);
+    return surah.ayat.find((a) => a.nomor === nomor).potongan.map((p) => p.arab);
+  }, [surahId, nomorAyat]);
+  for (const kata of potongan) {
+    const opsi = page.locator('.option-word-btn:enabled');
+    await page.waitForTimeout(450);
+    await opsi.nth((await opsi.allTextContents()).indexOf(kata)).click();
+  }
+}
+
+test('Beranda default Juz 30 dan Juz lain muncul setelah surah diunduh', async (t) => {
+  const page = await buka(t);
+  assert.equal(await page.locator('.juz-kartu').count(), 1);
+  assert.equal(await page.getAttribute('.juz-kartu', 'data-juz'), '30');
+  assert.match(await page.textContent('.juz-kartu'), /37 surah/);
+
+  await page.click('.juz-kartu[data-juz="30"]');
+  await page.waitForFunction(() => document.body.dataset.view === 'juz');
+  assert.equal(await page.locator('#juz-daftar .buku').count(), 37);
+  assert.match(await page.textContent('#juz-info'), /37 surah · 564 ayat/);
+
+  await page.click('.btn-ke-rak');
+  await page.click('#btn-jelajah');
+  await page.waitForSelector('#jelajah-modal:not([hidden])');
+  await page.locator('#jelajah-daftar .jelajah-surah').first().click();
+  await page.waitForSelector('#jelajah-modal', { state: 'hidden' });
+  assert.match(await page.textContent('#surah-title'), /Al-Fatihah/);
+  await page.click('.btn-ke-rak');
+  assert.deepEqual(
+    await page.locator('.juz-kartu').evaluateAll((els) => els.map((el) => el.dataset.juz)),
+    ['30', '1']
+  );
+  assert.match(await page.textContent('.juz-kartu[data-juz="1"]'), /1\/2 surah/);
+});
+
+test('Al-Fatihah selesai: tombol Selesai membuka pilihan lanjut atau Beranda', async (t) => {
+  const page = await buka(t, {
+    mode: 'susun',
+    activeSurahId: 'al-fatihah',
+    activeAyahIndex: 6,
+    ayatTerakhir: { surahId: 'al-fatihah', nomor: 7, index: 6 },
+    progress: {
+      'al-fatihah': {
+        1: { status: 'hafal' },
+        2: { status: 'hafal' },
+        3: { status: 'hafal' },
+        4: { status: 'hafal' },
+        5: { status: 'hafal' },
+        6: { status: 'hafal' },
+      },
+    },
+    levelSelesai: [1, 2, 3, 4, 5, 6].map((n) => `al-fatihah:${n}`),
+    surahDiunduh: ['al-fatihah'],
+    presetAnak: 'mandiri',
+  });
+  await page.click('.juz-kartu[data-juz="1"]');
+  await page.waitForFunction(() => document.body.dataset.view === 'juz');
+  await page.waitForTimeout(450);
+  await page.click('#juz-daftar .jelajah-surah');
+  await page.waitForSelector('#btn-next-ayah', { state: 'visible' });
+  for (let i = 0; i < 6; i += 1) await page.click('#btn-next-ayah');
+  await susunAyatPenuh(page, 'al-fatihah', 7);
+  await page.waitForFunction(
+    () => document.querySelector('#btn-game-peek')?.textContent.trim() === 'Selesai'
+  );
+  await page.waitForTimeout(500);
+  await page.click('#btn-game-peek');
+  await page.waitForSelector('#celebration-modal:not([hidden])');
+  assert.match(await page.textContent('#celebration-desc'), /Al-Fatihah/);
+  assert.match(await page.textContent('#celebration-meta'), /Al-Baqarah/);
+  assert.match(await page.textContent('#btn-celebration-close'), /Kembali ke Beranda/);
+
+  await page.click('#btn-celebration-close');
+  await page.waitForFunction(() => document.body.dataset.view === 'rak');
+  assert.equal(await page.locator('.juz-kartu[data-juz="1"]').isVisible(), true);
+});
+
+test('Al-Fatihah selesai: lanjut membuka Al-Baqarah', async (t) => {
+  const page = await buka(t, {
+    mode: 'susun',
+    activeSurahId: 'al-fatihah',
+    activeAyahIndex: 6,
+    ayatTerakhir: { surahId: 'al-fatihah', nomor: 7, index: 6 },
+    progress: {
+      'al-fatihah': {
+        1: { status: 'hafal' },
+        2: { status: 'hafal' },
+        3: { status: 'hafal' },
+        4: { status: 'hafal' },
+        5: { status: 'hafal' },
+        6: { status: 'hafal' },
+      },
+    },
+    levelSelesai: [1, 2, 3, 4, 5, 6].map((n) => `al-fatihah:${n}`),
+    surahDiunduh: ['al-fatihah'],
+    presetAnak: 'mandiri',
+  });
+  await page.click('.juz-kartu[data-juz="1"]');
+  await page.waitForFunction(() => document.body.dataset.view === 'juz');
+  await page.waitForTimeout(450);
+  await page.click('#juz-daftar .jelajah-surah');
+  await page.waitForSelector('#btn-next-ayah', { state: 'visible' });
+  for (let i = 0; i < 6; i += 1) await page.click('#btn-next-ayah');
+  await susunAyatPenuh(page, 'al-fatihah', 7);
+  await page.waitForFunction(
+    () => document.querySelector('#btn-game-peek')?.textContent.trim() === 'Selesai'
+  );
+  await page.waitForTimeout(500);
+  await page.click('#btn-game-peek');
+  await page.waitForSelector('#celebration-modal:not([hidden])');
+  await page.click('#btn-celebration-next');
+  await page.waitForFunction(() => /Al-Baqarah/.test(document.querySelector('#surah-title').textContent));
+  assert.match(await page.textContent('#ayah-position'), /Ayat 1\/286/);
 });
