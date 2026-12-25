@@ -21,7 +21,7 @@ import {
 import { SFX } from './sfx.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
-import { BATAS_SESI, antreanHariIni, bintangCapaian, jadwalkan, mingguan } from './murajaah.js';
+import { BATAS_SESI, antreanHariIni, bintangCapaian, jadwalkan, mingguan, statusSetelahSusun } from './murajaah.js';
 import {
   DAFTAR_LATAR,
   LATAR_BAWAAN,
@@ -352,6 +352,7 @@ const AppState = {
   game: {
     placedCount: 0,
     lives: MAX_LIVES,
+    kesalahan: 0,
     status: 'playing', // 'playing' | 'won' | 'failed'
     options: [], // Array<{ id: string, arab: string, isDistractor: boolean, used: boolean }>
     feedbackText: 'Ketuk kata pertama.',
@@ -624,6 +625,7 @@ function prepareSusunForCurrentAyah() {
   AppState.game = {
     placedCount: 0,
     lives: MAX_LIVES,
+    kesalahan: 0,
     status: 'playing',
     options: buildOptionsForAyah(surah, ayah),
     feedbackText: 'Ketuk kata pertama.',
@@ -654,21 +656,24 @@ function handleGameOptionTap(optionId) {
 
     const isFinished = AppState.game.placedCount >= ayah.potongan.length;
     if (isFinished) {
-      const wasSurahComplete = isSurahCompleted(surah);
+      const wasSurahComplete = semuaAyatTertulis(surah);
       const isLastAyahInSurah = AppState.activeAyahIndex >= surah.ayat.length - 1;
       const bonus = AppState.game.lives === MAX_LIVES ? BONUS_PERFECT : BONUS_STANDARD;
       AppState.skor += bonus;
       AppState.game.status = 'won';
       AppState.game.feedbackType = 'complete';
-      AppState.game.feedbackText =
-        AppState.game.lives === MAX_LIVES
-          ? `Masya Allah! Ayat ${ayah.nomor} lengkap tanpa salah (+${bonus} poin bonus).`
-          : `Alhamdulillah! Ayat ${ayah.nomor} berhasil disusun (+${bonus} poin bonus).`;
+      // Tanpa kesalahan -> hafal; dengan kesalahan -> perlu diulang (kecuali
+      // sudah hafal sebelumnya). Halaman mushaf tetap terisi pada kedua kasus.
+      const hasil = statusSetelahSusun({
+        kesalahan: AppState.game.kesalahan,
+        statusLama: getAyahProgress(surah.id, ayah.nomor).status,
+      });
+      AppState.game.feedbackText = hasil.pesan;
 
       markLevelCompleted(surah.id, ayah.nomor);
-      setAyahProgress(surah.id, ayah.nomor, { status: 'hafal' });
+      setAyahProgress(surah.id, ayah.nomor, { status: hasil.status });
 
-      const nowSurahComplete = isSurahCompleted(surah);
+      const nowSurahComplete = semuaAyatTertulis(surah);
       if (nowSurahComplete && (!wasSurahComplete || isLastAyahInSurah)) {
         shouldCelebrateSurah = true;
         SFX.playCelebration();
@@ -682,7 +687,8 @@ function handleGameOptionTap(optionId) {
       SFX.playCorrect();
     }
   } else {
-    // Jawaban salah: kurangi nyawa/hati
+    // Jawaban salah: kurangi nyawa/hati dan catat sebagai kesalahan
+    AppState.game.kesalahan += 1;
     AppState.game.lives = Math.max(0, AppState.game.lives - 1);
     AppState.game.wrongOptionId = option.id;
     AppState.game.feedbackType = 'wrong';
@@ -1157,6 +1163,12 @@ function ayatTertulis(surahId, nomor) {
     AppState.levelSelesai.includes(makeLevelKey(surahId, nomor)) ||
     getAyahProgress(surahId, nomor).status === 'hafal'
   );
+}
+
+/** Semua ayat sudah tertulis di halaman mushaf (termasuk yang perlu diulang). */
+function semuaAyatTertulis(surah) {
+  if (!surah || !Array.isArray(surah.ayat) || surah.ayat.length === 0) return false;
+  return surah.ayat.every((item) => ayatTertulis(surah.id, item.nomor));
 }
 
 /** Surah yang ditawarkan tombol besar: yang terakhir dibuka, atau berikutnya bila sudah penuh. */

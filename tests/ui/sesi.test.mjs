@@ -216,6 +216,74 @@ test('ayat yang selesai disusun pindah ke halaman mushaf dan tetap tersimpan', a
   assert.equal(await a.tampil('#halaman-mushaf'), false);
 });
 
+/** Ketuk satu opsi yang salah pada posisi tertentu (satu ketukan, bukan ketuk ganda). */
+async function ketukSalah(page, surahId, index, langkah = 0) {
+  const target = await page.evaluate(async ([id, i, k]) => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    const benar = data.surah.find((s) => s.id === id).ayat[i].potongan[k].arab;
+    return [...document.querySelectorAll('.option-word-btn:enabled')].findIndex((b) => b.textContent !== benar);
+  }, [surahId, index, langkah]);
+  await page.waitForTimeout(450);
+  await page.locator('.option-word-btn:enabled').nth(target).click();
+}
+
+test('susun tanpa salah: pesan "Selesai disusun, besok kita uji" dan ayat jadi hafal', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+  assert.equal((await a.page.textContent('#game-feedback-text')).trim(), 'Selesai disusun, besok kita uji');
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'hafal');
+  assert.deepEqual(s.levelSelesai, ['an-nas:1']);
+});
+
+test('susun dengan satu kesalahan: perlu diulang, halaman mushaf tetap terisi', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  assert.equal(await a.page.textContent('#lives-text'), '2/3');
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+
+  assert.match((await a.page.textContent('#game-feedback-text')).trim(), /1 kesalahan.*perlu diulang/);
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'ulang', 'bukan hafal');
+  assert.deepEqual(s.levelSelesai, ['an-nas:1'], 'level tetap tercatat selesai');
+  assert.equal(await a.page.locator('.halaman-teks').count(), 1, 'halaman mushaf tetap terisi');
+  assert.match(await a.page.textContent('#halaman-info'), /An-Nas · 1\/6 ayat/);
+});
+
+test('ayat terakhir disusun dengan kesalahan: surah tetap bisa selesai', async (t) => {
+  const a = await buka(t, { 1: LAMA, 2: LAMA, 3: LAMA, 4: LAMA, 5: LAMA }, {
+    mode: 'susun', activeAyahIndex: 5, ayatTerakhir: { surahId: 'an-nas', nomor: 6, index: 5 },
+  });
+  await a.lanjut();
+  await ketukSalah(a.page, 'an-nas', 5, 0);
+  await susunAyat(a.page, 'an-nas', 5);
+  await a.page.waitForSelector('#celebration-modal:not([hidden])');
+  assert.equal(await a.page.locator('.halaman-teks').count(), 6);
+  assert.match(await a.page.textContent('#halaman-info'), /selesai ditulis/);
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['6'].status, 'ulang');
+});
+
+test('ayat yang sudah hafal tetap hafal walau disusun dengan kesalahan', async (t) => {
+  const a = await buka(t, { 1: LAMA }, { mode: 'susun', activeAyahIndex: 0 });
+  await a.lanjut();
+  // Ayat 1 sudah hafal, jadi aplikasi membuka ayat berikutnya; kembali ke ayat 1 dulu.
+  await a.page.waitForTimeout(450);
+  await a.page.click('#btn-prev-ayah');
+  await a.page.waitForTimeout(450);
+  assert.match(await a.page.textContent('#ayah-position'), /Ayat 1\/6/);
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'hafal', 'tidak turun status');
+  assert.match((await a.page.textContent('#game-feedback-text')).trim(), /tetap hafal/);
+});
+
 test('ayat terakhir melengkapi halaman lalu memunculkan ucapan surah selesai', async (t) => {
   const a = await buka(t, { 1: LAMA, 2: LAMA, 3: LAMA, 4: LAMA, 5: LAMA }, {
     mode: 'susun', activeAyahIndex: 5, ayatTerakhir: { surahId: 'an-nas', nomor: 6, index: 5 },

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { antreanHariIni, bintangCapaian, hariTerlambat, jadwalkan, mingguan } from '../murajaah.js';
+import { antreanHariIni, bintangCapaian, hariTerlambat, jadwalkan, mingguan, statusSetelahSusun } from '../murajaah.js';
 import { parseImportedProgress } from '../storage.js';
 
 test('jadwal naik 1-3-7 hari bila diingat, kembali ke awal bila lupa', () => {
@@ -73,4 +73,25 @@ test('bintang capaian: persentase ayat jadi 0–5 bintang', () => {
   assert.equal(bintangCapaian(0, 0), 0);
   assert.equal(bintangCapaian(-2, 6), 0);
   assert.equal(bintangCapaian(99, 6), 5);
+});
+
+test('status setelah Susun: tanpa salah jadi hafal, ada salah jadi perlu diulang', () => {
+  const bersih = statusSetelahSusun({ kesalahan: 0, statusLama: null });
+  assert.deepEqual(bersih, { status: 'hafal', pesan: 'Selesai disusun, besok kita uji' });
+
+  for (const n of [1, 2, 3]) {
+    const ulang = statusSetelahSusun({ kesalahan: n, statusLama: 'belum' });
+    assert.equal(ulang.status, 'ulang');
+    assert.match(ulang.pesan, new RegExp(`${n} kesalahan`));
+    assert.match(ulang.pesan, /perlu diulang/);
+  }
+});
+
+test('status setelah Susun: ayat yang sudah hafal tidak turun walau ada kesalahan', () => {
+  for (const statusLama of ['hafal', 'ulang', undefined]) {
+    const hasil = statusSetelahSusun({ kesalahan: 2, statusLama });
+    assert.equal(hasil.status, statusLama === 'hafal' ? 'hafal' : 'ulang');
+  }
+  assert.equal(statusSetelahSusun().status, 'hafal', 'tanpa argumen dianggap bebas kesalahan');
+  assert.equal(statusSetelahSusun({ kesalahan: -3 }).status, 'hafal');
 });

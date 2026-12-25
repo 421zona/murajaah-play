@@ -85,6 +85,22 @@ export function antreanHariIni(progress, surahList, today = hariIni()) {
 }
 
 /**
+ * Status ayat setelah permainan Susun selesai.
+ * Tanpa kesalahan -> hafal. Dengan satu kesalahan atau lebih -> perlu diulang,
+ * kecuali ayat sudah hafal sebelumnya (status hafal tidak boleh turun).
+ */
+export function statusSetelahSusun({ kesalahan = 0, statusLama = null } = {}) {
+  const jumlah = Math.max(0, Number(kesalahan) || 0);
+  if (jumlah === 0) {
+    return { status: 'hafal', pesan: 'Selesai disusun, besok kita uji' };
+  }
+  if (statusLama === 'hafal') {
+    return { status: 'hafal', pesan: `Selesai disusun dengan ${jumlah} kesalahan — tetap hafal.` };
+  }
+  return { status: 'ulang', pesan: `Selesai disusun dengan ${jumlah} kesalahan — ayat ini perlu diulang.` };
+}
+
+/**
  * Jumlah bintang capaian (0–5) untuk status ayat satu surah.
  * 0% = 0 bintang, 100% = 5 bintang, dibulatkan ke bintang terdekat.
  */
