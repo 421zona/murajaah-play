@@ -92,6 +92,7 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
 | Font Mushaf | LPMQ Isep Misbah (Kemenag) | Gratis untuk aplikasi Al-Qur'an |
 | Font Mudah dibaca | Noto Naskh Arabic (Google) | SIL Open Font License 1.1 |
 
+Kode aplikasi: hak cipta 421zona (lihat [`LICENSE`](LICENSE)).
 Atribusi juga ditampilkan di bagian bawah Pengaturan. Teks lisensi pihak ketiga
 lengkap ada di [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Anotasi
 tajwid adalah alat bantu belajar, **bukan pengganti bimbingan guru**; koreksi
