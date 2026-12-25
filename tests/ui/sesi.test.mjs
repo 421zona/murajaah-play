@@ -187,12 +187,12 @@ test('ringkasan sesi lama hilang setelah impor dan setelah reset', async (t) => 
 });
 
 /** Susun ayat aktif dengan urutan yang benar menurut dataset. */
-async function susunAyat(page, surahId, index) {
+async function susunAyat(page, surahId, index, { dari = 0, sampai = Infinity } = {}) {
   const potongan = await page.evaluate(async ([id, i]) => {
     const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
     return data.surah.find((s) => s.id === id).ayat[i].potongan.map((p) => p.arab);
   }, [surahId, index]);
-  for (const kata of potongan) {
+  for (const kata of potongan.slice(dari, sampai)) {
     const opsi = page.locator('.option-word-btn:enabled');
     await page.waitForTimeout(450); // jeda wajar; ketukan ganda di titik sama sengaja diabaikan
     await opsi.nth((await opsi.allTextContents()).indexOf(kata)).click();
@@ -429,6 +429,53 @@ test('ketukan ganda tidak dihitung sebagai jawaban', async (t) => {
   assert.match(await a.page.textContent('#ayah-position'), /Ayat 2/);
   assert.equal(await a.page.textContent('#lives-text'), '3/3');
   assert.equal(await a.page.locator('.placed-word').count(), 0);
+});
+
+test('kata salah diredupkan dan terkunci sampai kata benar terpasang, tombol lain tidak bergeser', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  const potret = () =>
+    a.page.evaluate(() => {
+      const semua = [...document.querySelectorAll('.option-word-btn')];
+      return {
+        posisi: semua.map((b) => {
+          const r = b.getBoundingClientRect();
+          return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
+        }),
+        salah: semua
+          .filter((b) => b.classList.contains('is-redup'))
+          .map((b) => ({ disabled: b.disabled, opacity: parseFloat(getComputedStyle(b).opacity) })),
+        redupTanpaDisabled: semua.filter((b) => b.classList.contains('is-redup') && !b.disabled).length,
+      };
+    });
+  const awal = await potret();
+
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  await a.page.waitForTimeout(400); // biar animasi goyang selesai sebelum mengukur posisi
+  const sesudahSalah = await potret();
+  assert.equal(sesudahSalah.salah.length, 1, 'satu kata diredupkan');
+  assert.equal(sesudahSalah.salah[0].disabled, true, 'dan tidak bisa diketuk');
+  assert.equal(sesudahSalah.redupTanpaDisabled, 0);
+  assert.ok(sesudahSalah.salah[0].opacity <= 0.45, `redup, opacity ${sesudahSalah.salah[0].opacity}`);
+  assert.deepEqual(sesudahSalah.posisi, awal.posisi, 'posisi semua tombol tidak bergeser');
+  assert.equal(await a.page.textContent('#lives-text'), '2/3');
+
+  // Mengetuk kata yang terkunci tidak mengurangi nyawa lagi.
+  await a.page.waitForTimeout(450);
+  const pusat = await a.page.evaluate(() => {
+    const r = document.querySelector('.option-word-btn.is-redup').getBoundingClientRect();
+    return [r.x + r.width / 2, r.y + r.height / 2];
+  });
+  await a.page.mouse.click(pusat[0], pusat[1]);
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#lives-text'), '2/3', 'kata terkunci tidak menghitung salah');
+
+  // Kata benar terpasang -> kata tadi aktif (tidak redup) lagi, posisi tetap.
+  await susunAyat(a.page, 'an-nas', 0, { dari: 0, sampai: 1 });
+  const setelahBenar = await potret();
+  assert.equal(setelahBenar.salah.length, 0, 'kata aktif lagi setelah kata benar terpasang');
+  assert.ok(setelahBenar.posisi.length > 0);
+  assert.equal(await a.page.locator('.placed-word').count(), 1);
 });
 
 test('ukuran huruf Arab berlaku untuk halaman mushaf dan kartu kata', async (t) => {

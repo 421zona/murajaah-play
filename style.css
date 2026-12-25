@@ -1094,6 +1094,12 @@ a:focus-visible {
   cursor: not-allowed;
 }
 
+/* Kata yang baru dipilih salah: redup & terkunci sampai kata benar terpasang */
+.option-word-btn.is-redup {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .game-outcome-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -653,6 +653,8 @@ function handleGameOptionTap(optionId) {
 
   const option = AppState.game.options.find((item) => item.id === optionId);
   if (!option || option.used) return;
+  // Kata yang baru dipilih salah terkunci sampai kata benar berikutnya terpasang.
+  if (AppState.game.wrongOptionId === option.id) return;
 
   const expectedChunk = ayah.potongan[AppState.game.placedCount];
   if (!expectedChunk) return;
@@ -1967,7 +1969,9 @@ function renderSusunGameplay(surah, ayah) {
       btn.setAttribute('aria-label', `Pilih potongan kata: ${opt.arab}`);
 
       if (wrongOptionId === opt.id) {
-        btn.classList.add('is-wrong-flash');
+        // Salah: redupkan dan kunci; tetap di tempat agar kata lain tidak bergeser.
+        btn.classList.add('is-wrong-flash', 'is-redup');
+        btn.disabled = true;
       }
 
       btn.addEventListener('pointerdown', () => {
