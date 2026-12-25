@@ -1,10 +1,10 @@
 /**
- * sw.js — Service Worker Offline untuk PWA Al-Qur'an 30 Juz
+ * sw.js — Service Worker Offline untuk PWA Murajaah-play
  * Memastikan seluruh shell aplikasi, teks Al-Qur'an (JSON), ikon, dan font
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v52';
+const CACHE_NAME = 'hafalan-juz30-cache-v53';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
 const AUDIO_QARI_URL = 'https://everyayah.com/data/Alafasy_128kbps/';
 

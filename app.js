@@ -1,5 +1,5 @@
 /**
- * Al-Qur'an 30 Juz — Aplikasi PWA Statis (Vanilla JS Murni)
+ * Murajaah-play — Aplikasi PWA Statis (Vanilla JS Murni)
  * Arsitektur modular ringan:
  * - storage.js     : Persistensi skor, level selesai, ayat terakhir, serta ekspor/impor JSON.
  * - DatasetLoader  : Memuat dan memvalidasi dataset JSON surah Juz 30.
@@ -65,7 +65,7 @@ const BONUS_STANDARD = 15;
 const PENGENALAN_SLIDES = [
   {
     ikon: 'buku',
-    judul: 'Selamat datang di Al-Qur\'an 30 Juz',
+    judul: 'Selamat datang di Murajaah-play',
     teks: 'Di Beranda, pilih Juz lalu pilih surah. Juz 30 sudah siap; surah dari juz lain akan muncul setelah diunduh. Progresmu tersimpan otomatis di perangkat ini.',
   },
   {

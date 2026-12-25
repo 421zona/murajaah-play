@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Al-Qur'an 30 Juz — Hafalan & Jelajah",
-  "short_name": "Al-Qur'an 30 Juz",
-  "description": "Aplikasi Al-Qur'an 30 Juz untuk latihan hafalan Juz 30 dan jelajah seluruh juz, dengan teks Mushaf Standar Indonesia, terjemahan Kemenag, warna tajwid, dan dukungan offline.",
+  "name": "Murajaah-play — Hafalan & Jelajah",
+  "short_name": "Murajaah-play",
+  "description": "Murajaah-play: aplikasi untuk latihan hafalan Juz 30 dan jelajah seluruh juz, dengan teks Mushaf Standar Indonesia, terjemahan Kemenag, warna tajwid, dan dukungan offline.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./",

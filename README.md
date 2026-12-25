@@ -1,4 +1,4 @@
-# Al-Qur'an 30 Juz — Hafalan, Muraja'ah & Jelajah
+# Murajaah-play — Hafalan, Muraja'ah & Jelajah
 
 PWA statis untuk latihan hafalan **Juz 30** (37 surah, 564 ayat) dengan teks
 **Mushaf Standar Indonesia**, terjemahan **Kemenag RI**, dan pewarnaan hukum
