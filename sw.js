@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v59';
+const CACHE_NAME = 'hafalan-juz30-cache-v60';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
 const AUDIO_QARI_URL = 'https://everyayah.com/data/Alafasy_128kbps/';
 

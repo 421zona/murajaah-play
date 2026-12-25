@@ -2961,9 +2961,38 @@ let sesi = null;
 let ringkasanSesi = '';
 
 // Satu-satunya tempat yang menentukan isi kartu; selalu dihitung dari state.
+/** Surah untuk antrean murajaah: Juz 30 + surah lain yang punya progres. */
+function surahUntukMurajaah() {
+  const daftar = AppState.dataset?.surah ? [...AppState.dataset.surah] : [];
+  const sudah = new Set(daftar.map((s) => s.id));
+  for (const surahId of Object.keys(AppState.progress || {})) {
+    if (sudah.has(surahId)) continue;
+    const dimuat = AppState.luar.get(surahId);
+    if (dimuat) {
+      daftar.push(dimuat);
+      sudah.add(surahId);
+      continue;
+    }
+    const entri = cariSurahKatalog(surahId);
+    if (!entri) continue;
+    const jumlahAyat = Number(entri.jumlahAyat) || 0;
+    if (jumlahAyat <= 0) continue;
+    // Cukup daftar nomor ayat; teks surah dimuat saat ayatnya benar-benar dibuka.
+    daftar.push({
+      id: entri.id,
+      nomor: entri.nomor,
+      nama: entri.nama,
+      jumlahAyat,
+      ayat: Array.from({ length: jumlahAyat }, (_, i) => ({ nomor: i + 1 })),
+    });
+    sudah.add(surahId);
+  }
+  return daftar;
+}
+
 function renderKartuMurajaah() {
   if (!dom.kartuMurajaah || !AppState.dataset) return;
-  const jumlah = sesi ? 0 : antreanHariIni(AppState.progress, AppState.dataset.surah).length;
+  const jumlah = sesi ? 0 : antreanHariIni(AppState.progress, surahUntukMurajaah()).length;
 
   dom.kartuMurajaah.hidden = Boolean(sesi) || (jumlah === 0 && !ringkasanSesi);
   dom.btnMulaiMurajaah.hidden = jumlah === 0;
@@ -3012,8 +3041,21 @@ function renderBarSesi() {
   dom.btnSesiIngat.hidden = !AppState.isUjiRevealed;
 }
 
-function tampilkanItemSesi() {
+async function tampilkanItemSesi() {
   const item = sesi.antrean[sesi.posisi];
+  if (!item) return;
+  // Surah di luar Juz 30 dimuat dari berkasnya (dari cache SW saat luring).
+  if (!isJuz30Surah(item.surahId) && !AppState.luar.has(item.surahId)) {
+    try {
+      await muatSurahJelajah(item.surahId);
+    } catch {
+      // Berkas tidak tersedia (mis. luring dan belum pernah dibuka): lewati ayat ini.
+      sesi.posisi += 1;
+      if (sesi.posisi >= sesi.antrean.length) selesaikanSesi();
+      else await tampilkanItemSesi();
+      return;
+    }
+  }
   AppState.activeSurahId = item.surahId;
   AppState.activeAyahIndex = item.index;
   AppState.mode = 'uji';
@@ -3027,7 +3069,7 @@ function tampilkanItemSesi() {
 }
 
 function mulaiSesi() {
-  const antrean = antreanHariIni(AppState.progress, AppState.dataset.surah).slice(0, BATAS_SESI);
+  const antrean = antreanHariIni(AppState.progress, surahUntukMurajaah()).slice(0, BATAS_SESI);
   if (!antrean.length) return;
   SFX.playTap();
   ringkasanSesi = '';

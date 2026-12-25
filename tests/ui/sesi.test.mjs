@@ -893,6 +893,47 @@ test('Al-Kafirun dengan tajwid menyala: lam-alif diwarnai utuh, dengan atau tanp
   assert.deepEqual(galat, []);
 });
 
+test('kartu Ulang hafalan mencakup surah luar Juz 30 (Al-Fatihah)', async (t) => {
+  const a = await buka(t, {}, {
+    mode: 'baca',
+    progress: { 'an-nas': { 2: ULANG }, 'al-fatihah': { 1: ULANG } },
+  });
+  assert.equal(await a.kartu(), '2 ayat menunggu diulang', 'Juz 30 + Al-Fatihah terhitung');
+  await a.mulai();
+  assert.equal(await a.page.textContent('#bar-sesi-info'), "Muraja'ah 1 dari 2");
+  assert.equal(await a.page.textContent('#ayah-position'), 'Ayat 2/6');
+  assert.match(await a.page.textContent('#surah-title'), /An-Nas/);
+
+  await a.jawab('lupa');
+  await a.page.waitForFunction(
+    () => document.getElementById('bar-sesi-info').textContent === "Muraja'ah 2 dari 2"
+  );
+  assert.match(await a.page.textContent('#surah-title'), /Al-Fatihah/);
+  assert.equal(await a.page.textContent('#ayah-position'), 'Ayat 1/7');
+
+  await a.jawab('ingat');
+  assert.match(await a.kartu(), /^Selesai! 1 dari 2 ayat diingat\./);
+  const s = await a.simpanan();
+  assert.equal(s.progress['al-fatihah']['1'].status, 'hafal', 'progres surah luar tersimpan');
+  assert.ok(s.surahDiunduh.includes('al-fatihah'));
+});
+
+test('sesi murajaah aman bila berkas surah luar tidak tersedia (luring)', async (t) => {
+  const a = await buka(t, {}, {
+    mode: 'baca',
+    progress: { 'al-fatihah': { 1: ULANG } },
+  });
+  assert.equal(await a.kartu(), '1 ayat menunggu diulang');
+  await a.page.route('**/data/full/surah-001.json', (route) => route.abort());
+  await a.mulai();
+  await a.page.waitForFunction(() =>
+    /^Selesai! 0 dari 1 ayat diingat\./.test(
+      document.getElementById('kartu-murajaah-jumlah').textContent
+    )
+  );
+  assert.equal(await a.page.evaluate(() => document.body.dataset.view), 'rak');
+});
+
 test('Surah Aktif mengikuti kartu juz dan dikelompokkan per juz', async (t) => {
   const a = await buka(t, {}, { mode: 'susun', surahDiunduh: ['al-fatihah', 'al-mulk'] });
   const potret = () =>
