@@ -2370,16 +2370,35 @@ a:focus-visible {
 
 .halaman-judul {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  column-gap: 12px;
+  flex-direction: column;
+  align-items: center;
   margin: 0;
   padding: 3px 12px;
   border-bottom: 1px solid var(--bingkai);
   border-radius: 5px 5px 0 0;
   background: var(--accent-soft);
   text-align: center;
+}
+
+.halaman-judul-latin {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: clamp(1.5rem, 6vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.halaman-judul-baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 12px;
+  max-width: 100%;
 }
 
 .halaman-judul-arab {
@@ -2567,12 +2586,22 @@ a:focus-visible {
 
 @media (max-width: 600px) {
   .workspace[data-mode='susun'] .halaman {
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+  }
+
+  /* Pita judul kini dua baris (Latin lalu Arab+arti); rapatkan agar tata letak
+     bawah tetap muat di 390×844 tanpa menggulir (lihat pitfall #game-feedback). */
+  .workspace[data-mode='susun'] .halaman-judul {
+    padding-block: 2px;
+  }
+
+  .workspace[data-mode='susun'] .halaman-judul-arab {
+    padding-block: 0;
   }
 
   /* Halaman yang belum dibuka cukup dua baris di HP agar latihan tidak terdorong jauh */
   .workspace[data-mode='susun'] .halaman:not(.is-terbuka) .halaman-gulir {
-    height: calc(var(--baris) * 2 + 10px);
+    height: calc(var(--baris) * 2 + 6px);
   }
 
   .workspace[data-mode='susun'] .ayah-card {

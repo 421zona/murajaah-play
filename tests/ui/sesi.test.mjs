@@ -436,27 +436,41 @@ test('layar sempit: panah ayat tetap sebaris dan halaman tidak meluber', async (
   }
 });
 
-test('pita judul halaman memuat nama Arab dan arti surah, muat di 320px', async (t) => {
+test('pita judul halaman: nama Latin besar di atas, Arab & arti di bawah, muat di 320-360px', async (t) => {
   const { surah: daftar } = JSON.parse(await readFile(join(ROOT, 'data/juz30-ramah-anak.json'), 'utf8'));
   // Al-'Adiyat punya arti terpanjang, jadi pita boleh turun baris tetapi tidak terpotong.
   for (const [id, theme] of [['an-nasr', 'light'], ['al-adiyat', 'dark']]) {
     const surah = daftar.find((s) => s.id === id);
     const a = await buka(t, {}, { mode: 'susun', activeSurahId: id, theme });
-    await a.page.setViewportSize({ width: 320, height: 780 });
     await a.lanjut();
     assert.equal(await a.tampil('#halaman-judul-arti'), true);
+    assert.equal(await a.page.textContent('#halaman-judul-latin'), surah.nama);
     assert.equal(await a.page.textContent('#halaman-judul-arti'), surah.artiNama);
     assert.equal(await a.page.textContent('#halaman-judul-arab'), `سُورَةُ ${surah.namaArab}`);
     assert.equal(await a.page.getAttribute('#halaman-mushaf', 'aria-label'), `Halaman Surah ${surah.nama}`);
-    const muat = await a.page.evaluate(() => {
-      const pita = document.querySelector('#halaman-judul').getBoundingClientRect();
-      return document.documentElement.scrollWidth <= 320 &&
-        ['arab', 'arti'].every((bagian) => {
-          const k = document.querySelector(`#halaman-judul-${bagian}`).getBoundingClientRect();
-          return k.left >= pita.left && k.right <= pita.right && k.top >= pita.top && k.bottom <= pita.bottom;
-        });
-    });
-    assert.ok(muat, `${id}: pita judul meluber di 320px`);
+    for (const width of [320, 360]) {
+      await a.page.setViewportSize({ width, height: 780 });
+      const u = await a.page.evaluate(() => {
+        const pita = document.querySelector('#halaman-judul').getBoundingClientRect();
+        const latin = document.querySelector('#halaman-judul-latin').getBoundingClientRect();
+        const arab = document.querySelector('#halaman-judul-arab').getBoundingClientRect();
+        const arti = document.querySelector('#halaman-judul-arti').getBoundingClientRect();
+        const dalam = (k) => k.left >= pita.left && k.right <= pita.right && k.top >= pita.top && k.bottom <= pita.bottom;
+        return {
+          luber: document.documentElement.scrollWidth - innerWidth,
+          muat: dalam(latin) && dalam(arab) && dalam(arti),
+          latinDiAtas: latin.bottom <= arab.top + 1,
+          tengah: Math.abs((latin.left + latin.right) / 2 - (pita.left + pita.right) / 2),
+          latinFont: parseFloat(getComputedStyle(document.querySelector('#halaman-judul-latin')).fontSize),
+          arabFont: parseFloat(getComputedStyle(document.querySelector('#halaman-judul-arab')).fontSize),
+        };
+      });
+      const info = `${id} ${width}px: ${JSON.stringify(u)}`;
+      assert.ok(u.luber <= 0 && u.muat, `pita judul meluber — ${info}`);
+      assert.ok(u.latinDiAtas, `nama Latin tidak di atas nama Arab — ${info}`);
+      assert.ok(u.tengah <= 2, `nama Latin tidak di tengah — ${info}`);
+      assert.ok(u.latinFont > u.arabFont, `nama Latin harus lebih besar dari nama Arab — ${info}`);
+    }
   }
 });
 
