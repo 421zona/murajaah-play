@@ -1316,6 +1316,60 @@ test('service worker: berkas surah data/full di cache tetap, selamat saat versi 
   assert.equal(offline.belum, 503, 'berkas yang belum diunduh menjawab 503');
 });
 
+test('MP-09: petunjuk Warna Tajwid di latihan Dampingi membuka Pengaturan di bagian itu (2 ketukan)', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await a.lanjut();
+  await a.page.waitForFunction(() => document.body.dataset.view === 'latihan');
+  assert.equal(await a.page.isVisible('#petunjuk-tajwid'), true);
+  assert.match(await a.page.textContent('#petunjuk-tajwid'), /Warna Tajwid diatur di Pengaturan/);
+  // Bawaan Dampingi tetap mati.
+  assert.equal(await a.page.getAttribute('html', 'data-tajwid'), 'off');
+  assert.equal(await a.page.getAttribute('#setting-tajwid [data-tajwid="on"]', 'aria-pressed'), 'false');
+
+  await a.page.setViewportSize({ width: 360, height: 800 });
+  const kotak = await a.page.evaluate(() => {
+    const el = document.getElementById('petunjuk-tajwid');
+    const r = el.getBoundingClientRect();
+    return { lebar: r.width, tinggi: r.height, kiri: r.left, kanan: r.right, overflow: document.documentElement.scrollWidth - innerWidth };
+  });
+  assert.ok(kotak.tinggi >= 44, 'petunjuk cukup tinggi untuk disentuh');
+  assert.ok(kotak.kiri >= 0 && kotak.kanan <= 360, 'petunjuk utuh di 360px');
+  assert.equal(kotak.overflow, 0);
+
+  await a.page.click('#petunjuk-tajwid');
+  await a.page.waitForFunction(() => document.body.dataset.view === 'daftar');
+  const baris = await a.page.evaluate(() => {
+    const row = document.getElementById('setting-tajwid');
+    const r = row.getBoundingClientRect();
+    return {
+      terlihat: r.top >= 0 && r.bottom <= innerHeight,
+      fokus: document.activeElement === row,
+      sorot: row.classList.contains('is-sorot'),
+      tajwid: document.getElementById('setting-tajwid').textContent.includes('Warna Tajwid'),
+    };
+  });
+  assert.equal(baris.tajwid, true);
+  assert.equal(baris.terlihat, true, 'baris Warna Tajwid masuk layar');
+  assert.equal(baris.fokus, true, 'fokus ke baris Warna Tajwid');
+  assert.equal(baris.sorot, true, 'baris Warna Tajwid disorot');
+
+  // Ketukan kedua: nyalakan Warna Tajwid.
+  await a.page.click('#setting-tajwid [data-tajwid="on"]');
+  assert.equal(await a.page.getAttribute('html', 'data-tajwid'), 'on');
+  assert.equal((await a.simpanan()).tajwidColors, true);
+
+  // Mengetuk Pengaturan lagi kembali ke latihan (bukan ke rak).
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.waitForFunction(() => document.body.dataset.view === 'latihan');
+});
+
+test('MP-09: petunjuk Warna Tajwid tidak tampil di mode Mandiri', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'mandiri', activeSurahId: 'an-nas' });
+  await a.lanjut();
+  await a.page.waitForFunction(() => document.body.dataset.view === 'latihan');
+  assert.equal(await a.page.isVisible('#petunjuk-tajwid'), false);
+});
+
 const DAMPINGI = {
   presetAnak: 'dampingi', modeLengkap: false, arabicFont: 'jelas', arabicSize: 'lg', tajwidColors: false,
 };

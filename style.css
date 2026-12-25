@@ -681,6 +681,40 @@ a:focus-visible {
   border-radius: var(--radius-md);
 }
 
+.petunjuk-tajwid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: -10px 0 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--accent-border);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.petunjuk-tajwid[hidden] {
+  display: none;
+}
+
+.petunjuk-tajwid-panah {
+  font-weight: 800;
+}
+
+.setting-row.is-sorot {
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--sun);
+  background: var(--sun-soft);
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+
 .mode-btn {
   min-height: var(--touch-min);
   padding: 10px 12px;

@@ -245,10 +245,14 @@ test('kenaikan versi CACHE_NAME: cache audio & berkas surah data/full tetap sela
   assert.ok(sw.includes('layaniSurahPenuh'), 'data/full dilayani service worker');
 
   // Jalankan handler activate & fetch asli dari sw.js dengan cache tiruan.
+  // Nama cache shell lama diturunkan dari CACHE_NAME, jadi tes tidak perlu diubah tiap versi naik.
+  const namaShell = sw.match(/const CACHE_NAME = '([^']+)'/)[1];
+  const versiShell = Number(namaShell.match(/-v(\d+)$/)[1]);
+  const shellLama = namaShell.replace(/-v\d+$/, `-v${versiShell - 1}`);
   const listener = {};
   const tersimpan = new Set([
-    'hafalan-juz30-cache-v60',
-    'hafalan-juz30-cache-v61',
+    shellLama,
+    namaShell,
     'hafalan-juz30-audio-v1',
     'hafalan-juz30-surah-v1',
   ]);
@@ -277,8 +281,8 @@ test('kenaikan versi CACHE_NAME: cache audio & berkas surah data/full tetap sela
   let tugas;
   listener.activate({ waitUntil: (p) => { tugas = p; } });
   await tugas;
-  assert.ok(tersimpan.has('hafalan-juz30-cache-v61'), 'cache aplikasi versi baru');
-  assert.ok(!tersimpan.has('hafalan-juz30-cache-v60'), 'cache aplikasi lama dihapus');
+  assert.ok(tersimpan.has(namaShell), 'cache aplikasi versi baru');
+  assert.ok(!tersimpan.has(shellLama), 'cache aplikasi lama dihapus');
   assert.ok(tersimpan.has('hafalan-juz30-audio-v1'), 'audio selamat');
   assert.ok(tersimpan.has('hafalan-juz30-surah-v1'), 'berkas surah data/full/ selamat');
 

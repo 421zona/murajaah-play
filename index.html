@@ -359,6 +359,18 @@
             </button>
           </div>
 
+          <!-- Petunjuk letak pengaturan Warna Tajwid (hanya preset Dampingi) -->
+          <button
+            type="button"
+            id="petunjuk-tajwid"
+            class="petunjuk-tajwid"
+            aria-label="Buka pengaturan Warna Tajwid"
+            hidden
+          >
+            <span class="petunjuk-tajwid-teks">Warna Tajwid diatur di Pengaturan</span>
+            <span class="petunjuk-tajwid-panah" aria-hidden="true">→</span>
+          </button>
+
           <!-- Halaman mushaf yang terisi ayat demi ayat (mode Susun) -->
           <section id="halaman-mushaf" class="halaman" hidden>
             <div class="halaman-kertas">
@@ -816,7 +828,7 @@
               </div>
             </div>
 
-            <div class="setting-row">
+            <div class="setting-row" id="setting-tajwid" tabindex="-1">
               <span class="setting-label">Warna Tajwid</span>
               <div
                 class="size-segmented"

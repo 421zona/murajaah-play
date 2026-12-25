@@ -969,6 +969,7 @@ const dom = {
   tajwidButtons: document.querySelectorAll('.tajwid-btn'),
   tajwidLegendList: document.getElementById('tajwid-legend-list'),
   btnThemePanel: document.getElementById('btn-theme-panel'),
+  petunjukTajwid: document.getElementById('petunjuk-tajwid'),
   latarGrid: document.getElementById('latar-grid'),
   latarInfo: document.getElementById('latar-info'),
   toastLatar: document.getElementById('toast-latar'),
@@ -1213,6 +1214,7 @@ function applyPreferencesToDOM() {
   const mandiri = AppState.presetAnak === 'mandiri';
   dom.html.dataset.preset = AppState.presetAnak;
   dom.panduanPendamping.hidden = mandiri;
+  dom.petunjukTajwid.hidden = mandiri;
   dom.html.dataset.latihan = AppState.modeLengkap ? 'lengkap' : 'sederhana';
   dom.latihanButtons.forEach((btn) => {
     const active = (btn.dataset.lengkap === 'ya') === mandiri;
@@ -2959,6 +2961,8 @@ function handleExportProgress() {
 /* Sesi "Muraja'ah hari ini": uji ingatan ayat demi ayat (Lupa / Ingat). */
 let sesi = null;
 let ringkasanSesi = '';
+let sebelumPengaturan = 'rak';
+let sorotTajwidTimer = null;
 
 // Satu-satunya tempat yang menentukan isi kartu; selalu dihitung dari state.
 /** Surah untuk antrean murajaah: Juz 30 + surah lain yang punya progres. */
@@ -3149,6 +3153,18 @@ function jawabSesi(ingat) {
   sesi.posisi += 1;
   if (sesi.posisi >= sesi.antrean.length) selesaikanSesi();
   else tampilkanItemSesi();
+}
+
+function bukaPengaturanTajwid() {
+  if (AppState.activeView !== 'daftar') sebelumPengaturan = AppState.activeView;
+  setActiveView('daftar');
+  const baris = document.getElementById('setting-tajwid');
+  if (!baris) return;
+  baris.scrollIntoView({ block: 'center', behavior: 'instant' });
+  baris.focus({ preventScroll: true });
+  baris.classList.add('is-sorot');
+  clearTimeout(sorotTajwidTimer);
+  sorotTajwidTimer = setTimeout(() => baris.classList.remove('is-sorot'), 1600);
 }
 
 function setActiveView(viewName, { catatRiwayat = true } = {}) {
@@ -3579,7 +3595,6 @@ function bindEvents() {
   dom.btnMuteToggle?.addEventListener('click', toggleMute);
 
   // Navigasi tampilan. Mengetuk Pengaturan sekali lagi kembali ke tampilan sebelumnya.
-  let sebelumPengaturan = 'rak';
   dom.navLinks.forEach((link) => {
     link.addEventListener('click', () => {
       SFX.playTap();
@@ -3753,6 +3768,11 @@ function bindEvents() {
 
   // Tema terang / gelap
   dom.btnThemePanel.addEventListener('click', toggleTheme);
+
+  dom.petunjukTajwid?.addEventListener('click', () => {
+    SFX.playTap();
+    bukaPengaturanTajwid();
+  });
 
   // Toast latar baru terbuka
   dom.btnToastLatarPasang?.addEventListener('click', () => {
