@@ -4155,6 +4155,58 @@ html[data-latar='kertas'] .pita-latar {
 /* ==========================================================================
    Beranda: barisan Juz dan daftar surah per Juz
    ========================================================================== */
+.home-latihan-cepat {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.btn-home-latihan {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 10px 6px;
+  border: 1.5px solid var(--accent-border);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: clamp(0.95rem, 4.4vw, 1.0625rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.btn-home-latihan[hidden] {
+  display: none;
+}
+
+#btn-home-dengar {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+#btn-home-susun {
+  border-color: var(--sky-border);
+  background: var(--sky-soft);
+  color: var(--text-primary);
+}
+
+#btn-home-uji {
+  border-color: var(--sun-border);
+  background: var(--sun-soft);
+  color: var(--text-primary);
+}
+
+.btn-home-latihan:active {
+  transform: scale(0.97);
+}
+
 .home-juz {
   margin: 0 0 18px;
   padding: 14px;

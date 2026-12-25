@@ -1035,6 +1035,8 @@ const dom = {
   rakInfo: document.getElementById('rak-info'),
   rakBuku: document.getElementById('rak-buku'),
   homeJuzDaftar: document.getElementById('home-juz-daftar'),
+  btnHomeLatihan: document.querySelectorAll('.btn-home-latihan'),
+  btnHomeUji: document.getElementById('btn-home-uji'),
   homeJuzInfo: document.getElementById('home-juz-info'),
   juzInline: document.getElementById('juz-inline'),
   juzJudul: document.getElementById('juz-judul'),
@@ -1215,6 +1217,7 @@ function applyPreferencesToDOM() {
   dom.html.dataset.preset = AppState.presetAnak;
   dom.panduanPendamping.hidden = mandiri;
   dom.petunjukTajwid.hidden = mandiri;
+  dom.btnHomeUji.hidden = !mandiri;
   dom.html.dataset.latihan = AppState.modeLengkap ? 'lengkap' : 'sederhana';
   dom.latihanButtons.forEach((btn) => {
     const active = (btn.dataset.lengkap === 'ya') === mandiri;
@@ -3155,6 +3158,33 @@ function jawabSesi(ingat) {
   else tampilkanItemSesi();
 }
 
+/** Tombol Beranda: buka ayat yang terakhir dibuka pengguna (state ayatTerakhir) di mode pilihan. */
+async function bukaLatihanCepat(mode) {
+  const target = AppState.ayatTerakhir;
+  const id = typeof target?.surahId === 'string' && target.surahId ? target.surahId : 'an-nas';
+  const kunciTarget = `${id}:${target?.index ?? ''}`;
+  let surah = AppState.luar.get(id) || AppState.dataset?.byId?.get(id) || null;
+  if (!surah && cariSurahKatalog(id)?.file) {
+    try {
+      surah = await muatSurahJelajah(id);
+    } catch {
+      surah = null;
+    }
+  }
+  if (!surah) return;
+  // Pengguna membuka ayat lain saat berkas masih dimuat: jangan tarik kembali.
+  if (`${AppState.ayatTerakhir?.surahId}:${AppState.ayatTerakhir?.index ?? ''}` !== kunciTarget) return;
+  const index =
+    Number.isInteger(target?.index) && target.index >= 0 && target.index < surah.ayat.length
+      ? target.index
+      : 0;
+  AppState.mode = mode;
+  AppState.selectedChunkIndex = null;
+  AppState.isUjiRevealed = false;
+  selectSurah(surah.id, index);
+  setActiveView('latihan');
+}
+
 function bukaPengaturanTajwid() {
   if (AppState.activeView !== 'daftar') sebelumPengaturan = AppState.activeView;
   setActiveView('daftar');
@@ -3772,6 +3802,14 @@ function bindEvents() {
   dom.petunjukTajwid?.addEventListener('click', () => {
     SFX.playTap();
     bukaPengaturanTajwid();
+  });
+
+  // Tombol besar Beranda: Dengar / Susun / Uji membuka ayat yang terakhir dibuka pengguna.
+  dom.btnHomeLatihan.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      bukaLatihanCepat(btn.dataset.modeLatihan);
+    });
   });
 
   // Toast latar baru terbuka
