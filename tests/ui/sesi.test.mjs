@@ -893,6 +893,56 @@ test('Al-Kafirun dengan tajwid menyala: lam-alif diwarnai utuh, dengan atau tanp
   assert.deepEqual(galat, []);
 });
 
+test('Surah Aktif mengikuti kartu juz dan dikelompokkan per juz', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun', surahDiunduh: ['al-fatihah', 'al-mulk'] });
+  const potret = () =>
+    a.page.evaluate(() => ({
+      label: document.getElementById('dataset-source').textContent.trim(),
+      grup: [...document.querySelectorAll('#surah-select optgroup')].map((g) => ({
+        label: g.label,
+        opsi: [...g.querySelectorAll('option')].map((o) => o.value),
+      })),
+    }));
+
+  // Bawaan: Juz 30 lebih dulu, lalu Juz 1 & Juz 29 yang sudah diunduh.
+  let p = await potret();
+  assert.deepEqual(p.grup.map((g) => g.label), ['Juz 30', 'Juz 1', 'Juz 29']);
+  assert.deepEqual(p.grup[1].opsi, ['al-fatihah']);
+  assert.deepEqual(p.grup[2].opsi, ['al-mulk']);
+  assert.equal(p.grup[0].opsi.length, 37);
+  assert.equal(p.label, '39 Surah');
+
+  // Kartu Juz 1 diketuk: daftar mengikuti Juz 1, surah terunduh lain tetap ada.
+  await a.page.click('.juz-kartu[data-juz="1"]');
+  await a.page.waitForTimeout(200);
+  p = await potret();
+  assert.deepEqual(p.grup.map((g) => g.label), ['Juz 1', 'Juz 29', 'Juz 30']);
+  assert.equal(p.label, '39 Surah');
+  assert.equal(await a.page.textContent('#juz-judul'), 'Juz 1');
+
+  // Pengaturan menampilkan Surah Aktif; pilih surah juz lain dari situ.
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.waitForSelector('#surah-select:visible');
+  assert.equal(await a.page.inputValue('#surah-select'), 'an-nas');
+  await a.page.selectOption('#surah-select', 'al-mulk');
+  await a.page.waitForFunction(() => /Al-Mulk/.test(document.getElementById('halaman-info').textContent));
+  assert.equal(await a.page.inputValue('#surah-select'), 'al-mulk', 'surah juz lain terbuka dari Surah Aktif');
+  p = await potret();
+  assert.equal(p.grup[0].label, 'Juz 1', 'kelompok juz yang diikuti tetap lebih dulu');
+  assert.deepEqual(p.grup[0].opsi, ['al-fatihah'], 'surah terunduh lain tetap ada');
+  assert.equal(p.label, '39 Surah');
+
+  // Kembali ke Beranda, ketuk Juz 30: Juz 30 jadi kelompok pertama lagi.
+  await a.page.click('.btn-ke-rak');
+  await a.page.waitForSelector('#rak-mushaf:not([hidden])');
+  await a.page.waitForTimeout(450);
+  await a.page.click('.juz-kartu[data-juz="30"]');
+  await a.page.waitForTimeout(200);
+  p = await potret();
+  assert.deepEqual(p.grup.map((g) => g.label), ['Juz 30', 'Juz 1', 'Juz 29']);
+  assert.equal(p.label, '39 Surah');
+});
+
 test('label baru muat di layar 320px dan mengikuti status', async (t) => {
   const a = await buka(t, { 1: LAMA }, { mode: 'baca', modeLengkap: true, levelSelesai: ['al-falaq:1'] });
   await a.page.setViewportSize({ width: 320, height: 780 });
