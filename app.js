@@ -3022,11 +3022,16 @@ function akhiriSesi({ pulihkan = true } = {}) {
 function renderBarSesi() {
   if (sesi) {
     const item = sesi.antrean[sesi.posisi];
-    const pindah =
-      AppState.mode !== 'uji' ||
-      AppState.activeSurahId !== item.surahId ||
-      AppState.activeAyahIndex !== item.index;
     // Pengguna berpindah sendiri: sesi berakhir, jawaban yang sudah ada tetap tersimpan.
+    // Saat item gagal dimuat, "pindah" diukur dari posisi saat galat (bukan item antrean).
+    const pindah = sesi.galat
+      ? AppState.mode !== sesi.galatDi.mode ||
+        AppState.activeSurahId !== sesi.galatDi.surahId ||
+        AppState.activeAyahIndex !== sesi.galatDi.ayahIndex ||
+        AppState.activeView !== sesi.galatDi.view
+      : AppState.mode !== 'uji' ||
+        AppState.activeSurahId !== item.surahId ||
+        AppState.activeAyahIndex !== item.index;
     if (pindah) {
       akhiriSesi({ pulihkan: false });
       queueMicrotask(renderAll);
@@ -3035,6 +3040,17 @@ function renderBarSesi() {
   dom.barSesi.hidden = !sesi;
   document.body.classList.toggle('sedang-murajaah', Boolean(sesi));
   if (!sesi) return;
+  if (sesi.galat) {
+    // Berkas surah gagal dimuat: tidak ada yang bisa dijawab, ayat tidak dihitung selesai.
+    dom.barSesiInfo.textContent =
+      'Ayat belum bisa dimuat. Sambungkan internet, lalu coba lagi.';
+    dom.btnSesiLihat.textContent = 'Coba lagi';
+    dom.btnSesiLihat.hidden = false;
+    dom.btnSesiLupa.hidden = true;
+    dom.btnSesiIngat.hidden = true;
+    return;
+  }
+  dom.btnSesiLihat.textContent = 'Lihat ayat';
   dom.barSesiInfo.textContent = `Muraja'ah ${sesi.posisi + 1} dari ${sesi.antrean.length}`;
   dom.btnSesiLihat.hidden = AppState.isUjiRevealed;
   dom.btnSesiLupa.hidden = !AppState.isUjiRevealed;
@@ -3049,12 +3065,21 @@ async function tampilkanItemSesi() {
     try {
       await muatSurahJelajah(item.surahId);
     } catch {
-      // Berkas tidak tersedia (mis. luring dan belum pernah dibuka): lewati ayat ini.
-      sesi.posisi += 1;
-      if (sesi.posisi >= sesi.antrean.length) selesaikanSesi();
-      else await tampilkanItemSesi();
+      // Berkas tidak tersedia (mis. luring dan belum pernah dibuka): tampilkan
+      // pesan, jangan hitung ayat ini sebagai selesai.
+      if (!sesi || sesi.antrean[sesi.posisi] !== item) return;
+      sesi.galat = true;
+      sesi.galatDi = {
+        mode: AppState.mode,
+        surahId: AppState.activeSurahId,
+        ayahIndex: AppState.activeAyahIndex,
+        view: AppState.activeView,
+      };
+      AppState.isUjiRevealed = false;
+      renderAll();
       return;
     }
+    if (!sesi || sesi.antrean[sesi.posisi] !== item) return;
   }
   AppState.activeSurahId = item.surahId;
   AppState.activeAyahIndex = item.index;
@@ -3080,6 +3105,7 @@ function mulaiSesi() {
     ingat: 0,
     semula: { mode, activeSurahId, activeAyahIndex, ayatTerakhir },
     surahTuntas: null,
+    galat: false,
   };
   tampilkanItemSesi();
 }
@@ -3100,7 +3126,7 @@ function selesaikanSesi() {
 }
 
 function jawabSesi(ingat) {
-  if (!sesi) return;
+  if (!sesi || sesi.galat) return;
   const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
   const tuntasSebelumnya = isSurahCompleted(surah);
@@ -3789,6 +3815,11 @@ function bindEvents() {
   dom.btnMulaiMurajaah.addEventListener('click', mulaiSesi);
   dom.btnSesiLihat.addEventListener('click', () => {
     SFX.playTap();
+    if (sesi?.galat) {
+      sesi.galat = false;
+      tampilkanItemSesi();
+      return;
+    }
     AppState.isUjiRevealed = true;
     renderChunksAndHint(getCurrentAyah());
   });

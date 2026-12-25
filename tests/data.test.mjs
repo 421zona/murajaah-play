@@ -228,9 +228,69 @@ test('audio tidak ikut precache dan memakai cache audio terpisah', async () => {
   const { ROOT } = await import('../scripts/verify-data.mjs');
   const sw = await readFile(path.join(ROOT, 'sw.js'), 'utf8');
   assert.ok(sw.includes("const AUDIO_CACHE = 'hafalan-juz30-audio-v1'"), 'cache audio terpisah');
-  assert.ok(sw.includes('allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE])'), 'audio tidak ikut terhapus');
+  assert.ok(sw.includes('allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE, FULL_CACHE])'), 'audio & berkas surah tidak ikut terhapus');
   assert.ok(!sw.includes("'./audio/qari/"), 'audio tidak boleh masuk PRECACHE_ASSETS');
   assert.ok(sw.includes('layaniAudio'), 'audio harus dilayani service worker');
+});
+
+test('kenaikan versi CACHE_NAME: cache audio & berkas surah data/full tetap selamat', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const path = await import('node:path');
+  const vm = await import('node:vm');
+  const { ROOT } = await import('../scripts/verify-data.mjs');
+  const sw = await readFile(path.join(ROOT, 'sw.js'), 'utf8');
+  assert.ok(sw.includes("const FULL_CACHE = 'hafalan-juz30-surah-v1'"), 'cache surah terpisah');
+  assert.ok(sw.includes('allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE, FULL_CACHE])'), 'cache surah tidak ikut terhapus');
+  assert.ok(!sw.includes("'./data/full/"), 'data/full tidak boleh masuk PRECACHE_ASSETS');
+  assert.ok(sw.includes('layaniSurahPenuh'), 'data/full dilayani service worker');
+
+  // Jalankan handler activate & fetch asli dari sw.js dengan cache tiruan.
+  const listener = {};
+  const tersimpan = new Set([
+    'hafalan-juz30-cache-v60',
+    'hafalan-juz30-cache-v61',
+    'hafalan-juz30-audio-v1',
+    'hafalan-juz30-surah-v1',
+  ]);
+  const dibuka = [];
+  const konteks = {
+    self: {
+      addEventListener: (nama, fn) => { listener[nama] = fn; },
+      skipWaiting: () => {},
+      clients: { claim: () => Promise.resolve() },
+      location: { origin: 'http://localhost' },
+    },
+    caches: {
+      keys: async () => [...tersimpan],
+      delete: async (k) => tersimpan.delete(k),
+      open: async (nama) => {
+        dibuka.push(nama);
+        return { match: async () => undefined, put: async () => undefined };
+      },
+    },
+    fetch: async () => { throw new Error('luring'); },
+    URL, Request, Response, console,
+  };
+  vm.createContext(konteks);
+  vm.runInContext(sw, konteks);
+
+  let tugas;
+  listener.activate({ waitUntil: (p) => { tugas = p; } });
+  await tugas;
+  assert.ok(tersimpan.has('hafalan-juz30-cache-v61'), 'cache aplikasi versi baru');
+  assert.ok(!tersimpan.has('hafalan-juz30-cache-v60'), 'cache aplikasi lama dihapus');
+  assert.ok(tersimpan.has('hafalan-juz30-audio-v1'), 'audio selamat');
+  assert.ok(tersimpan.has('hafalan-juz30-surah-v1'), 'berkas surah data/full/ selamat');
+
+  dibuka.length = 0;
+  let jawaban;
+  listener.fetch({
+    request: new Request('http://localhost/data/full/surah-001.json'),
+    respondWith: (p) => { jawaban = p; },
+  });
+  const res = await jawaban;
+  assert.deepEqual(dibuka, ['hafalan-juz30-surah-v1'], 'data/full memakai cache surah sendiri');
+  assert.equal(res.status, 503, 'luring & belum diunduh → 503, bukan crash');
 });
 
 test('font Arab lokal (LPMQ + Noto Naskh) tersedia dan dipakai CSS', async () => {

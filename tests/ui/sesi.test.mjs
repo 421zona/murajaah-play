@@ -918,7 +918,7 @@ test('kartu Ulang hafalan mencakup surah luar Juz 30 (Al-Fatihah)', async (t) =>
   assert.ok(s.surahDiunduh.includes('al-fatihah'));
 });
 
-test('sesi murajaah aman bila berkas surah luar tidak tersedia (luring)', async (t) => {
+test('sesi murajaah: berkas surah gagal dimuat (luring) memberi pesan dan tidak dihitung selesai', async (t) => {
   const a = await buka(t, {}, {
     mode: 'baca',
     progress: { 'al-fatihah': { 1: ULANG } },
@@ -927,11 +927,36 @@ test('sesi murajaah aman bila berkas surah luar tidak tersedia (luring)', async 
   await a.page.route('**/data/full/surah-001.json', (route) => route.abort());
   await a.mulai();
   await a.page.waitForFunction(() =>
-    /^Selesai! 0 dari 1 ayat diingat\./.test(
-      document.getElementById('kartu-murajaah-jumlah').textContent
-    )
+    document.getElementById('bar-sesi-info').textContent.startsWith('Ayat belum bisa dimuat')
   );
-  assert.equal(await a.page.evaluate(() => document.body.dataset.view), 'rak');
+  const pesan = await a.page.textContent('#bar-sesi-info');
+  assert.equal(pesan, 'Ayat belum bisa dimuat. Sambungkan internet, lalu coba lagi.');
+  assert.equal(await a.page.isVisible('#btn-sesi-lihat'), true);
+  assert.equal(await a.page.textContent('#btn-sesi-lihat'), 'Coba lagi');
+  assert.equal(await a.page.isVisible('#btn-sesi-lupa'), false, 'Lupa disembunyikan');
+  assert.equal(await a.page.isVisible('#btn-sesi-ingat'), false, 'Ingat disembunyikan');
+  const teksKartu = await a.page.textContent('#kartu-murajaah-jumlah');
+  assert.ok(!teksKartu.includes('Selesai'), 'sesi tidak dianggap selesai');
+  const s = await a.simpanan();
+  assert.equal(s.progress['al-fatihah']['1'].status, 'ulang', 'ayat tidak dihitung selesai');
+
+  // Coba lagi saat masih gagal: pesan tetap, tetap tidak dihitung.
+  await a.page.click('#btn-sesi-lihat');
+  await a.page.waitForTimeout(300);
+  assert.match(await a.page.textContent('#bar-sesi-info'), /^Ayat belum bisa dimuat/);
+  assert.equal((await a.simpanan()).progress['al-fatihah']['1'].status, 'ulang');
+
+  // Sambungkan internet lalu Coba lagi: ayat tampil dan bisa dijawab.
+  await a.page.unroute('**/data/full/surah-001.json');
+  await a.page.click('#btn-sesi-lihat');
+  await a.page.waitForFunction(
+    () => document.getElementById('bar-sesi-info').textContent === "Muraja'ah 1 dari 1"
+  );
+  assert.match(await a.page.textContent('#surah-title'), /Al-Fatihah/);
+  assert.equal(await a.page.textContent('#btn-sesi-lihat'), 'Lihat ayat');
+  await a.jawab('ingat');
+  assert.match(await a.kartu(), /^Selesai! 1 dari 1 ayat diingat\./);
+  assert.equal((await a.simpanan()).progress['al-fatihah']['1'].status, 'hafal');
 });
 
 test('Surah Aktif mengikuti kartu juz dan dikelompokkan per juz', async (t) => {
@@ -1251,6 +1276,44 @@ test('service worker menyimpan audio dan melayani permintaan Range (iOS, offline
   assert.deepEqual(hasil.sisa, { status: 206, rentang: `bytes 100-${total - 1}/${total}`, panjang: total - 100 });
   assert.deepEqual(hasil.akhir, { status: 206, rentang: `bytes ${total - 50}-${total - 1}/${total}`, panjang: 50 });
   assert.equal(hasil.lewat.status, 416);
+});
+
+test('service worker: berkas surah data/full di cache tetap, selamat saat versi naik dan saat offline', async (t) => {
+  const context = await browser.newContext();
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(`${url}manifest.json`);
+  const online = await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }));
+    }
+    const shell = await caches.open('hafalan-juz30-cache-v61');
+    const full = await caches.open('hafalan-juz30-surah-v1');
+    const r = await fetch('/data/full/surah-001.json');
+    const isi = await r.json();
+    const shellPunya = (await shell.keys()).filter((req) => req.url.includes('/data/full/')).length;
+    const fullPunya = (await full.keys()).filter((req) => req.url.includes('/data/full/surah-001.json')).length;
+    // Simulasi CACHE_NAME naik: cache shell lama dihapus oleh activate; cache surah harus tetap.
+    await caches.delete('hafalan-juz30-cache-v61');
+    return { status: r.status, nama: isi.surah[0].nama, shellPunya, fullPunya, sisa: await caches.keys() };
+  });
+  assert.equal(online.status, 200);
+  assert.equal(online.nama, 'Al-Fatihah');
+  assert.equal(online.shellPunya, 0, 'data/full tidak masuk cache shell');
+  assert.equal(online.fullPunya, 1, 'data/full masuk cache surah sendiri');
+  assert.ok(online.sisa.includes('hafalan-juz30-surah-v1'), 'cache surah selamat');
+
+  await context.setOffline(true);
+  const offline = await page.evaluate(async () => {
+    const ada = await fetch('/data/full/surah-001.json');
+    const belum = await fetch('/data/full/surah-077.json');
+    return { ada: ada.status, nama: (await ada.json()).surah[0].nama, belum: belum.status };
+  });
+  assert.equal(offline.ada, 200, 'berkas yang pernah diunduh tetap tersedia saat offline');
+  assert.equal(offline.nama, 'Al-Fatihah');
+  assert.equal(offline.belum, 503, 'berkas yang belum diunduh menjawab 503');
 });
 
 const DAMPINGI = {

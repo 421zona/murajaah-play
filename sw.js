@@ -4,8 +4,12 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v60';
+const CACHE_NAME = 'hafalan-juz30-cache-v61';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
+// Berkas surah lengkap (data/full/) punya cache sendiri: tidak ikut terhapus
+// saat CACHE_NAME naik, sama seperti audio. Versi di nama cache hanya naik bila
+// format berkas surah berubah.
+const FULL_CACHE = 'hafalan-juz30-surah-v1';
 const AUDIO_QARI_URL = 'https://everyayah.com/data/Alafasy_128kbps/';
 
 const PRECACHE_ASSETS = [
@@ -45,7 +49,8 @@ const PRECACHE_ASSETS = [
 
 // Audio qari tidak ikut precache: Juz 30 diunduh sebagai satu paket (±51 MB)
 // dan surah 1–77 diunduh per surah. Berkas disimpan di AUDIO_CACHE yang tidak
-// ikut dihapus saat versi aplikasi naik.
+// ikut dihapus saat versi aplikasi naik. Berkas data/full/ juga tidak ikut
+// precache dan disimpan di FULL_CACHE dengan alasan yang sama.
 
 function isInternalDevPath(pathname) {
   return (
@@ -53,6 +58,10 @@ function isInternalDevPath(pathname) {
     pathname.startsWith('/__') ||
     pathname.includes('/node_modules/')
   );
+}
+
+function isFullSurahPath(pathname) {
+  return pathname.endsWith('.json') && pathname.includes('/data/full/');
 }
 
 function isAppCodePath(pathname) {
@@ -122,6 +131,36 @@ async function layaniAudio(request) {
   });
 }
 
+/**
+ * Berkas surah data/full/: cache-first di FULL_CACHE terpisah agar unduhan
+ * pengguna selamat saat CACHE_NAME naik. Saat luring dan belum pernah diunduh,
+ * jawab 503 supaya pemanggil bisa menampilkan pesan ramah.
+ */
+async function layaniSurahPenuh(request) {
+  const cache = await caches.open(FULL_CACHE);
+  const cached = await cache.match(request.url);
+  if (cached && isCacheableResponse(new URL(request.url).pathname, cached)) {
+    return cached;
+  }
+  try {
+    const response = await fetch(request);
+    if (
+      response &&
+      response.type === 'basic' &&
+      isCacheableResponse(new URL(request.url).pathname, response)
+    ) {
+      await cache.put(request.url, response.clone());
+    }
+    return response;
+  } catch {
+    return new Response('Konten tidak tersedia saat offline.', {
+      status: 503,
+      statusText: 'Offline',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+}
+
 // 1. Install: simpan seluruh aset inti ke cache. Gagal satu aset = instalasi
 // gagal, supaya aplikasi tidak pernah mengaku "siap offline" dengan shell bolong.
 async function precacheShell() {
@@ -148,7 +187,7 @@ self.addEventListener('install', (event) => {
 
 // 2. Activate: bersihkan semua cache versi lama agar tidak terjadi bentrok versi
 self.addEventListener('activate', (event) => {
-  const allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE]);
+  const allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE, FULL_CACHE]);
   event.waitUntil(
     caches
       .keys()
@@ -179,6 +218,12 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.endsWith('.mp3')) {
     event.respondWith(layaniAudio(request));
+    return;
+  }
+
+  // Berkas surah data/full/: cache tersendiri, tidak ikut terhapus saat versi naik
+  if (isFullSurahPath(url.pathname)) {
+    event.respondWith(layaniSurahPenuh(request));
     return;
   }
 
