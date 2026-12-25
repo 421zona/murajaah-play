@@ -59,7 +59,12 @@ async function buka(t, anNas, state = {}) {
     await context.close();
     assert.deepEqual(galat, []);
   });
-  await page.addInitScript(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [
+  await page.addInitScript(([k, s]) => {
+    // Semai sekali per tab; muat ulang harus membaca state yang disimpan aplikasi.
+    if (sessionStorage.getItem('__seeded__')) return;
+    sessionStorage.setItem('__seeded__', '1');
+    localStorage.setItem(k, JSON.stringify(s));
+  }, [
     KEY,
     {
       activeSurahId: 'an-nas',
@@ -298,6 +303,7 @@ test('"Mulai ulang susunan" tidak menghapus hitungan kesalahan hari ini', async 
   await a.page.click('#btn-restart-level');
   await a.page.waitForTimeout(450);
   assert.equal(await a.page.textContent('#lives-text'), '3/3', 'nyawa pulih, tetapi…');
+  assert.equal('an-nas:1' in (await a.simpanan()).susunTertunda, false, 'susunan tertunda dibuang');
 
   await susunAyat(a.page, 'an-nas', 0);
   await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
@@ -476,6 +482,110 @@ test('kata salah diredupkan dan terkunci sampai kata benar terpasang, tombol lai
   assert.equal(setelahBenar.salah.length, 0, 'kata aktif lagi setelah kata benar terpasang');
   assert.ok(setelahBenar.posisi.length > 0);
   assert.equal(await a.page.locator('.placed-word').count(), 1);
+});
+
+test('nyawa dan susunan tersimpan saat pindah ayat lalu kembali', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  await susunAyat(a.page, 'an-nas', 0, { dari: 0, sampai: 1 });
+  assert.equal(await a.page.textContent('#lives-text'), '2/3');
+  assert.equal(await a.page.locator('.placed-word').count(), 1);
+  assert.deepEqual((await a.simpanan()).susunTertunda['an-nas:1'], {
+    placedCount: 1,
+    lives: 2,
+    kesalahan: 1,
+    wrongArab: null,
+  });
+
+  await a.page.waitForTimeout(450);
+  await a.page.click('#btn-next-ayah');
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#ayah-position'), 'Ayat 2/6');
+  assert.equal(await a.page.textContent('#lives-text'), '3/3', 'ayat baru mulai segar');
+  assert.equal(await a.page.locator('.placed-word').count(), 0);
+
+  await a.page.waitForTimeout(450);
+  await a.page.click('#btn-prev-ayah');
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#ayah-position'), 'Ayat 1/6');
+  assert.equal(await a.page.textContent('#lives-text'), '2/3', 'nyawa tersimpan');
+  assert.equal(await a.page.locator('.placed-word').count(), 1, 'kata terpasang tetap ada');
+  assert.match(await a.page.textContent('#game-feedback-text'), /Lanjutkan susunan/);
+
+  // Lanjutkan tanpa salah lagi: kesalahan hari ini tetap berlaku.
+  await susunAyat(a.page, 'an-nas', 0, { dari: 1 });
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+  assert.equal(
+    (await a.page.textContent('#game-feedback-text')).trim(),
+    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.'
+  );
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'ulang');
+  assert.equal('an-nas:1' in s.susunTertunda, false, 'simpanan dibuang setelah ayat selesai');
+});
+
+test('nyawa dan susunan tetap ada setelah pindah mode, ke Beranda, dan muat ulang', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  await susunAyat(a.page, 'an-nas', 0, { dari: 0, sampai: 1 });
+
+  // Pindah mode: Baca lalu kembali ke Susun.
+  await a.page.waitForTimeout(450);
+  await a.page.click('.mode-btn[data-mode="baca"]');
+  await a.page.waitForTimeout(450);
+  await a.page.click('.mode-btn[data-mode="susun"]');
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#lives-text'), '2/3');
+  assert.equal(await a.page.locator('.placed-word').count(), 1);
+
+  // Ke Beranda lalu lanjut lagi.
+  await a.page.click('.btn-ke-rak');
+  await a.page.waitForSelector('#rak-mushaf:not([hidden])');
+  await a.page.waitForTimeout(450);
+  await a.lanjut();
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#ayah-position'), 'Ayat 1/6');
+  assert.equal(await a.page.textContent('#lives-text'), '2/3');
+  assert.equal(await a.page.locator('.placed-word').count(), 1);
+
+  // Muat ulang halaman: state dipulihkan dari localStorage.
+  await a.page.reload();
+  await a.page.waitForSelector('#workspace:not([hidden])');
+  await a.page.click('.juz-kartu[data-juz="30"]');
+  await a.page.waitForSelector('#juz-inline:not([hidden])');
+  await a.lanjut();
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#ayah-position'), 'Ayat 1/6');
+  assert.equal(await a.page.textContent('#lives-text'), '2/3', 'nyawa bertahan setelah reload');
+  assert.equal(await a.page.locator('.placed-word').count(), 1);
+});
+
+test('nyawa 0 bertahan sampai ditekan ulang; menekan ulang mengembalikan 3', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  for (let ke = 1; ke <= 3; ke++) {
+    await ketukSalah(a.page, 'an-nas', 0, 0);
+    assert.equal(await a.page.textContent('#lives-text'), `${3 - ke}/3`);
+  }
+  assert.equal(await a.page.locator('#btn-game-retry').textContent(), 'Coba Lagi');
+
+  await a.page.waitForTimeout(450);
+  await a.page.click('#btn-next-ayah');
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#lives-text'), '3/3', 'ayat lain mulai segar');
+  await a.page.waitForTimeout(450);
+  await a.page.click('#btn-prev-ayah');
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#lives-text'), '0/3', 'nyawa belum kembali sendiri');
+  assert.equal(await a.page.locator('#btn-game-retry').textContent(), 'Coba Lagi');
+
+  await a.page.click('#btn-game-retry');
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#lives-text'), '3/3', 'ditekan ulang -> 3');
+  assert.equal(await a.page.locator('.placed-word').count(), 0);
+  assert.equal('an-nas:1' in (await a.simpanan()).susunTertunda, false);
 });
 
 test('ukuran huruf Arab berlaku untuk halaman mushaf dan kartu kata', async (t) => {

@@ -136,3 +136,47 @@ test('salahHariIni: cadangan lama tetap terbaca, nilai baru disaring, simpan-mua
     delete globalThis.window;
   }
 });
+
+test('susunTertunda: cadangan lama terbaca, nilai disaring, simpan-muat bolak-balik', () => {
+  const lama = parseImportedProgress('{"progres":{"an-nas":{"1":{"status":"hafal"}}}}');
+  assert.deepEqual(lama.susunTertunda, {}, 'cadangan lama tanpa susunTertunda tetap terbaca');
+
+  const kotor = parseImportedProgress(
+    JSON.stringify({
+      skor: 5,
+      susunTertunda: {
+        'an-nas:1': { placedCount: 1, lives: 2, kesalahan: 1, wrongArab: 'قُلْ' },
+        'an-nas:2': { placedCount: 0, lives: 3, kesalahan: 0, wrongArab: null },
+        'an-nas:3': { placedCount: -1, lives: 2, kesalahan: 0 },
+        'an-nas:4': { placedCount: 0, lives: 9, kesalahan: 0 },
+        'bukan kunci': { placedCount: 1, lives: 2, kesalahan: 0 },
+        'an-nas:5': { placedCount: 2, lives: 0, kesalahan: 3, wrongArab: '' },
+      },
+    })
+  );
+  assert.deepEqual(kotor.susunTertunda, {
+    'an-nas:1': { placedCount: 1, lives: 2, kesalahan: 1, wrongArab: 'قُلْ' },
+    'an-nas:5': { placedCount: 2, lives: 0, kesalahan: 3, wrongArab: null },
+  });
+
+  const simpanan = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => simpanan.get(k) ?? null,
+      setItem: (k, v) => simpanan.set(k, v),
+    },
+  };
+  try {
+    const s = loadProgressState();
+    s.susunTertunda = { 'an-nas:1': { placedCount: 1, lives: 2, kesalahan: 1, wrongArab: null } };
+    saveProgressState(s);
+    assert.deepEqual(loadProgressState().susunTertunda, {
+      'an-nas:1': { placedCount: 1, lives: 2, kesalahan: 1, wrongArab: null },
+    });
+    simpanan.clear();
+    simpanan.set(STORAGE_KEY, JSON.stringify({ levelSelesai: ['an-nas:1'] }));
+    assert.deepEqual(loadProgressState().susunTertunda, {}, 'state lama tanpa field tetap aman');
+  } finally {
+    delete globalThis.window;
+  }
+});

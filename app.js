@@ -354,6 +354,8 @@ const AppState = {
   levelSelesai: persisted.levelSelesai,
   // Kesalahan Susun hari ini per ayat; tidak hilang saat susunan diulang.
   salahHariIni: persisted.salahHariIni ? { ...persisted.salahHariIni } : {},
+  // Susun yang belum selesai (nyawa & kata terpasang) per ayat.
+  susunTertunda: persisted.susunTertunda ? { ...persisted.susunTertunda } : {},
   progress: persisted.progress,
   surahDiunduh: Array.isArray(persisted.surahDiunduh) ? [...persisted.surahDiunduh] : [],
   terakhirEkspor: persisted.terakhirEkspor,
@@ -629,17 +631,98 @@ function buildOptionsForAyah(surah, ayah) {
   return shuffleArray([...realOptions, ...distractors]);
 }
 
-function prepareSusunForCurrentAyah() {
+/**
+ * Menyimpan nyawa + susunan yang belum selesai untuk ayat aktif.
+ * Entri dihapus bila ayat sudah selesai atau belum ada yang berubah.
+ */
+function simpanSusunTertunda() {
   const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
   if (!surah || !ayah) return;
+  const kunci = makeLevelKey(surah.id, ayah.nomor);
+  const g = AppState.game;
+  const total = ayah.potongan.length;
+  const kosong =
+    g.placedCount === 0 && g.lives === MAX_LIVES && g.kesalahan === 0 && !g.wrongOptionId;
+  const peta = { ...AppState.susunTertunda };
+  if (g.status === 'won' || kosong || g.placedCount >= total) {
+    delete peta[kunci];
+  } else {
+    const salah = g.wrongOptionId ? g.options.find((o) => o.id === g.wrongOptionId) : null;
+    peta[kunci] = {
+      placedCount: g.placedCount,
+      lives: g.lives,
+      kesalahan: g.kesalahan,
+      wrongArab: salah ? salah.arab : null,
+    };
+  }
+  AppState.susunTertunda = peta;
+}
+
+/**
+ * Menyiapkan papan Susun untuk ayat aktif.
+ * @param {{ segar?: boolean }} opsi segar=true memulai ulang (buang simpanan).
+ */
+function prepareSusunForCurrentAyah({ segar = false } = {}) {
+  const surah = getCurrentSurah();
+  const ayah = getCurrentAyah();
+  if (!surah || !ayah) return;
+
+  const kunci = makeLevelKey(surah.id, ayah.nomor);
+  const total = ayah.potongan.length;
+  const options = buildOptionsForAyah(surah, ayah);
+
+  if (segar) {
+    const peta = { ...AppState.susunTertunda };
+    delete peta[kunci];
+    AppState.susunTertunda = peta;
+  }
+
+  const tersimpan = !segar ? AppState.susunTertunda[kunci] : null;
+  const sah =
+    tersimpan &&
+    Number.isInteger(tersimpan.placedCount) &&
+    tersimpan.placedCount >= 0 &&
+    tersimpan.placedCount < total &&
+    Number.isInteger(tersimpan.lives) &&
+    tersimpan.lives >= 0 &&
+    tersimpan.lives <= MAX_LIVES;
+
+  if (sah) {
+    // Kata yang sudah terpasang = potongan awal (id chunk-0..N), sembunyikan lagi.
+    for (let i = 0; i < tersimpan.placedCount; i++) {
+      const opt = options.find((o) => o.id === `chunk-${i}`);
+      if (opt) opt.used = true;
+    }
+    let wrongOptionId = null;
+    if (tersimpan.wrongArab && tersimpan.lives > 0) {
+      const opt = options.find((o) => !o.used && o.arab === tersimpan.wrongArab);
+      if (opt) wrongOptionId = opt.id;
+    }
+    const gagal = tersimpan.lives <= 0;
+    AppState.game = {
+      placedCount: tersimpan.placedCount,
+      lives: tersimpan.lives,
+      kesalahan: Number.isInteger(tersimpan.kesalahan) ? tersimpan.kesalahan : 0,
+      status: gagal ? 'failed' : 'playing',
+      options,
+      feedbackText: gagal
+        ? 'Tidak apa-apa! Baca ayatnya dulu, lalu coba lagi.'
+        : tersimpan.placedCount > 0
+        ? 'Lanjutkan susunan. Ketuk kata berikutnya.'
+        : 'Ketuk kata pertama.',
+      feedbackType: gagal ? 'wrong' : 'neutral',
+      wrongOptionId,
+    };
+    return;
+  }
 
   AppState.game = {
     placedCount: 0,
     lives: MAX_LIVES,
     kesalahan: 0,
     status: 'playing',
-    options: buildOptionsForAyah(surah, ayah),
+    options,
     feedbackText: 'Ketuk kata pertama.',
     feedbackType: 'neutral',
     wrongOptionId: null,
@@ -688,6 +771,8 @@ function handleGameOptionTap(optionId) {
         statusLama: getAyahProgress(surah.id, ayah.nomor).status,
       });
       AppState.game.feedbackText = hasil.pesan;
+      // Ayat selesai: nyawa & susunan tersimpan untuk ayat ini dibuang (mulai 3 lagi).
+      simpanSusunTertunda();
 
       markLevelCompleted(surah.id, ayah.nomor);
       setAyahProgress(surah.id, ayah.nomor, { status: hasil.status });
@@ -702,6 +787,7 @@ function handleGameOptionTap(optionId) {
     } else {
       AppState.game.feedbackType = 'correct';
       AppState.game.feedbackText = `Tepat! +${POINTS_PER_WORD} poin. Ketuk kata berikutnya.`;
+      simpanSusunTertunda();
       persistState();
       SFX.playCorrect();
     }
@@ -713,7 +799,6 @@ function handleGameOptionTap(optionId) {
       AppState.salahHariIni,
       makeLevelKey(surah.id, ayah.nomor)
     );
-    persistState();
     AppState.game.lives = Math.max(0, AppState.game.lives - 1);
     AppState.game.wrongOptionId = option.id;
     AppState.game.feedbackType = 'wrong';
@@ -730,6 +815,8 @@ function handleGameOptionTap(optionId) {
     } else {
       AppState.game.feedbackText = `Belum tepat. Coba kata yang lain, ya!`;
     }
+    simpanSusunTertunda();
+    persistState();
   }
 
   const asal = dom.assemblyLine.getBoundingClientRect();
@@ -3297,7 +3384,7 @@ function bindEvents() {
     closeCelebrationModal();
     AppState.activeAyahIndex = 0;
     AppState.mode = 'susun';
-    prepareSusunForCurrentAyah();
+    prepareSusunForCurrentAyah({ segar: true });
     persistState();
     renderAll();
     setActiveView('latihan');
@@ -3395,13 +3482,15 @@ function bindEvents() {
   // Kontrol gameplay Susun Ayat
   dom.btnRestartLevel.addEventListener('click', () => {
     SFX.playTap();
-    prepareSusunForCurrentAyah();
+    prepareSusunForCurrentAyah({ segar: true });
+    persistState();
     renderAyahCard();
   });
 
   dom.btnGameRetry.addEventListener('click', () => {
     SFX.playTap();
-    prepareSusunForCurrentAyah();
+    prepareSusunForCurrentAyah({ segar: true });
+    persistState();
     renderAyahCard();
   });
 
@@ -3555,11 +3644,15 @@ function bindEvents() {
       AppState.levelSelesai = AppState.levelSelesai.filter(
         (key) => !key.startsWith(prefix)
       );
+      // Susunan tertunda surah ini ikut dibuang bersama progresnya.
+      AppState.susunTertunda = Object.fromEntries(
+        Object.entries(AppState.susunTertunda).filter(([key]) => !key.startsWith(prefix))
+      );
       if (AppState.levelSelesai.length === 0) {
         AppState.skor = 0;
       }
       if (AppState.mode === 'susun') {
-        prepareSusunForCurrentAyah();
+        prepareSusunForCurrentAyah({ segar: true });
       }
       persistState();
     }
