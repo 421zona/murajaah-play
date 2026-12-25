@@ -94,3 +94,45 @@ test('pengenalan awal: default belum selesai dan hanya nilai boolean yang disimp
     delete globalThis.window;
   }
 });
+
+test('salahHariIni: cadangan lama tetap terbaca, nilai baru disaring, simpan-muat bolak-balik', () => {
+  const lama = parseImportedProgress('{"progres":{"an-nas":{"1":{"status":"hafal"}}}}');
+  assert.deepEqual(lama.salahHariIni, {}, 'cadangan lama tanpa salahHariIni tetap terbaca');
+
+  const kotor = parseImportedProgress(
+    JSON.stringify({
+      skor: 10,
+      salahHariIni: {
+        'an-nas:1': { tanggal: '2026-12-25', jumlah: 2 },
+        'an-nas:2': { tanggal: '25-12-2026', jumlah: 1 },
+        'an-nas:3': { tanggal: '2026-12-25', jumlah: 0 },
+        'an-nas:4': { tanggal: '2026-12-25', jumlah: 'banyak' },
+        'bukan kunci': { tanggal: '2026-12-25', jumlah: 1 },
+        '__proto__': { tanggal: '2026-12-25', jumlah: 1 },
+      },
+    })
+  );
+  assert.deepEqual(kotor.salahHariIni, { 'an-nas:1': { tanggal: '2026-12-25', jumlah: 2 } });
+  assert.equal({}.tanggal, undefined);
+
+  const simpanan = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => simpanan.get(k) ?? null,
+      setItem: (k, v) => simpanan.set(k, v),
+    },
+  };
+  try {
+    const s = loadProgressState();
+    s.salahHariIni = { 'an-nas:1': { tanggal: '2026-12-25', jumlah: 2 } };
+    saveProgressState(s);
+    assert.deepEqual(loadProgressState().salahHariIni, {
+      'an-nas:1': { tanggal: '2026-12-25', jumlah: 2 },
+    });
+    simpanan.clear();
+    simpanan.set(STORAGE_KEY, JSON.stringify({ levelSelesai: ['an-nas:1'] }));
+    assert.deepEqual(loadProgressState().salahHariIni, {}, 'state lama tanpa field tetap aman');
+  } finally {
+    delete globalThis.window;
+  }
+});

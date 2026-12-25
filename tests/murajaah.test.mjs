@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { antreanHariIni, bintangCapaian, hariTerlambat, jadwalkan, mingguan, statusSetelahSusun } from '../murajaah.js';
+import {
+  antreanHariIni,
+  bintangCapaian,
+  catatSalahSusun,
+  hapusSalahSusun,
+  hariTerlambat,
+  jadwalkan,
+  mingguan,
+  salahSusunHariIni,
+  statusSetelahSusun,
+} from '../murajaah.js';
 import { parseImportedProgress } from '../storage.js';
 
 test('jadwal naik 1-3-7 hari bila diingat, kembali ke awal bila lupa', () => {
@@ -94,4 +104,59 @@ test('status setelah Susun: ayat yang sudah hafal tidak turun walau ada kesalaha
   }
   assert.equal(statusSetelahSusun().status, 'hafal', 'tanpa argumen dianggap bebas kesalahan');
   assert.equal(statusSetelahSusun({ kesalahan: -3 }).status, 'hafal');
+});
+
+test('catatSalahSusun: menambah di hari yang sama, nol lagi di hari berikutnya', () => {
+  let map = {};
+  map = catatSalahSusun(map, 'an-nas:1', '2026-12-25');
+  map = catatSalahSusun(map, 'an-nas:1', '2026-12-25');
+  map = catatSalahSusun(map, 'an-nas:2', '2026-12-25');
+  map = catatSalahSusun(map, 'an-nas:1', '2026-12-26');
+  assert.deepEqual(map['an-nas:1'], { tanggal: '2026-12-26', jumlah: 1 });
+  assert.equal(salahSusunHariIni(map, 'an-nas:1', '2026-12-26'), 1);
+  assert.equal(salahSusunHariIni(map, 'an-nas:1', '2026-12-25'), 0, 'tanggal lain dianggap nol');
+  assert.equal(salahSusunHariIni(map, 'an-nas:2', '2026-12-26'), 0, 'hari berbeda = nol');
+  assert.equal(salahSusunHariIni(map, 'an-nas:9', '2026-12-26'), 0);
+  assert.equal(salahSusunHariIni(null, 'an-nas:1', '2026-12-26'), 0);
+
+  const asal = { 'an-nas:1': { tanggal: '2026-12-25', jumlah: 2 } };
+  const dua = catatSalahSusun(asal, 'an-nas:1', '2026-12-25');
+  assert.deepEqual(dua['an-nas:1'], { tanggal: '2026-12-25', jumlah: 3 });
+  assert.deepEqual(asal['an-nas:1'], { tanggal: '2026-12-25', jumlah: 2 }, 'map lama tidak diubah');
+});
+
+test('kesalahan hari ini tidak nol walau susunan diulang; "Ingat" menghapusnya', () => {
+  const kunci = 'an-nas:1';
+  const hari = '2026-12-25';
+  let map = catatSalahSusun({}, kunci, hari);
+
+  // "Mulai ulang susunan"/"Ulangi ayat": kesalahan permainan kembali 0, catatan hari ini tetap.
+  const setelahUlang = statusSetelahSusun({
+    kesalahan: Math.max(0, salahSusunHariIni(map, kunci, hari)),
+    statusLama: 'belum',
+  });
+  assert.equal(setelahUlang.status, 'ulang');
+  assert.match(setelahUlang.pesan, /1 kesalahan/);
+
+  // Salah lagi setelah diulang -> terhitung 2.
+  map = catatSalahSusun(map, kunci, hari);
+  assert.equal(salahSusunHariIni(map, kunci, hari), 2);
+  const dua = statusSetelahSusun({ kesalahan: salahSusunHariIni(map, kunci, hari), statusLama: 'ulang' });
+  assert.equal(dua.status, 'ulang');
+  assert.match(dua.pesan, /2 kesalahan/);
+
+  // Dijawab "Ingat" di sesi ulang -> catatan dihapus, susunan bersih berikutnya jadi hafal.
+  map = hapusSalahSusun(map, kunci);
+  assert.equal(salahSusunHariIni(map, kunci, hari), 0);
+  assert.deepEqual(
+    statusSetelahSusun({ kesalahan: salahSusunHariIni(map, kunci, hari), statusLama: 'hafal' }),
+    { status: 'hafal', pesan: 'Selesai disusun, besok kita uji' }
+  );
+
+  // Ayat yang sudah hafal tidak turun walau catatan salah masih ada.
+  const hafal = statusSetelahSusun({ kesalahan: 3, statusLama: 'hafal' });
+  assert.equal(hafal.status, 'hafal');
+  assert.deepEqual(hapusSalahSusun({ 'an-nas:1': { tanggal: hari, jumlah: 1 } }, 'an-nas:2'), {
+    'an-nas:1': { tanggal: hari, jumlah: 1 },
+  });
 });

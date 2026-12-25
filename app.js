@@ -21,7 +21,17 @@ import {
 import { SFX } from './sfx.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
-import { BATAS_SESI, antreanHariIni, bintangCapaian, jadwalkan, mingguan, statusSetelahSusun } from './murajaah.js';
+import {
+  BATAS_SESI,
+  antreanHariIni,
+  bintangCapaian,
+  catatSalahSusun,
+  hapusSalahSusun,
+  jadwalkan,
+  mingguan,
+  salahSusunHariIni,
+  statusSetelahSusun,
+} from './murajaah.js';
 import {
   DAFTAR_LATAR,
   LATAR_BAWAAN,
@@ -342,6 +352,8 @@ const AppState = {
   surahSort: persisted.surahSort || 'ramah-anak', // 'mushaf' | 'ramah-anak'
   skor: persisted.skor,
   levelSelesai: persisted.levelSelesai,
+  // Kesalahan Susun hari ini per ayat; tidak hilang saat susunan diulang.
+  salahHariIni: persisted.salahHariIni ? { ...persisted.salahHariIni } : {},
   progress: persisted.progress,
   surahDiunduh: Array.isArray(persisted.surahDiunduh) ? [...persisted.surahDiunduh] : [],
   terakhirEkspor: persisted.terakhirEkspor,
@@ -664,8 +676,13 @@ function handleGameOptionTap(optionId) {
       AppState.game.feedbackType = 'complete';
       // Tanpa kesalahan -> hafal; dengan kesalahan -> perlu diulang (kecuali
       // sudah hafal sebelumnya). Halaman mushaf tetap terisi pada kedua kasus.
+      const kunciAyat = makeLevelKey(surah.id, ayah.nomor);
+      const kesalahanHariIni = Math.max(
+        AppState.game.kesalahan,
+        salahSusunHariIni(AppState.salahHariIni, kunciAyat)
+      );
       const hasil = statusSetelahSusun({
-        kesalahan: AppState.game.kesalahan,
+        kesalahan: kesalahanHariIni,
         statusLama: getAyahProgress(surah.id, ayah.nomor).status,
       });
       AppState.game.feedbackText = hasil.pesan;
@@ -687,8 +704,14 @@ function handleGameOptionTap(optionId) {
       SFX.playCorrect();
     }
   } else {
-    // Jawaban salah: kurangi nyawa/hati dan catat sebagai kesalahan
+    // Jawaban salah: kurangi nyawa/hati dan catat sebagai kesalahan.
+    // Catatan hari ini ikut disimpan agar tidak hilang saat susunan diulang.
     AppState.game.kesalahan += 1;
+    AppState.salahHariIni = catatSalahSusun(
+      AppState.salahHariIni,
+      makeLevelKey(surah.id, ayah.nomor)
+    );
+    persistState();
     AppState.game.lives = Math.max(0, AppState.game.lives - 1);
     AppState.game.wrongOptionId = option.id;
     AppState.game.feedbackType = 'wrong';
@@ -2885,6 +2908,12 @@ function jawabSesi(ingat) {
   if (ingat) markLevelCompleted(surah.id, ayah.nomor);
   setAyahProgress(surah.id, ayah.nomor, { status: ingat ? 'hafal' : 'ulang' });
   if (ingat) {
+    // Satu-satunya cara menghapus catatan salah hari ini: dijawab "Ingat".
+    AppState.salahHariIni = hapusSalahSusun(
+      AppState.salahHariIni,
+      makeLevelKey(surah.id, ayah.nomor)
+    );
+    persistState();
     sesi.ingat += 1;
     if (!tuntasSebelumnya && isSurahCompleted(surah)) sesi.surahTuntas = surah;
     SFX.playComplete();

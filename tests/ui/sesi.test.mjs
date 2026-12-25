@@ -18,6 +18,11 @@ const MIME = {
 };
 const LAMA = { status: 'hafal', tingkat: 0, terakhir: '2020-01-01' };
 const ULANG = { status: 'ulang' };
+const hariLokal = () => {
+  const d = new Date();
+  const dua = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`;
+};
 
 let server, browser, url;
 
@@ -282,6 +287,83 @@ test('ayat yang sudah hafal tetap hafal walau disusun dengan kesalahan', async (
   const s = await a.simpanan();
   assert.equal(s.progress['an-nas']['1'].status, 'hafal', 'tidak turun status');
   assert.match((await a.page.textContent('#game-feedback-text')).trim(), /tetap hafal/);
+});
+
+test('"Mulai ulang susunan" tidak menghapus hitungan kesalahan hari ini', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  assert.equal(await a.page.textContent('#lives-text'), '2/3');
+
+  await a.page.click('#btn-restart-level');
+  await a.page.waitForTimeout(450);
+  assert.equal(await a.page.textContent('#lives-text'), '3/3', 'nyawa pulih, tetapi…');
+
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+  assert.equal(
+    (await a.page.textContent('#game-feedback-text')).trim(),
+    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.',
+    '…kesalahan hari ini tetap terhitung'
+  );
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'ulang', 'tidak naik jadi hafal');
+  assert.deepEqual(s.salahHariIni['an-nas:1'], { tanggal: hariLokal(), jumlah: 1 });
+});
+
+test('"Ulangi ayat" setelah selesai tetap menghitung kesalahan hari ini', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.lanjut();
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(
+    () =>
+      !document.querySelector('.ayat-terbang') &&
+      document.getElementById('btn-game-retry').textContent === 'Ulangi ayat'
+  );
+
+  await a.page.click('#btn-game-retry');
+  await a.page.waitForTimeout(450);
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+
+  assert.equal(
+    (await a.page.textContent('#game-feedback-text')).trim(),
+    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.'
+  );
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'ulang');
+  assert.deepEqual(s.salahHariIni['an-nas:1'], { tanggal: hariLokal(), jumlah: 1 });
+});
+
+test('catatan salah hari ini bertahan setelah halaman dimuat ulang', async (t) => {
+  const a = await buka(t, { 1: ULANG }, {
+    mode: 'susun',
+    salahHariIni: { 'an-nas:1': { tanggal: hariLokal(), jumlah: 1 } },
+  });
+  await a.lanjut();
+  assert.equal(await a.page.textContent('#lives-text'), '3/3', 'permainan bersih…');
+  await susunAyat(a.page, 'an-nas', 0);
+  await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
+
+  assert.equal(
+    (await a.page.textContent('#game-feedback-text')).trim(),
+    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.',
+    '…tetapi ayat pernah salah hari ini'
+  );
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'ulang');
+});
+
+test('jawaban "Ingat" di sesi ulang menghapus catatan salah hari ini', async (t) => {
+  const a = await buka(t, { 1: ULANG }, {
+    salahHariIni: { 'an-nas:1': { tanggal: hariLokal(), jumlah: 2 } },
+  });
+  await a.mulai();
+  await a.jawab('ingat');
+  const s = await a.simpanan();
+  assert.equal(s.progress['an-nas']['1'].status, 'hafal');
+  assert.equal('an-nas:1' in s.salahHariIni, false, 'catatan salah hari ini dihapus');
 });
 
 test('ayat terakhir melengkapi halaman lalu memunculkan ucapan surah selesai', async (t) => {

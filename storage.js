@@ -42,6 +42,7 @@ export function createDefaultPersistedState() {
     surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
     skor: 0,
     levelSelesai: [], // Array ID unik level selesai, mis. ["an-naba:1", "an-naba:2"]
+    salahHariIni: {}, // { "surahId:nomor": { tanggal: 'YYYY-MM-DD', jumlah: n } } — kesalahan Susun hari ini
     progress: {}, // { [surahId]: { [ayahNomor]: { status: 'belum'|'ulang'|'hafal', repeats: number } } }
     surahDiunduh: [], // ID surah 1–77 yang teksnya sudah pernah diunduh/dibuka dari Jelajah
     terakhirEkspor: null, // ISO timestamp cadangan terakhir
@@ -120,6 +121,24 @@ function sanitizeState(raw) {
       if (typeof item === 'string' && /^[a-z0-9-]+:\d+$/i.test(item.trim())) {
         levelSet.add(item.trim());
       }
+    }
+  }
+
+  const entriSalah = [];
+  if (raw.salahHariIni && typeof raw.salahHariIni === 'object') {
+    for (const [kunci, nilai] of Object.entries(raw.salahHariIni)) {
+      const bersih = kunci.trim();
+      if (!/^[a-z0-9-]+:\d+$/i.test(bersih)) continue;
+      if (!nilai || typeof nilai !== 'object') continue;
+      const tanggal =
+        typeof nilai.tanggal === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(nilai.tanggal)
+          ? nilai.tanggal
+          : null;
+      const jumlah =
+        Number.isFinite(Number(nilai.jumlah)) && Number(nilai.jumlah) >= 1
+          ? Math.floor(Number(nilai.jumlah))
+          : 0;
+      if (tanggal && jumlah > 0) entriSalah.push([bersih, { tanggal, jumlah }]);
     }
   }
 
@@ -221,6 +240,7 @@ function sanitizeState(raw) {
         : base.surahSort,
     skor,
     levelSelesai: Array.from(levelSet),
+    salahHariIni: Object.fromEntries(entriSalah),
     progress: safeProgress,
     surahDiunduh: Array.from(surahDiunduhSet),
     terakhirEkspor: toIsoTimestamp(raw.terakhirEkspor),
@@ -275,6 +295,7 @@ export function saveProgressState(state) {
       surahSort: state.surahSort,
       skor: state.skor,
       levelSelesai: state.levelSelesai,
+      salahHariIni: state.salahHariIni,
       progress: state.progress,
       surahDiunduh: state.surahDiunduh,
       terakhirEkspor: state.terakhirEkspor,
@@ -307,6 +328,7 @@ export function exportProgressToFile(state) {
     dieksportPada: exportedAt,
     skor: clean.skor,
     levelSelesai: clean.levelSelesai,
+    salahHariIni: clean.salahHariIni,
     ayatTerakhir: clean.ayatTerakhir,
     progres: clean.progress,
     surahDiunduh: clean.surahDiunduh,
@@ -444,6 +466,7 @@ export function parseImportedProgress(jsonText) {
     ayatTerakhir: parsed.ayatTerakhir,
     skor: parsed.skor,
     levelSelesai: parsed.levelSelesai,
+    salahHariIni: parsed.salahHariIni ?? prefs.salahHariIni,
     progress: parsed.progres ?? parsed.progress,
     surahDiunduh: parsed.surahDiunduh ?? prefs.surahDiunduh,
     presetAnak: prefs.presetAnak ?? parsed.presetAnak,

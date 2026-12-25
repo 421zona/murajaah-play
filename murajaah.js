@@ -84,6 +84,28 @@ export function antreanHariIni(progress, surahList, today = hariIni()) {
   return antrean.sort((a, b) => b.lupa - a.lupa || b.terlambat - a.terlambat);
 }
 
+/** Catat satu kesalahan Susun pada tanggal tertentu (menambah hitungan hari itu). */
+export function catatSalahSusun(map = {}, levelKey, today = hariIni()) {
+  const lama = map && map[levelKey];
+  const sebelumnya =
+    lama && lama.tanggal === today ? Math.max(0, Number(lama.jumlah) || 0) : 0;
+  return { ...map, [levelKey]: { tanggal: today, jumlah: sebelumnya + 1 } };
+}
+
+/** Jumlah kesalahan Susun hari ini untuk kunci level; 0 bila tidak ada atau beda hari. */
+export function salahSusunHariIni(map, levelKey, today = hariIni()) {
+  const item = map && map[levelKey];
+  if (!item || item.tanggal !== today) return 0;
+  return Math.max(0, Math.floor(Number(item.jumlah) || 0));
+}
+
+/** Hapus catatan kesalahan Susun sebuah ayat (setelah dijawab "Ingat" di sesi ulang). */
+export function hapusSalahSusun(map = {}, levelKey) {
+  const salinan = { ...(map || {}) };
+  delete salinan[levelKey];
+  return salinan;
+}
+
 /**
  * Status ayat setelah permainan Susun selesai.
  * Tanpa kesalahan -> hafal. Dengan satu kesalahan atau lebih -> perlu diulang,
