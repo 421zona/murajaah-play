@@ -2702,7 +2702,8 @@ body[data-view='rak'] .btn-ke-rak,
 .mode-btn[hidden],
 .assessment-row[hidden],
 .text-action-btn[hidden],
-.btn-primary-compact[hidden] {
+.btn-primary-compact[hidden],
+.btn-icon-compact[hidden] {
   display: none;
 }
 

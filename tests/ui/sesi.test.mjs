@@ -1370,6 +1370,143 @@ test('MP-09: petunjuk Warna Tajwid tidak tampil di mode Mandiri', async (t) => {
   assert.equal(await a.page.isVisible('#petunjuk-tajwid'), false);
 });
 
+const PASANG_ANDROID = ['Instal aplikasi', 'Tambahkan ke layar utama', '⋮'];
+
+test('MP-21: tombol Download aplikasi tampil dan ketukan tanpa deferredPrompt membuka panduan Android', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  // Tombol topbar benar-benar terlihat (hidden mengalahkan display CSS).
+  const tampil = await a.page.evaluate(() => {
+    const el = document.getElementById('btn-install-top');
+    return { hidden: el.hidden, display: getComputedStyle(el).display };
+  });
+  assert.equal(tampil.hidden, false);
+  assert.notEqual(tampil.display, 'none');
+  assert.equal(await a.page.isVisible('#btn-install-top'), true);
+
+  // Tanpa deferredPrompt → modal panduan Android.
+  await a.page.click('#btn-install-top');
+  await a.page.waitForFunction(() => !document.getElementById('ios-install-modal').hidden);
+  assert.equal((await a.page.textContent('#ios-modal-title')).trim(), 'Pasang di Android');
+  const langkah = await a.page.$$eval('#ios-modal-steps li', (els) => els.map((e) => e.textContent));
+  for (const bagian of PASANG_ANDROID) {
+    assert.ok(langkah.some((t) => t.includes(bagian)), `panduan menyebut ${bagian}`);
+  }
+  await a.page.click('#btn-close-ios-modal');
+  assert.equal(await a.page.evaluate(() => document.getElementById('ios-install-modal').hidden), true);
+
+  // Tombol Pengaturan juga membuka panduan, dan ketukan kedua setelah ditutup tetap bereaksi.
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.waitForFunction(() => document.body.dataset.view === 'daftar');
+  assert.equal(await a.page.isVisible('#btn-install-pwa'), true);
+  await a.page.click('#btn-install-pwa');
+  await a.page.waitForFunction(() => !document.getElementById('ios-install-modal').hidden);
+  await a.page.waitForTimeout(450); // beri jeda guard ketukan ganda
+  await a.page.keyboard.press('Escape');
+  await a.page.waitForFunction(() => document.getElementById('ios-install-modal').hidden);
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.waitForFunction(() => document.body.dataset.view !== 'daftar');
+  await a.page.waitForTimeout(450);
+  await a.page.click('#btn-install-top');
+  await a.page.waitForFunction(() => !document.getElementById('ios-install-modal').hidden);
+  assert.equal((await a.page.textContent('#ios-modal-title')).trim(), 'Pasang di Android');
+});
+
+test('MP-21: deferredPrompt dipanggil sekali; ketukan berikutnya membuka panduan; appinstalled menyembunyikan tombol', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await a.page.evaluate(() => {
+    window.__promptCalls = 0;
+    const ev = new Event('beforeinstallprompt', { cancelable: true });
+    ev.prompt = () => {
+      window.__promptCalls += 1;
+      return Promise.resolve();
+    };
+    ev.userChoice = Promise.resolve({ outcome: 'dismissed' });
+    window.dispatchEvent(ev);
+  });
+
+  // Ketukan pertama: prompt() sekali, modal panduan tidak dibuka.
+  await a.page.click('#btn-install-top');
+  await a.page.waitForFunction(() => window.__promptCalls === 1);
+  assert.equal(await a.page.evaluate(() => document.getElementById('ios-install-modal').hidden), true);
+  assert.equal(await a.page.isVisible('#btn-install-top'), true, 'tombol tetap tampil sebelum terpasang');
+
+  // Ketukan kedua setelah jendela pasang ditutup: tidak memanggil prompt() lagi.
+  await a.page.click('#btn-install-top');
+  await a.page.waitForFunction(() => !document.getElementById('ios-install-modal').hidden);
+  assert.equal(await a.page.evaluate(() => window.__promptCalls), 1);
+  assert.equal((await a.page.textContent('#ios-modal-title')).trim(), 'Pasang di Android');
+  await a.page.click('#btn-close-ios-modal');
+
+  // Setelah terpasang, kedua tombol hilang.
+  await a.page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  const sesudah = await a.page.evaluate(() => {
+    const ids = ['btn-install-top', 'btn-install-pwa'];
+    return ids.map((id) => {
+      const el = document.getElementById(id);
+      return { id, hidden: el.hidden, display: getComputedStyle(el).display };
+    });
+  });
+  for (const b of sesudah) {
+    assert.equal(b.hidden, true, `${b.id} hidden`);
+    assert.equal(b.display, 'none', `${b.id} benar-benar hilang`);
+  }
+});
+
+test('MP-21: panduan iPhone/iPad memakai tombol Bagikan → Tambah ke Layar Utama', async (t) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+  });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  await page.addInitScript(([k, s]) => {
+    if (sessionStorage.getItem('__seeded__')) return;
+    sessionStorage.setItem('__seeded__', '1');
+    localStorage.setItem(k, JSON.stringify(s));
+  }, [KEY, { activeSurahId: 'an-nas', mode: 'baca', pengenalanSelesai: true, presetAnak: 'dampingi' }]);
+  await page.goto(url);
+  await page.waitForSelector('#workspace:not([hidden])');
+  assert.equal(await page.isVisible('#btn-install-top'), true);
+  await page.click('#btn-install-top');
+  await page.waitForFunction(() => !document.getElementById('ios-install-modal').hidden);
+  assert.equal((await page.textContent('#ios-modal-title')).trim(), 'Pasang di iPhone atau iPad');
+  const langkah = await page.$$eval('#ios-modal-steps li', (els) => els.map((e) => e.textContent));
+  assert.ok(langkah.some((t) => t.includes('Bagikan')), 'menyebut tombol Bagikan');
+  assert.ok(langkah.some((t) => t.includes('Tambah ke Layar Utama')), 'menyebut Tambah ke Layar Utama');
+  assert.ok(langkah.every((t) => !/Safari/.test(t)), 'tidak hanya menyebut Safari');
+});
+
+test('MP-21: pada mode standalone (sudah terpasang) tombol install tidak tampil', async (t) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  await page.addInitScript(([k, s]) => {
+    if (sessionStorage.getItem('__seeded__')) return;
+    sessionStorage.setItem('__seeded__', '1');
+    localStorage.setItem(k, JSON.stringify(s));
+    const asli = window.matchMedia.bind(window);
+    window.matchMedia = (q) =>
+      q === '(display-mode: standalone)'
+        ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} }
+        : asli(q);
+  }, [KEY, { activeSurahId: 'an-nas', mode: 'baca', pengenalanSelesai: true, presetAnak: 'dampingi' }]);
+  await page.goto(url);
+  await page.waitForSelector('#workspace:not([hidden])');
+  const hasil = await page.evaluate(() =>
+    ['btn-install-top', 'btn-install-pwa'].map((id) => {
+      const el = document.getElementById(id);
+      return { id, hidden: el.hidden, display: getComputedStyle(el).display };
+    })
+  );
+  for (const b of hasil) {
+    assert.equal(b.hidden, true, `${b.id} hidden`);
+    assert.equal(b.display, 'none', `${b.id} tidak tampil di standalone`);
+  }
+});
+
 const KOTAK_BERANDA = (ids) => {
   const overflow = document.documentElement.scrollWidth - innerWidth;
   return {

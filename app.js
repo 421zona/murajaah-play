@@ -1029,6 +1029,9 @@ const dom = {
   btnPengenalanLewati: document.getElementById('btn-pengenalan-lewati'),
   btnCaraPakai: document.getElementById('btn-cara-pakai'),
   iosInstallModal: document.getElementById('ios-install-modal'),
+  iosModalTitle: document.getElementById('ios-modal-title'),
+  iosModalDesc: document.getElementById('ios-modal-desc'),
+  iosModalSteps: document.getElementById('ios-modal-steps'),
   btnCloseIosModal: document.getElementById('btn-close-ios-modal'),
 
   // Rak "Hafalanku"
@@ -4049,6 +4052,26 @@ function initPWA() {
     (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
 
   let deferredPrompt = null;
+  let sudahTerpasang = false;
+
+  const panduanPasang = () =>
+    isIOS
+      ? {
+          judul: 'Pasang di iPhone atau iPad',
+          langkah: [
+            'Ketuk tombol Bagikan (ikon kotak dengan panah ke atas).',
+            'Gulir daftar menu, lalu pilih Tambah ke Layar Utama.',
+            'Ketuk Tambah di sudut kanan atas.',
+          ],
+        }
+      : {
+          judul: 'Pasang di Android',
+          langkah: [
+            'Ketuk menu ⋮ di pojok kanan atas browser.',
+            'Pilih Instal aplikasi atau Tambahkan ke layar utama.',
+            'Ketuk Instal atau Tambahkan, lalu konfirmasi.',
+          ],
+        };
 
   function tutupIosInstallModal() {
     dom.iosInstallModal.hidden = true;
@@ -4058,7 +4081,9 @@ function initPWA() {
   const tombolInstall = [dom.btnInstallPwa, dom.btnInstallTop].filter(Boolean);
 
   function syncInstallButton() {
-    const tampil = !isStandalone && Boolean(deferredPrompt || isIOS);
+    // Tampil selama aplikasi belum terpasang, supaya ketukan apa pun selalu
+    // memunculkan jendela pasang atau panduan.
+    const tampil = !isStandalone && !sudahTerpasang;
     tombolInstall.forEach((tombol) => {
       tombol.hidden = !tampil;
     });
@@ -4072,29 +4097,42 @@ function initPWA() {
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    tombolInstall.forEach((tombol) => {
-      tombol.hidden = true;
-    });
+    sudahTerpasang = true;
+    syncInstallButton();
   });
 
+  function bukaPanduanPasang() {
+    const panduan = panduanPasang();
+    if (dom.iosModalTitle) dom.iosModalTitle.textContent = panduan.judul;
+    if (dom.iosModalSteps) {
+      dom.iosModalSteps.replaceChildren(
+        ...panduan.langkah.map((teks) => {
+          const li = document.createElement('li');
+          li.textContent = teks;
+          return li;
+        })
+      );
+    }
+    simpanFokusModal();
+    dom.iosInstallModal.hidden = false;
+    dom.btnCloseIosModal.focus();
+  }
+
   const mintaPasang = async () => {
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        deferredPrompt = null;
-        tombolInstall.forEach((tombol) => {
-          tombol.hidden = true;
-        });
+    const eventPasang = deferredPrompt;
+    if (eventPasang) {
+      // prompt() hanya boleh dipanggil sekali per event: kosongkan apa pun hasilnya.
+      deferredPrompt = null;
+      try {
+        await eventPasang.prompt();
+        await eventPasang.userChoice;
+      } catch {
+        // Abaikan; pengguna masih bisa memakai panduan pada ketukan berikutnya.
       }
+      syncInstallButton();
       return;
     }
-
-    if (isIOS) {
-      simpanFokusModal();
-      dom.iosInstallModal.hidden = false;
-      dom.btnCloseIosModal.focus();
-    }
+    bukaPanduanPasang();
   };
   tombolInstall.forEach((tombol) => tombol.addEventListener('click', mintaPasang));
 
