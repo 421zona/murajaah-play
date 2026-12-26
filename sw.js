@@ -4,13 +4,19 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v71';
+const CACHE_NAME = 'hafalan-juz30-cache-v72';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
 // Berkas surah lengkap (data/full/) punya cache sendiri: tidak ikut terhapus
 // saat CACHE_NAME naik, sama seperti audio. Versi di nama cache hanya naik bila
 // format berkas surah berubah.
 const FULL_CACHE = 'hafalan-juz30-surah-v1';
 const AUDIO_QARI_URL = 'https://everyayah.com/data/Alafasy_128kbps/';
+// Alamat kirim masukan (masukan.js). Permintaannya diurus langsung oleh halaman:
+// service worker tidak menyalin, menunda, atau menghalangi apa pun ke alamat ini.
+const ALAMAT_KIRIM_DIIABAIKAN = [
+  'https://script.google.com',
+  'https://script.googleusercontent.com',
+];
 
 const PRECACHE_ASSETS = [
   './',
@@ -25,6 +31,7 @@ const PRECACHE_ASSETS = [
   './latar.js',
   './halaman.js',
   './rak.js',
+  './masukan.js',
   './manifest.json',
   './fonts/scheherazade-new-arabic-700.woff2',
   './fonts/amiri-quran-arabic-400.woff2',
@@ -210,6 +217,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Kirim masukan: biarkan lewat tanpa disentuh service worker
+  if (ALAMAT_KIRIM_DIIABAIKAN.some((as) => url.origin === as)) return;
 
   // Abaikan permintaan lintas-origin dan endpoint internal dev/proxy
   if (url.origin !== self.location.origin || isInternalDevPath(url.pathname)) {
