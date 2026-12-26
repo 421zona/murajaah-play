@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v69';
+const CACHE_NAME = 'hafalan-juz30-cache-v70';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
 // Berkas surah lengkap (data/full/) punya cache sendiri: tidak ikut terhapus
 // saat CACHE_NAME naik, sama seperti audio. Versi di nama cache hanya naik bila

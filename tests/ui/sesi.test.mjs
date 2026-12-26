@@ -1286,20 +1286,22 @@ test('MP-17: 3× memutar ayat yang sama tepat 3 kali dengan hitungan dan jeda', 
   await a.page.click('#btn-dengar');
   await sedangMemutar(a.page);
   assert.equal(await a.page.evaluate(() => window.__putaranPlay), 1);
-  assert.equal(await a.page.textContent('#dengar-status'), '1 dari 3');
+  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), '1 dari 3');
+  assert.equal(await a.page.textContent('#dengar-status'), '', 'hitungan tidak menambah baris');
 
   await akhiriAyat(a.page);
-  await a.page.waitForFunction(() => document.querySelector('#dengar-status').textContent === '2 dari 3');
+  await a.page.waitForFunction(() => document.querySelector('#btn-ulang-audio').textContent.trim() === '2 dari 3');
   await a.page.waitForFunction(() => window.__putaranPlay === 2);
   assert.deepEqual(diminta, ['/audio/qari/114/001.mp3'], 'ayat yang sama, bukan berkas lain');
 
   await akhiriAyat(a.page);
-  await a.page.waitForFunction(() => document.querySelector('#dengar-status').textContent === '3 dari 3');
+  await a.page.waitForFunction(() => document.querySelector('#btn-ulang-audio').textContent.trim() === '3 dari 3');
   await a.page.waitForFunction(() => window.__putaranPlay === 3);
   await akhiriAyat(a.page);
   await a.page.waitForFunction(() => document.querySelector('#dengar-label').textContent === 'Dengar lagi');
   assert.equal(await a.page.evaluate(() => window.__putaranPlay), 3, 'tepat 3 kali');
-  assert.equal(await a.page.textContent('#dengar-status'), '');
+  assert.equal(await a.page.textContent('#dengar-status'), '', 'tidak ada baris hitungan');
+  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), 'Ulang: 3×', 'kembali ke label semula');
   await a.page.waitForTimeout(1300);
   assert.equal(await a.page.evaluate(() => window.__putaranPlay), 3, 'tidak ada putaran ke-4');
 });
@@ -1316,7 +1318,8 @@ test('MP-17: Terus berjalan sampai dihentikan; berhenti saat jeda bila pindah ay
   await sedangMemutar(a.page);
   await akhiriAyat(a.page);
   await a.page.waitForFunction(() => window.__putaranPlay === 2);
-  assert.match(await a.page.textContent('#dengar-status'), /Ke-2 · Terus/);
+  await a.page.waitForFunction(() => document.querySelector('#btn-ulang-audio').textContent.trim() === 'Ke-2');
+  assert.equal(await a.page.textContent('#dengar-status'), '');
   await akhiriAyat(a.page);
   await a.page.waitForFunction(() => window.__putaranPlay === 3);
   await a.page.click('#btn-dengar'); // hentikan saat jeda
@@ -1333,28 +1336,45 @@ test('MP-17: Terus berjalan sampai dihentikan; berhenti saat jeda bila pindah ay
   await a.page.waitForTimeout(1300);
   assert.equal(await a.page.evaluate(() => window.__putaranPlay), 5, 'tidak ada audio ayat lama setelah pindah ayat');
   assert.equal(await a.page.evaluate(() => document.querySelector('#audio-ayah').hasAttribute('src')), false);
+  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), 'Ulang: Terus', 'kembali ke label semula');
 });
 
-test('MP-17: pilihan Ulang tidak menggeser pilihan kata di Susun 360×740 dibanding v67', async (t) => {
+test('MP-17: pilihan Ulang tidak menggeser pilihan kata di Susun 360×740 sebelum & saat audio diputar', async (t) => {
   const a = await buka(t, {}, { mode: 'susun', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
   await a.page.setViewportSize({ width: 360, height: 740 });
+  await siapkanAudio(a.page);
+  await layaniMp3(a.page);
   await a.lanjut();
   await a.page.waitForFunction(() => document.body.dataset.view === 'latihan');
   await a.page.waitForTimeout(300);
-  const u = await a.page.evaluate(() => {
-    const o = document.getElementById('options-section').getBoundingClientRect();
-    const d = document.getElementById('dengar-bar') || document.querySelector('.dengar-bar');
-    const r = d.getBoundingClientRect();
-    return {
-      optionsTop: Math.round(o.top),
-      barisKanan: Math.round(r.right),
-      overflow: document.documentElement.scrollWidth - innerWidth,
-    };
-  });
-  assert.equal(u.optionsTop, 664, 'posisi pilihan kata sama dengan v67');
-  assert.ok(u.barisKanan <= 360, 'tombol Ulang muat di 360px');
-  assert.equal(u.overflow, 0);
-  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), 'Ulang: 1×');
+  const ukur = () =>
+    a.page.evaluate(() => {
+      const o = document.getElementById('options-section').getBoundingClientRect();
+      const d = document.getElementById('dengar').getBoundingClientRect();
+      const r = document.querySelector('.dengar-bar').getBoundingClientRect();
+      return {
+        optionsTop: Math.round(o.top),
+        tinggiDengar: Math.round(d.height),
+        barisKanan: Math.round(r.right),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+  await pilihUlang(a.page, 'Ulang: 3×');
+  const sebelum = await ukur();
+  assert.equal(sebelum.optionsTop, 664, 'posisi pilihan kata sama dengan v67');
+  assert.ok(sebelum.barisKanan <= 360, 'tombol Ulang muat di 360px');
+  assert.equal(sebelum.overflow, 0);
+  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), 'Ulang: 3×');
+
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  await akhiriAyat(a.page);
+  await a.page.waitForFunction(() => document.querySelector('#btn-ulang-audio').textContent.trim() === '2 dari 3');
+  const saat = await ukur();
+  assert.equal(saat.optionsTop, sebelum.optionsTop, 'pilihan kata tidak turun saat audio/jeda');
+  assert.equal(saat.tinggiDengar, sebelum.tinggiDengar, 'tombol tidak menambah tinggi');
+  assert.equal(saat.overflow, 0);
+  await a.page.click('#btn-dengar');
 });
 
 test('tombol Dengar cukup besar dan muat di layar sempit', async (t) => {
@@ -1548,23 +1568,33 @@ test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuk
   await a.page.waitForFunction(() => document.body.dataset.view === 'daftar');
   await a.page.evaluate(() => document.getElementById('changelog').open = true);
 
-  const isi = await a.page.$$eval('#changelog .changelog-daftar li', (els) => els.map((e) => e.textContent.trim()));
-  assert.equal(isi.length, 3);
-  assert.equal(isi[0], '[tanggal rilis] • Audio ayat bisa diulang otomatis');
-  assert.match(isi[1], /^26 Desember 2026 • Tombol Dengar dan Susun lebih besar di Beranda • Warna tajwid lebih mudah ditemukan • Tombol pasang aplikasi diperbaiki$/);
-  assert.match(isi[2], /^25 Desember 2026 • Nama surah lebih jelas • Ayat yang pernah salah masuk daftar ulang • Nyawa tidak penuh lagi saat pindah ayat$/);
-  const gabungan = isi.join(' ');
+  const judul = await a.page.$$eval('#changelog .changelog-tanggal', (els) => els.map((e) => e.textContent.trim()));
+  assert.deepEqual(judul, ['26 Desember 2026', '25 Desember 2026'], 'tiap tanggal jadi judul kecil');
+  const isi = await a.page.$$eval('#changelog .changelog-poin li', (els) => els.map((e) => e.textContent.trim()));
+  assert.deepEqual(isi, [
+    'Audio ayat bisa diulang otomatis',
+    'Tombol Dengar dan Susun lebih besar di Beranda',
+    'Warna tajwid lebih mudah ditemukan',
+    'Tombol pasang aplikasi diperbaiki',
+    'Nama surah lebih jelas',
+    'Ayat yang pernah salah masuk daftar ulang',
+    'Nyawa tidak penuh lagi saat pindah ayat',
+  ], 'tiap poin jadi baris daftar sendiri');
+  const gabungan = [...judul, ...isi].join(' ');
+  assert.equal(/[\[\]]/.test(gabungan), false, 'tidak ada tanda kurung siku');
   for (const istilah of ['cache', 'MP-', 'v6', 'commit', 'Claude', 'Duet', 'teknis']) {
     assert.equal(gabungan.toLowerCase().includes(istilah.toLowerCase()), false, `tanpa istilah ${istilah}`);
   }
 
   const ukur = await a.page.evaluate(() => {
-    const lis = [...document.querySelectorAll('#changelog .changelog-daftar li')];
+    const lis = [...document.querySelectorAll('#changelog .changelog-tanggal, #changelog .changelog-poin li')];
     return {
       overflow: document.documentElement.scrollWidth - innerWidth,
       utuh: lis.every((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= 360),
+      html: document.getElementById('changelog').textContent.includes('['),
     };
   });
+  assert.equal(ukur.html, false, 'tanpa tanda kurung siku');
   assert.equal(ukur.overflow, 0);
   assert.equal(ukur.utuh, true, 'teks utuh di 360px');
 

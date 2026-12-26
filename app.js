@@ -2701,7 +2701,7 @@ const labelUlang = (pilihan) =>
 
 function teksHitunganUlang() {
   if (statusAudio !== 'memutar' || ulangTotal <= 1) return '';
-  return ulangTotal === Infinity ? `Ke-${ulangKe} · Terus` : `${ulangKe} dari ${ulangTotal}`;
+  return ulangTotal === Infinity ? `Ke-${ulangKe}` : `${ulangKe} dari ${ulangTotal}`;
 }
 
 function renderDengar() {
@@ -2716,16 +2716,21 @@ function renderDengar() {
   dom.dengarLabel.textContent = label;
   dom.btnDengar.setAttribute('aria-label', `${label} ayat ${ayah.nomor}`);
   if (dom.btnUlangAudio) {
+    const hitung = teksHitunganUlang();
     const pilihan = labelUlang(AppState.audioUlang);
-    dom.btnUlangAudio.textContent = pilihan;
-    dom.btnUlangAudio.setAttribute('aria-label', `Pilih jumlah pengulangan ayat, sekarang ${pilihan}`);
+    // Hitungan tampil di dalam tombol Ulang (tidak menambah baris); kembali ke label semula setelah selesai.
+    dom.btnUlangAudio.textContent = hitung || pilihan;
+    dom.btnUlangAudio.setAttribute(
+      'aria-label',
+      hitung ? `Pengulangan ayat, ${hitung}` : `Pilih jumlah pengulangan ayat, sekarang ${pilihan}`
+    );
   }
   dom.dengarStatus.textContent =
     statusAudio === 'gagal'
       ? navigator.onLine
         ? 'Audio belum bisa diputar. Coba lagi, ya.'
         : 'Audio belum tersedia offline. Unduh dulu, ya.'
-      : teksHitunganUlang();
+      : '';
 }
 
 /** Hentikan dan lepaskan audio, supaya ayat lama tidak mungkin terputar lagi. */
