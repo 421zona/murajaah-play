@@ -987,6 +987,9 @@ const dom = {
   btnImportProgress: document.getElementById('btn-import-progress'),
   inputImportProgress: document.getElementById('input-import-progress'),
   backupFeedback: document.getElementById('backup-feedback'),
+  // Bagikan aplikasi
+  btnBagikan: document.getElementById('btn-bagikan'),
+  bagikanStatus: document.getElementById('bagikan-status'),
   halaman: document.getElementById('halaman-mushaf'),
   halamanJudulLatin: document.getElementById('halaman-judul-latin'),
   halamanJudulArab: document.getElementById('halaman-judul-arab'),
@@ -3031,6 +3034,79 @@ function showBackupFeedback(message, isError = false) {
   dom.backupFeedback.hidden = false;
 }
 
+// ---- Bagikan aplikasi ke teman (Pengaturan) --------------------------------
+// Teks ajakan berbagi; tanpa emoji agar terbaca di semua perangkat, dan tautan
+// hanya muncul satu kali.
+const TEKS_BAGIKAN = [
+  'Yuk jaga hafalan bareng Murajaah-play',
+  'Susun ayat sambil main, dengar qari, dan ulang hafalan sesuai jadwal. Gratis, tanpa iklan.',
+  'https://421zona.github.io/murajaah-play/',
+].join('\n');
+
+/**
+ * Bagikan teks lewat menu berbagi HP (navigator.share). Bila tidak didukung,
+ * salin teksnya ke papan klip. Hasil: "dibagikan", "dibatalkan", "disalin",
+ * atau "gagal". Menutup menu berbagi ("dibatalkan") bukan kegagalan.
+ */
+async function bagikanAplikasi({ teks = TEKS_BAGIKAN, share, clipboard } = {}) {
+  const nav = typeof navigator === 'undefined' ? {} : navigator;
+  const shareFn =
+    share === undefined
+      ? typeof nav.share === 'function'
+        ? nav.share.bind(nav)
+        : null
+      : share;
+
+  if (typeof shareFn === 'function') {
+    try {
+      await shareFn({ title: 'Murajaah-play', text: teks });
+      return 'dibagikan';
+    } catch (error) {
+      // Pengguna menutup menu berbagi: jangan salin diam-diam dan jangan gagal.
+      if (error && error.name === 'AbortError') return 'dibatalkan';
+    }
+  }
+
+  const tulis =
+    clipboard ||
+    (nav.clipboard && typeof nav.clipboard.writeText === 'function'
+      ? nav.clipboard.writeText.bind(nav.clipboard)
+      : null);
+  if (!tulis) return 'gagal';
+  try {
+    await tulis(teks);
+    return 'disalin';
+  } catch {
+    return 'gagal';
+  }
+}
+
+function tampilkanStatusBagikan(pesan, gagal) {
+  if (!dom.bagikanStatus) return;
+  dom.bagikanStatus.textContent = pesan;
+  dom.bagikanStatus.classList.toggle('is-error', Boolean(gagal));
+  dom.bagikanStatus.hidden = false;
+}
+
+async function bagikanAplikasiHandler() {
+  SFX.playTap();
+  const hasil = await bagikanAplikasi();
+  // Dibatalkan: tidak ada pesan; berhasil: kotak pesan disembunyikan.
+  if (hasil === 'dibatalkan') return;
+  if (hasil === 'dibagikan') {
+    if (dom.bagikanStatus) {
+      dom.bagikanStatus.hidden = true;
+      dom.bagikanStatus.textContent = '';
+    }
+    return;
+  }
+  if (hasil === 'disalin') {
+    tampilkanStatusBagikan('Teks disalin', false);
+    return;
+  }
+  tampilkanStatusBagikan('Gagal menyalin teks. Coba lagi.', true);
+}
+
 // Banner hanya boleh MUNCUL saat aplikasi dibuka (allowShow), agar tidak
 // menggeser tombol di tengah latihan. Menyembunyikan boleh kapan saja.
 function renderBackupReminder({ allowShow = false } = {}) {
@@ -3997,6 +4073,7 @@ function bindEvents() {
 
   dom.btnExportProgress.addEventListener('click', handleExportProgress);
   dom.btnBackupReminderExport.addEventListener('click', handleExportProgress);
+  dom.btnBagikan?.addEventListener('click', bagikanAplikasiHandler);
 
   dom.btnCloseBackupReminder.addEventListener('click', () => {
     SFX.playTap();

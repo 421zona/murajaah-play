@@ -950,6 +950,25 @@
             </div>
           </div>
 
+          <!-- Bagikan aplikasi ke teman (urutan kartu dirapikan saat kartu Kirim masukan ditambahkan) -->
+          <div class="panel-card" id="kartu-bagikan">
+            <h2 class="panel-title">Bagikan ke teman</h2>
+            <button
+              type="button"
+              id="btn-bagikan"
+              class="touch-btn-sm btn-backup-secondary"
+            >
+              <span>Bagikan ke teman</span>
+            </button>
+            <p
+              id="bagikan-status"
+              class="backup-feedback"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+          </div>
+
           <!-- Yang baru: catatan pembaruan untuk orang tua, terbaca luring -->
           <div class="panel-card">
             <details id="changelog" class="changelog">
@@ -957,6 +976,7 @@
               <div class="changelog-daftar">
                 <h3 class="changelog-tanggal">26 Desember 2026</h3>
                 <ul class="changelog-poin">
+                  <li>Bagikan aplikasi ke teman</li>
                   <li>Audio ayat bisa diulang otomatis</li>
                   <li>Tombol Dengar dan Susun lebih besar di Beranda</li>
                   <li>Warna tajwid lebih mudah ditemukan</li>
