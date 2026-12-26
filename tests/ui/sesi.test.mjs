@@ -1522,6 +1522,61 @@ test('MP-19: petunjuk Warna Tajwid pindah ke bawah pilihan kata; posisi pilihan 
   assert.equal(await a.page.isVisible('#petunjuk-tajwid'), true);
 });
 
+test('MP-22: "Yang baru" di Pengaturan tertutup sejak awal, tanpa pop-up atau tombol di Beranda', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await a.page.setViewportSize({ width: 360, height: 740 });
+  assert.equal(await a.page.getAttribute('#changelog', 'open'), null, 'tertutup sejak awal');
+  assert.equal(await a.page.isVisible('#changelog .changelog-daftar'), false);
+  assert.equal((await a.page.textContent('#changelog summary')).trim(), 'Yang baru');
+  // Tidak ada tombol/pop-up changelog di Beranda.
+  assert.equal(await a.page.locator('#rak-mushaf #changelog, #rak-mushaf .changelog').count(), 0);
+  assert.equal(await a.page.locator('.modal-backdrop:not([hidden])').count(), 0);
+  // Bisa dibuka-tutup di Pengaturan.
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.waitForFunction(() => document.body.dataset.view === 'daftar');
+  await a.page.click('#changelog summary');
+  assert.equal(await a.page.getAttribute('#changelog', 'open'), '');
+  assert.equal(await a.page.isVisible('#changelog .changelog-daftar'), true);
+  await a.page.click('#changelog summary');
+  assert.equal(await a.page.getAttribute('#changelog', 'open'), null);
+});
+
+test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuka saat offline', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await a.page.setViewportSize({ width: 360, height: 740 });
+  await a.page.click('button[data-view="daftar"]');
+  await a.page.waitForFunction(() => document.body.dataset.view === 'daftar');
+  await a.page.evaluate(() => document.getElementById('changelog').open = true);
+
+  const isi = await a.page.$$eval('#changelog .changelog-daftar li', (els) => els.map((e) => e.textContent.trim()));
+  assert.equal(isi.length, 3);
+  assert.equal(isi[0], '[tanggal rilis] • Audio ayat bisa diulang otomatis');
+  assert.match(isi[1], /^26 Desember 2026 • Tombol Dengar dan Susun lebih besar di Beranda • Warna tajwid lebih mudah ditemukan • Tombol pasang aplikasi diperbaiki$/);
+  assert.match(isi[2], /^25 Desember 2026 • Nama surah lebih jelas • Ayat yang pernah salah masuk daftar ulang • Nyawa tidak penuh lagi saat pindah ayat$/);
+  const gabungan = isi.join(' ');
+  for (const istilah of ['cache', 'MP-', 'v6', 'commit', 'Claude', 'Duet', 'teknis']) {
+    assert.equal(gabungan.toLowerCase().includes(istilah.toLowerCase()), false, `tanpa istilah ${istilah}`);
+  }
+
+  const ukur = await a.page.evaluate(() => {
+    const lis = [...document.querySelectorAll('#changelog .changelog-daftar li')];
+    return {
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      utuh: lis.every((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= 360),
+    };
+  });
+  assert.equal(ukur.overflow, 0);
+  assert.equal(ukur.utuh, true, 'teks utuh di 360px');
+
+  // Bisa dibuka-tutup tanpa jaringan (tidak memuat berkas apa pun).
+  await a.page.context().setOffline(true);
+  await a.page.click('#changelog summary');
+  assert.equal(await a.page.getAttribute('#changelog', 'open'), null);
+  await a.page.click('#changelog summary');
+  assert.equal(await a.page.getAttribute('#changelog', 'open'), '');
+  assert.equal(await a.page.isVisible('#changelog .changelog-daftar'), true);
+});
+
 const PASANG_ANDROID = ['Instal aplikasi', 'Tambahkan ke layar utama', '⋮'];
 
 test('MP-21: tombol Download aplikasi tampil dan ketukan tanpa deferredPrompt membuka panduan Android', async (t) => {
