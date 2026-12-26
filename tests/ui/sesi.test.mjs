@@ -1559,8 +1559,8 @@ test('MP-10: Beranda Dampingi hanya menampilkan Dengar & Susun; membuka ayat yan
   assert.equal(await a.page.isVisible('#btn-home-dengar'), true);
   assert.equal(await a.page.isVisible('#btn-home-susun'), true);
   assert.equal(await a.page.isVisible('#btn-home-uji'), false, 'Uji tidak tampil di Dampingi');
-  assert.equal((await a.page.textContent('#btn-home-dengar')).trim(), 'Dengar');
-  assert.equal((await a.page.textContent('#btn-home-susun')).trim(), 'Susun');
+  assert.equal((await a.page.textContent('#btn-home-dengar .btn-home-latihan-aksi')).trim(), 'Dengar');
+  assert.equal((await a.page.textContent('#btn-home-susun .btn-home-latihan-aksi')).trim(), 'Susun');
 
   const kotak = await a.page.evaluate(KOTAK_BERANDA, ['btn-home-dengar', 'btn-home-susun']);
   assert.equal(kotak.overflow, 0, 'tidak meluber di 360px');
@@ -1603,7 +1603,7 @@ test('MP-10: Beranda Mandiri menampilkan Dengar, Susun, Uji dan masing-masing me
   await a.page.evaluate(() => window.scrollTo(0, 0));
   const ids = ['btn-home-dengar', 'btn-home-susun', 'btn-home-uji'];
   for (const id of ids) assert.equal(await a.page.isVisible(`#${id}`), true, `${id} tampil di Mandiri`);
-  assert.equal((await a.page.textContent('#btn-home-uji')).trim(), 'Uji');
+  assert.equal((await a.page.textContent('#btn-home-uji .btn-home-latihan-aksi')).trim(), 'Uji');
 
   const kotak = await a.page.evaluate(KOTAK_BERANDA, ids);
   assert.equal(kotak.overflow, 0, 'tidak meluber di 360px');
@@ -1743,6 +1743,68 @@ test('MP-10: pengguna baru tanpa riwayat → Dengar, Susun, Uji membuka An-Nas a
   await cekBaru('btn-home-dengar', 'baca');
   await cekBaru('btn-home-susun', 'susun');
   await cekBaru('btn-home-uji', 'uji');
+});
+
+test('MP-20: tombol Beranda menampilkan nama surah + ayat tujuan yang sama dengan ayat yang terbuka', async (t) => {
+  const a = await buka(t, {}, {
+    mode: 'baca',
+    presetAnak: 'mandiri',
+    activeSurahId: 'an-nas',
+    activeAyahIndex: 0,
+    surahDiunduh: ['al-fatihah'],
+  });
+  await a.page.setViewportSize({ width: 360, height: 800 });
+  await bukaAlFatihahAyat2LewatUi(a);
+
+  for (const id of ['btn-home-dengar', 'btn-home-susun', 'btn-home-uji']) {
+    const label = (await a.page.textContent(`#${id} .btn-home-latihan-target`)).trim();
+    assert.equal(label, 'Al-Fatihah · Ayat 2', `${id} menyebut surah dan ayat tujuan`);
+    const kotak = await a.page.evaluate((bid) => {
+      const el = document.getElementById(bid);
+      const r = el.getBoundingClientRect();
+      return {
+        lebar: r.width,
+        tinggi: r.height,
+        kiri: r.left,
+        kanan: r.right,
+        teksCukup: el.scrollWidth <= el.clientWidth,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    }, id);
+    assert.ok(kotak.lebar >= 44 && kotak.tinggi >= 44, `${id} cukup besar`);
+    assert.ok(kotak.kiri >= 0 && kotak.kanan <= 360, `${id} utuh di 360px`);
+    assert.equal(kotak.teksCukup, true, `${id} teks utuh di 360px`);
+    assert.equal(kotak.overflow, 0);
+  }
+
+  // Tujuan tertulis = ayat yang benar-benar terbuka saat tombol diketuk.
+  await a.page.click('#btn-home-dengar');
+  await a.page.waitForFunction(() =>
+    document.body.dataset.view === 'latihan' &&
+    /Al-Fatihah/.test(document.getElementById('surah-title').textContent) &&
+    /Ayat 2\/7/.test(document.getElementById('ayah-position').textContent)
+  );
+  await a.page.click('.btn-ke-rak');
+  await a.page.waitForFunction(() => document.body.dataset.view === 'rak');
+  assert.equal(
+    (await a.page.textContent('#btn-home-susun .btn-home-latihan-target')).trim(),
+    'Al-Fatihah · Ayat 2'
+  );
+});
+
+test('MP-20: pengguna baru melihat target bawaan An-Nas · Ayat 1 di Beranda', async (t) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  await page.goto(url);
+  await page.waitForSelector('#workspace:not([hidden])');
+  if (await page.isVisible('#btn-pengenalan-lewati')) {
+    await page.click('#btn-pengenalan-lewati');
+    await page.waitForFunction(() => document.getElementById('pengenalan-modal').hidden);
+  }
+  assert.equal((await page.textContent('#btn-home-dengar .btn-home-latihan-target')).trim(), 'An-Nas · Ayat 1');
+  assert.equal((await page.textContent('#btn-home-susun .btn-home-latihan-target')).trim(), 'An-Nas · Ayat 1');
 });
 
 const DAMPINGI = {

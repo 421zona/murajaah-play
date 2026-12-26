@@ -4165,11 +4165,13 @@ html[data-latar='kertas'] .pita-latar {
 .btn-home-latihan {
   display: flex;
   flex: 1 1 0;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   min-width: 0;
   min-height: 56px;
-  padding: 10px 6px;
+  padding: 8px 4px;
   border: 1.5px solid var(--accent-border);
   border-radius: 16px;
   background: var(--accent-soft);
@@ -4184,6 +4186,14 @@ html[data-latar='kertas'] .pita-latar {
 
 .btn-home-latihan[hidden] {
   display: none;
+}
+
+.btn-home-latihan-target {
+  font-size: clamp(0.625rem, 2.9vw, 0.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
 }
 
 #btn-home-dengar {

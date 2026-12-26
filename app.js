@@ -1621,8 +1621,38 @@ function daftarJuzBeranda() {
   return [30, ...Array.from(set).filter((juz) => juz !== 30).sort((a, b) => a - b)];
 }
 
+/** Ayat tujuan tombol Beranda: sama persis dengan ayat yang dibuka bukaLatihanCepat(). */
+function targetBeranda() {
+  const target = AppState.ayatTerakhir;
+  const id = typeof target?.surahId === 'string' && target.surahId ? target.surahId : 'an-nas';
+  const surah = AppState.luar.get(id) || AppState.dataset?.byId?.get(id) || cariSurahKatalog(id);
+  const nama = surah?.nama || 'An-Nas';
+  let index = 0;
+  if (Number.isInteger(target?.index) && target.index >= 0) index = target.index;
+  if (Array.isArray(surah?.ayat)) {
+    if (index >= surah.ayat.length) index = 0;
+    return { nama, nomor: surah.ayat[index]?.nomor ?? index + 1 };
+  }
+  if (Number.isInteger(target?.nomor) && target.nomor >= 1) return { nama, nomor: target.nomor };
+  return { nama, nomor: index + 1 };
+}
+
+/** Tulis nama surah + ayat tujuan di tombol Dengar, Susun, Uji di Beranda. */
+function renderHomeLatihanTargets() {
+  if (!dom.btnHomeLatihan?.length) return;
+  const { nama, nomor } = targetBeranda();
+  const teks = `${nama} · Ayat ${nomor}`;
+  dom.btnHomeLatihan.forEach((btn) => {
+    const target = btn.querySelector('.btn-home-latihan-target');
+    if (target) target.textContent = teks;
+    const aksi = btn.querySelector('.btn-home-latihan-aksi')?.textContent || btn.textContent.trim();
+    btn.setAttribute('aria-label', `${aksi} ${nama} ayat ${nomor}`);
+  });
+}
+
 function renderHomeJuz() {
   if (!dom.homeJuzDaftar) return;
+  renderHomeLatihanTargets();
   const daftarJuz = daftarJuzBeranda();
 
   dom.homeJuzDaftar.replaceChildren(
