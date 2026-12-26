@@ -688,7 +688,7 @@ a:focus-visible {
   gap: 8px;
   width: 100%;
   min-height: 44px;
-  margin: -10px 0 12px;
+  margin: 8px 0 0;
   padding: 8px 12px;
   border: 1px dashed var(--accent-border);
   border-radius: 12px;

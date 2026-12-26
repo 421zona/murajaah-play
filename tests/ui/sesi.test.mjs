@@ -1370,6 +1370,29 @@ test('MP-09: petunjuk Warna Tajwid tidak tampil di mode Mandiri', async (t) => {
   assert.equal(await a.page.isVisible('#petunjuk-tajwid'), false);
 });
 
+test('MP-19: petunjuk Warna Tajwid pindah ke bawah pilihan kata; posisi pilihan kata seperti v61', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await a.page.setViewportSize({ width: 360, height: 740 });
+  await a.lanjut();
+  await a.page.waitForFunction(() => document.body.dataset.view === 'latihan');
+  await a.page.waitForTimeout(300);
+  const ukur = await a.page.evaluate(() => {
+    const r = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return { top: Math.round(b.top), bottom: Math.round(b.bottom) };
+    };
+    return { options: r('options-section'), hint: r('petunjuk-tajwid'), overflow: document.documentElement.scrollWidth - innerWidth };
+  });
+  // Posisi pilihan kata harus sama dengan v61 (sebelum petunjuk ditambahkan di atas).
+  assert.equal(ukur.options.top, 664, 'pilihan kata kembali ke posisi v61');
+  assert.equal(ukur.overflow, 0);
+  assert.ok(ukur.hint, 'petunjuk ada');
+  assert.ok(ukur.hint.top >= ukur.options.bottom, 'petunjuk di bawah pilihan kata');
+  assert.equal(await a.page.isVisible('#petunjuk-tajwid'), true);
+});
+
 const PASANG_ANDROID = ['Instal aplikasi', 'Tambahkan ke layar utama', '⋮'];
 
 test('MP-21: tombol Download aplikasi tampil dan ketukan tanpa deferredPrompt membuka panduan Android', async (t) => {
