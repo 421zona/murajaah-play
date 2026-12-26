@@ -899,6 +899,32 @@ a:focus-visible {
   display: none;
 }
 
+.dengar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-ulang-audio {
+  min-height: var(--touch-min);
+  padding: 8px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-ulang-audio:active {
+  transform: scale(0.97);
+}
+
 .btn-dengar {
   display: inline-flex;
   align-items: center;

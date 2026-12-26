@@ -1228,6 +1228,135 @@ test('audio yang gagal dimuat memberi pesan ramah dan bisa dicoba lagi', async (
   assert.equal(await a.page.textContent('#dengar-status'), '');
 });
 
+/** Hitung pemanggilan play() sungguhan dan percepat akhir ayat untuk uji pengulangan. */
+async function siapkanHitungPlay(page) {
+  await page.evaluate(() => {
+    const asli = HTMLMediaElement.prototype.play;
+    window.__putaranPlay = 0;
+    HTMLMediaElement.prototype.play = function (...arg) {
+      window.__putaranPlay += 1;
+      return asli.apply(this, arg);
+    };
+  });
+}
+const akhiriAyat = (page) =>
+  page.evaluate(() => {
+    const a = document.querySelector('#audio-ayah');
+    a.currentTime = a.duration - 0.05;
+  });
+const pilihUlang = async (page, labelTarget) => {
+  for (let i = 0; i < 8; i += 1) {
+    const sekarang = (await page.textContent('#btn-ulang-audio')).trim();
+    if (sekarang === labelTarget) return;
+    await page.click('#btn-ulang-audio');
+    await page.waitForTimeout(450); // jeda guard ketukan ganda
+  }
+  throw new Error(`tidak sampai ke ${labelTarget}`);
+};
+
+test('MP-17: pilihan Ulang berganti 1× → 3× → 5× → 10× → Terus → 1× dan tersimpan di perangkat', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await a.lanjut();
+  const urutan = ['Ulang: 1×', 'Ulang: 3×', 'Ulang: 5×', 'Ulang: 10×', 'Ulang: Terus', 'Ulang: 1×'];
+  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), urutan[0]);
+  for (let i = 1; i < urutan.length; i += 1) {
+    await a.page.click('#btn-ulang-audio');
+    await a.page.waitForTimeout(450);
+    assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), urutan[i]);
+    assert.equal((await a.simpanan()).audioUlang, [1, 3, 5, 10, 0, 1][i]);
+  }
+  // Pilihan tersimpan setelah muat ulang.
+  await pilihUlang(a.page, 'Ulang: 3×');
+  await a.page.reload();
+  await a.page.waitForSelector('#workspace:not([hidden])');
+  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), 'Ulang: 3×');
+  assert.equal((await a.simpanan()).audioUlang, 3);
+});
+
+test('MP-17: 3× memutar ayat yang sama tepat 3 kali dengan hitungan dan jeda', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await siapkanAudio(a.page);
+  await layaniMp3(a.page);
+  await a.lanjut();
+  await pilihUlang(a.page, 'Ulang: 3×');
+  await siapkanHitungPlay(a.page);
+  const diminta = [];
+  a.page.on('request', (r) => { if (r.url().endsWith('.mp3')) diminta.push(new URL(r.url()).pathname); });
+
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  assert.equal(await a.page.evaluate(() => window.__putaranPlay), 1);
+  assert.equal(await a.page.textContent('#dengar-status'), '1 dari 3');
+
+  await akhiriAyat(a.page);
+  await a.page.waitForFunction(() => document.querySelector('#dengar-status').textContent === '2 dari 3');
+  await a.page.waitForFunction(() => window.__putaranPlay === 2);
+  assert.deepEqual(diminta, ['/audio/qari/114/001.mp3'], 'ayat yang sama, bukan berkas lain');
+
+  await akhiriAyat(a.page);
+  await a.page.waitForFunction(() => document.querySelector('#dengar-status').textContent === '3 dari 3');
+  await a.page.waitForFunction(() => window.__putaranPlay === 3);
+  await akhiriAyat(a.page);
+  await a.page.waitForFunction(() => document.querySelector('#dengar-label').textContent === 'Dengar lagi');
+  assert.equal(await a.page.evaluate(() => window.__putaranPlay), 3, 'tepat 3 kali');
+  assert.equal(await a.page.textContent('#dengar-status'), '');
+  await a.page.waitForTimeout(1300);
+  assert.equal(await a.page.evaluate(() => window.__putaranPlay), 3, 'tidak ada putaran ke-4');
+});
+
+test('MP-17: Terus berjalan sampai dihentikan; berhenti saat jeda bila pindah ayat', async (t) => {
+  const a = await buka(t, {}, { mode: 'baca', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await siapkanAudio(a.page);
+  await layaniMp3(a.page);
+  await a.lanjut();
+  await pilihUlang(a.page, 'Ulang: Terus');
+  await siapkanHitungPlay(a.page);
+
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  await akhiriAyat(a.page);
+  await a.page.waitForFunction(() => window.__putaranPlay === 2);
+  assert.match(await a.page.textContent('#dengar-status'), /Ke-2 · Terus/);
+  await akhiriAyat(a.page);
+  await a.page.waitForFunction(() => window.__putaranPlay === 3);
+  await a.page.click('#btn-dengar'); // hentikan saat jeda
+  assert.equal(await a.page.evaluate(() => document.querySelector('#audio-ayah').hasAttribute('src')), false);
+  await a.page.waitForTimeout(1300);
+  assert.equal(await a.page.evaluate(() => window.__putaranPlay), 3, 'jeda dibatalkan saat dihentikan');
+
+  // Mulai lagi, lalu pindah ayat saat sedang jeda.
+  await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  await akhiriAyat(a.page);
+  await a.page.waitForFunction(() => window.__putaranPlay === 5);
+  await a.page.click('#btn-next-ayah');
+  await a.page.waitForTimeout(1300);
+  assert.equal(await a.page.evaluate(() => window.__putaranPlay), 5, 'tidak ada audio ayat lama setelah pindah ayat');
+  assert.equal(await a.page.evaluate(() => document.querySelector('#audio-ayah').hasAttribute('src')), false);
+});
+
+test('MP-17: pilihan Ulang tidak menggeser pilihan kata di Susun 360×740 dibanding v67', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun', presetAnak: 'dampingi', activeSurahId: 'an-nas' });
+  await a.page.setViewportSize({ width: 360, height: 740 });
+  await a.lanjut();
+  await a.page.waitForFunction(() => document.body.dataset.view === 'latihan');
+  await a.page.waitForTimeout(300);
+  const u = await a.page.evaluate(() => {
+    const o = document.getElementById('options-section').getBoundingClientRect();
+    const d = document.getElementById('dengar-bar') || document.querySelector('.dengar-bar');
+    const r = d.getBoundingClientRect();
+    return {
+      optionsTop: Math.round(o.top),
+      barisKanan: Math.round(r.right),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  assert.equal(u.optionsTop, 664, 'posisi pilihan kata sama dengan v67');
+  assert.ok(u.barisKanan <= 360, 'tombol Ulang muat di 360px');
+  assert.equal(u.overflow, 0);
+  assert.equal((await a.page.textContent('#btn-ulang-audio')).trim(), 'Ulang: 1×');
+});
+
 test('tombol Dengar cukup besar dan muat di layar sempit', async (t) => {
   const a = await buka(t, {});
   await a.lanjut();

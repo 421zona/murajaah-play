@@ -39,6 +39,7 @@ export function createDefaultPersistedState() {
     latar: LATAR_BAWAAN, // latar halaman yang dipakai
     latarTerbuka: [LATAR_BAWAAN], // latar yang sudah terbuka karena progres
     soundMuted: false,
+    audioUlang: 1, // 1 | 3 | 5 | 10 | 0 (0 = Terus) — pengulangan ayat setelah ketukan Dengar
     surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
     skor: 0,
     levelSelesai: [], // Array ID unik level selesai, mis. ["an-naba:1", "an-naba:2"]
@@ -260,6 +261,7 @@ function sanitizeState(raw) {
     latarTerbuka,
     soundMuted:
       typeof raw.soundMuted === 'boolean' ? raw.soundMuted : base.soundMuted,
+    audioUlang: [1, 3, 5, 10, 0].includes(raw.audioUlang) ? raw.audioUlang : base.audioUlang,
     surahSort:
       raw.surahSort === 'mushaf' || raw.surahSort === 'ramah-anak'
         ? raw.surahSort
@@ -319,6 +321,7 @@ export function saveProgressState(state) {
       latar: state.latar,
       latarTerbuka: state.latarTerbuka,
       soundMuted: state.soundMuted,
+      audioUlang: state.audioUlang,
       surahSort: state.surahSort,
       skor: state.skor,
       levelSelesai: state.levelSelesai,

@@ -349,6 +349,7 @@ const AppState = {
     ? [...persisted.latarTerbuka]
     : [LATAR_BAWAAN],
   soundMuted: persisted.soundMuted,
+  audioUlang: persisted.audioUlang, // 1 | 3 | 5 | 10 | 0 (Terus)
   surahSort: persisted.surahSort || 'ramah-anak', // 'mushaf' | 'ramah-anak'
   skor: persisted.skor,
   levelSelesai: persisted.levelSelesai,
@@ -900,6 +901,7 @@ const dom = {
   // Audio qari per ayat
   dengar: document.getElementById('dengar'),
   btnDengar: document.getElementById('btn-dengar'),
+  btnUlangAudio: document.getElementById('btn-ulang-audio'),
   dengarLabel: document.getElementById('dengar-label'),
   dengarStatus: document.getElementById('dengar-status'),
   audioAyah: document.getElementById('audio-ayah'),
@@ -2342,6 +2344,10 @@ function renderHalaman(surah) {
    Juz 30 diunduh sekali sebagai paket; surah 1–77 diunduh per surah. */
 let statusAudio = 'siap'; // 'siap' | 'memutar' | 'selesai' | 'gagal'
 let putaranAudio = 0; // membedakan play() yang masih berlaku dari yang sudah dihentikan
+const PILIHAN_ULANG = [1, 3, 5, 10, 0]; // 0 = Terus
+let ulangTotal = 1;
+let ulangKe = 1;
+let jedaUlangTimer = null;
 let cekSiapAudio = false;
 let panelAudio = null;
 let unduhanAudio = null;
@@ -2689,6 +2695,15 @@ async function mulaiUnduhAudio(panel) {
   }
 }
 
+const labelUlang = (pilihan) =>
+  ({ 1: 'Ulang: 1×', 3: 'Ulang: 3×', 5: 'Ulang: 5×', 10: 'Ulang: 10×', 0: 'Ulang: Terus' }[pilihan] ||
+    'Ulang: 1×');
+
+function teksHitunganUlang() {
+  if (statusAudio !== 'memutar' || ulangTotal <= 1) return '';
+  return ulangTotal === Infinity ? `Ke-${ulangKe} · Terus` : `${ulangKe} dari ${ulangTotal}`;
+}
+
 function renderDengar() {
   const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
@@ -2700,16 +2715,27 @@ function renderDengar() {
   const label = { memutar: 'Hentikan', selesai: 'Dengar lagi' }[statusAudio] || 'Dengar';
   dom.dengarLabel.textContent = label;
   dom.btnDengar.setAttribute('aria-label', `${label} ayat ${ayah.nomor}`);
+  if (dom.btnUlangAudio) {
+    const pilihan = labelUlang(AppState.audioUlang);
+    dom.btnUlangAudio.textContent = pilihan;
+    dom.btnUlangAudio.setAttribute('aria-label', `Pilih jumlah pengulangan ayat, sekarang ${pilihan}`);
+  }
   dom.dengarStatus.textContent =
     statusAudio === 'gagal'
       ? navigator.onLine
         ? 'Audio belum bisa diputar. Coba lagi, ya.'
         : 'Audio belum tersedia offline. Unduh dulu, ya.'
-      : '';
+      : teksHitunganUlang();
 }
 
 /** Hentikan dan lepaskan audio, supaya ayat lama tidak mungkin terputar lagi. */
 function hentikanAudio(statusBaru = 'siap') {
+  if (jedaUlangTimer) {
+    clearTimeout(jedaUlangTimer);
+    jedaUlangTimer = null;
+  }
+  ulangKe = 1;
+  ulangTotal = 1;
   putaranAudio += 1;
   statusAudio = statusBaru;
   if (dom.audioAyah.hasAttribute('src')) {
@@ -2725,12 +2751,52 @@ function putarAudioSekarang(surah, ayah) {
   const nomor = entri?.nomor ?? surah.nomor;
   if (!nomor) return;
   const putaran = ++putaranAudio;
+  if (jedaUlangTimer) {
+    clearTimeout(jedaUlangTimer);
+    jedaUlangTimer = null;
+  }
+  ulangTotal = AppState.audioUlang === 0 ? Infinity : AppState.audioUlang;
+  ulangKe = 1;
   statusAudio = 'memutar';
   dom.audioAyah.src = urlAudio(nomor, ayah.nomor);
   renderDengar();
   dom.audioAyah.play().catch(() => {
     if (putaran === putaranAudio) hentikanAudio('gagal');
   });
+}
+
+function lanjutkanUlang(putaran) {
+  if (putaran !== putaranAudio || statusAudio !== 'memutar') return;
+  const audio = dom.audioAyah;
+  if (!audio.hasAttribute('src')) return;
+  audio.currentTime = 0;
+  audio.play().catch(() => {
+    if (putaran === putaranAudio) hentikanAudio('gagal');
+  });
+}
+
+function selesaiSatuPutaran(audio) {
+  if (statusAudio !== 'memutar' || !audio.ended) return;
+  if (ulangTotal !== Infinity && ulangKe >= ulangTotal) {
+    hentikanAudio('selesai');
+    return;
+  }
+  ulangKe += 1;
+  renderDengar();
+  const putaran = putaranAudio;
+  jedaUlangTimer = setTimeout(() => {
+    jedaUlangTimer = null;
+    lanjutkanUlang(putaran);
+  }, 1000);
+}
+
+function gantiUlangAudio() {
+  SFX.playTap();
+  if (statusAudio === 'memutar') hentikanAudio();
+  const i = PILIHAN_ULANG.indexOf(AppState.audioUlang);
+  AppState.audioUlang = PILIHAN_ULANG[(i + 1) % PILIHAN_ULANG.length];
+  persistState();
+  renderDengar();
 }
 
 async function toggleDengar() {
@@ -2762,9 +2828,8 @@ function bindAudio() {
   const audio = dom.audioAyah;
   dom.btnDengar.addEventListener('click', toggleDengar);
   // Event media datang belakangan, jadi keadaan audio saat ini selalu diperiksa ulang.
-  audio.addEventListener('ended', () => {
-    if (statusAudio === 'memutar' && audio.ended) hentikanAudio('selesai');
-  });
+  audio.addEventListener('ended', () => selesaiSatuPutaran(audio));
+  dom.btnUlangAudio?.addEventListener('click', gantiUlangAudio);
   // Dijeda dari luar aplikasi, mis. ada telepon masuk atau tombol headset.
   audio.addEventListener('pause', () => {
     if (statusAudio === 'memutar' && audio.paused && !audio.ended) hentikanAudio();
