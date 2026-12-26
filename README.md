@@ -2,7 +2,11 @@
 
 PWA statis untuk latihan hafalan **Juz 30** (37 surah, 564 ayat) dengan teks
 **Mushaf Standar Indonesia**, terjemahan **Kemenag RI**, dan pewarnaan hukum
-**tajwid**. Ringan, tanpa akun, tanpa server, dan bisa dipakai offline setelah
+**tajwid**. Ringan, tanpa akun, dan **progres tetap tanpa server**: seluruh
+progres hafalan hanya tersimpan di perangkat. Satu-satunya yang dikirim ke luar
+adalah isian formulir "Kirim masukan" di Pengaturan yang ditulis pengguna
+sendiri (nama panggilan, isi masukan, versi aplikasi, dan jenis HP) — tidak ada
+data hafalan yang ikut terkirim. Bisa dipakai offline setelah
 dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
 114 surah dapat dibaca dan dilatih, dengan data surah 1–77 dimuat saat dipilih.
 

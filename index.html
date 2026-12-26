@@ -969,6 +969,68 @@
             ></p>
           </div>
 
+          <!-- Kirim masukan dari aplikasi (MP-23) -->
+          <div class="panel-card" id="kartu-masukan">
+            <h2 class="panel-title">Kirim masukan</h2>
+            <form id="form-masukan" novalidate>
+              <div class="field-group">
+                <label class="field-label" for="masukan-nama"
+                  >Nama panggilan (boleh kosong)</label
+                >
+                <input
+                  id="masukan-nama"
+                  name="nama"
+                  class="masukan-input"
+                  type="text"
+                  maxlength="40"
+                  autocomplete="off"
+                  enterkeyhint="next"
+                />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="masukan-isi">Masukan</label>
+                <textarea
+                  id="masukan-isi"
+                  name="masukan"
+                  class="masukan-input masukan-isi"
+                  rows="4"
+                  maxlength="1000"
+                  required
+                ></textarea>
+              </div>
+              <p class="masukan-keterangan" id="masukan-keterangan">
+                Jangan tulis nama lengkap atau data anak. Versi aplikasi dan
+                jenis HP ikut terkirim.
+              </p>
+              <!-- Kolom jebakan robot: tersembunyi dari pengguna, pembaca layar,
+                   dan urutan Tab. -->
+              <div class="masukan-jebakan" aria-hidden="true" hidden>
+                <label for="masukan-jebakan">Jebakan</label>
+                <input
+                  id="masukan-jebakan"
+                  name="jebakan"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
+              <button
+                type="submit"
+                id="btn-kirim-masukan"
+                class="touch-btn-sm btn-backup-secondary"
+              >
+                <span id="btn-kirim-masukan-teks">Kirim</span>
+              </button>
+              <p
+                id="masukan-status"
+                class="backup-feedback"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></p>
+            </form>
+          </div>
+
           <!-- Yang baru: catatan pembaruan untuk orang tua, terbaca luring -->
           <div class="panel-card">
             <details id="changelog" class="changelog">
@@ -976,6 +1038,7 @@
               <div class="changelog-daftar">
                 <h3 class="changelog-tanggal">26 Desember 2026</h3>
                 <ul class="changelog-poin">
+                  <li>Kirim masukan langsung dari aplikasi</li>
                   <li>Bagikan aplikasi ke teman</li>
                   <li>Audio ayat bisa diulang otomatis</li>
                   <li>Tombol Dengar dan Susun lebih besar di Beranda</li>

@@ -1885,6 +1885,45 @@ a:focus-visible {
   background-color: var(--bg-subtle);
 }
 
+/* Kirim masukan (MP-23) */
+#form-masukan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.masukan-input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.masukan-isi {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.masukan-keterangan {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Kolom jebakan robot: tidak terlihat dan tidak bisa dijangkau Tab. */
+.masukan-jebakan,
+.masukan-jebakan[hidden] {
+  display: none;
+}
+
 .backup-feedback {
   margin: 0;
   padding: 10px 12px;

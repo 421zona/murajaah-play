@@ -171,7 +171,7 @@ test('MP-24: tombol bagikan utuh di lebar 360 px dan changelog memuat poinnya', 
   const nama = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const tanggal = `${hari.getDate()} ${nama[hari.getMonth()]} ${hari.getFullYear()}`;
   assert.equal(judul[0], tanggal);
-  assert.equal(isi[0], 'Bagikan aplikasi ke teman');
+  assert.equal(isi.includes('Bagikan aplikasi ke teman'), true);
   assert.equal(isi.filter((x) => x === 'Bagikan aplikasi ke teman').length, 1);
-  assert.equal(isi.includes('Kirim masukan langsung dari aplikasi'), false, 'bagian MP-23 belum dikerjakan');
+  assert.equal(isi.includes('Kirim masukan langsung dari aplikasi'), true, 'bagian MP-23 sudah dikerjakan');
 });

@@ -19,6 +19,7 @@ import {
   shouldShowBackupReminder,
 } from './storage.js';
 import { SFX } from './sfx.js';
+import { kirimMasukan, periksaIsian } from './masukan.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
 import {
@@ -990,6 +991,14 @@ const dom = {
   // Bagikan aplikasi
   btnBagikan: document.getElementById('btn-bagikan'),
   bagikanStatus: document.getElementById('bagikan-status'),
+  // Kirim masukan (MP-23)
+  formMasukan: document.getElementById('form-masukan'),
+  masukanNama: document.getElementById('masukan-nama'),
+  masukanIsi: document.getElementById('masukan-isi'),
+  masukanJebakan: document.getElementById('masukan-jebakan'),
+  btnKirimMasukan: document.getElementById('btn-kirim-masukan'),
+  btnKirimMasukanTeks: document.getElementById('btn-kirim-masukan-teks'),
+  masukanStatus: document.getElementById('masukan-status'),
   halaman: document.getElementById('halaman-mushaf'),
   halamanJudulLatin: document.getElementById('halaman-judul-latin'),
   halamanJudulArab: document.getElementById('halaman-judul-arab'),
@@ -3107,6 +3116,115 @@ async function bagikanAplikasiHandler() {
   tampilkanStatusBagikan('Gagal menyalin teks. Coba lagi.', true);
 }
 
+// ---- Kirim masukan dari aplikasi (MP-23) -----------------------------------
+// Tampilan saja: semua pemeriksaan, penyusunan JSON, dan pengiriman ada di
+// masukan.js. Draf isian disimpan terpisah dari data progres supaya tulisan
+// pengguna tidak hilang saat pindah layar atau memuat ulang, dan supaya
+// kegagalan kirim tidak pernah menghapus tulisan.
+const VERSI_APLIKASI = '2.4.0';
+const KUNCI_DRAF_MASUKAN = 'hafalan_juz30_masukan_draf_v1';
+let masukanSedang = false;
+
+function ambilIsianMasukan() {
+  return {
+    nama: dom.masukanNama?.value ?? '',
+    masukan: dom.masukanIsi?.value ?? '',
+    jebakan: dom.masukanJebakan?.value ?? '',
+  };
+}
+
+function simpanDrafMasukan() {
+  try {
+    const { nama, masukan } = ambilIsianMasukan();
+    localStorage.setItem(KUNCI_DRAF_MASUKAN, JSON.stringify({ nama, masukan }));
+  } catch {
+    // Penyimpanan penuh atau diblokir: isian tetap ada selama halaman terbuka.
+  }
+}
+
+function pulihkanDrafMasukan() {
+  try {
+    const teks = localStorage.getItem(KUNCI_DRAF_MASUKAN);
+    if (!teks) return;
+    const draf = JSON.parse(teks);
+    if (dom.masukanNama && typeof draf?.nama === 'string') {
+      dom.masukanNama.value = draf.nama;
+    }
+    if (dom.masukanIsi && typeof draf?.masukan === 'string') {
+      dom.masukanIsi.value = draf.masukan;
+    }
+  } catch {
+    // Draf rusak diabaikan; isian dimulai kosong.
+  }
+}
+
+function tampilkanStatusMasukan(pesan, gagal) {
+  if (!dom.masukanStatus) return;
+  dom.masukanStatus.textContent = pesan;
+  dom.masukanStatus.classList.toggle('is-error', Boolean(gagal));
+  dom.masukanStatus.hidden = false;
+}
+
+function aturTombolMasukan(mengirim) {
+  if (dom.btnKirimMasukan) dom.btnKirimMasukan.disabled = mengirim;
+  const teks = dom.btnKirimMasukanTeks || dom.btnKirimMasukan;
+  if (teks) teks.textContent = mengirim ? 'Mengirim…' : 'Kirim';
+}
+
+async function kirimMasukanHandler(event) {
+  event?.preventDefault();
+  if (masukanSedang) return;
+  SFX.playTap();
+  const isian = ambilIsianMasukan();
+  const periksa = periksaIsian({ nama: isian.nama, masukan: isian.masukan });
+  if (!periksa.sah) {
+    const pesan = periksa.galat.masukan || periksa.galat.nama;
+    tampilkanStatusMasukan(pesan, true);
+    return;
+  }
+
+  masukanSedang = true;
+  aturTombolMasukan(true);
+  tampilkanStatusMasukan('Mengirim…', false);
+
+  let hasil;
+  try {
+    hasil = await kirimMasukan({
+      nama: periksa.nilai.nama,
+      masukan: periksa.nilai.masukan,
+      versi: VERSI_APLIKASI,
+      jebakan: isian.jebakan,
+    });
+  } catch {
+    hasil = { status: 'gagal', sebab: 'jaringan' };
+  } finally {
+    masukanSedang = false;
+    aturTombolMasukan(false);
+  }
+
+  if (hasil.status === 'terkirim') {
+    tampilkanStatusMasukan('Terkirim, terima kasih!', false);
+    if (dom.masukanIsi) dom.masukanIsi.value = '';
+    simpanDrafMasukan();
+    return;
+  }
+  if (hasil.status === 'ditolak') {
+    tampilkanStatusMasukan('Belum bisa terkirim. Coba lagi nanti.', true);
+    return;
+  }
+  // Offline, lewat batas waktu, atau gagal jaringan: tulisan tetap utuh.
+  tampilkanStatusMasukan('Gagal terkirim. Cek internet, lalu coba lagi.', true);
+  simpanDrafMasukan();
+}
+
+function pasangFormMasukan() {
+  if (!dom.formMasukan) return;
+  pulihkanDrafMasukan();
+  dom.formMasukan.addEventListener('submit', kirimMasukanHandler);
+  dom.masukanNama?.addEventListener('input', simpanDrafMasukan);
+  dom.masukanIsi?.addEventListener('input', simpanDrafMasukan);
+}
+
 // Banner hanya boleh MUNCUL saat aplikasi dibuka (allowShow), agar tidak
 // menggeser tombol di tengah latihan. Menyembunyikan boleh kapan saja.
 function renderBackupReminder({ allowShow = false } = {}) {
@@ -4074,6 +4192,7 @@ function bindEvents() {
   dom.btnExportProgress.addEventListener('click', handleExportProgress);
   dom.btnBackupReminderExport.addEventListener('click', handleExportProgress);
   dom.btnBagikan?.addEventListener('click', bagikanAplikasiHandler);
+  pasangFormMasukan();
 
   dom.btnCloseBackupReminder.addEventListener('click', () => {
     SFX.playTap();
