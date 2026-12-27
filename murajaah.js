@@ -171,7 +171,7 @@ export function statusSetelahSusun({ kesalahan = 0, statusLama = null } = {}) {
   if (statusLama === 'hafal') {
     return { status: 'hafal', pesan: `Selesai disusun dengan ${jumlah} kesalahan — tetap hafal.` };
   }
-  return { status: 'ulang', pesan: `Selesai disusun dengan ${jumlah} kesalahan — ayat ini perlu diulang.` };
+  return { status: 'ulang', pesan: `Ayat ini sudah tercatat. Ada ${jumlah} kesalahan, jadi nanti kita ulang lagi.` };
 }
 
 /**

@@ -1175,6 +1175,16 @@ a:focus-visible {
   color: var(--text-secondary);
 }
 
+/* Keterangan kata pengecoh: satu baris rapat di atas pilihan kata */
+.susun-pengecoh {
+  margin: 0 0 -6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
 .options-bank {
   display: flex;
   flex-wrap: wrap;

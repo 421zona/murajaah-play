@@ -145,7 +145,7 @@ test('status setelah Susun: tanpa salah jadi hafal, ada salah jadi perlu diulang
     const ulang = statusSetelahSusun({ kesalahan: n, statusLama: 'belum' });
     assert.equal(ulang.status, 'ulang');
     assert.match(ulang.pesan, new RegExp(`${n} kesalahan`));
-    assert.match(ulang.pesan, /perlu diulang/);
+    assert.match(ulang.pesan, /sudah tercatat.*nanti kita ulang lagi/);
   }
 });
 

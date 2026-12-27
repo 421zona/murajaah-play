@@ -256,7 +256,7 @@ test('susun dengan satu kesalahan: perlu diulang, halaman mushaf tetap terisi', 
   await susunAyat(a.page, 'an-nas', 0);
   await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
 
-  assert.match((await a.page.textContent('#game-feedback-text')).trim(), /1 kesalahan.*perlu diulang/);
+  assert.match((await a.page.textContent('#game-feedback-text')).trim(), /sudah tercatat.*1 kesalahan.*ulang lagi/);
   const s = await a.simpanan();
   assert.equal(s.progress['an-nas']['1'].status, 'ulang', 'bukan hafal');
   assert.deepEqual(s.levelSelesai, ['an-nas:1'], 'level tetap tercatat selesai');
@@ -309,7 +309,7 @@ test('"Mulai ulang susunan" tidak menghapus hitungan kesalahan hari ini', async 
   await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
   assert.equal(
     (await a.page.textContent('#game-feedback-text')).trim(),
-    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.',
+    'Ayat ini sudah tercatat. Ada 1 kesalahan, jadi nanti kita ulang lagi.',
     '…kesalahan hari ini tetap terhitung'
   );
   const s = await a.simpanan();
@@ -335,7 +335,7 @@ test('"Ulangi ayat" setelah selesai tetap menghitung kesalahan hari ini', async 
 
   assert.equal(
     (await a.page.textContent('#game-feedback-text')).trim(),
-    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.'
+    'Ayat ini sudah tercatat. Ada 1 kesalahan, jadi nanti kita ulang lagi.'
   );
   const s = await a.simpanan();
   assert.equal(s.progress['an-nas']['1'].status, 'ulang');
@@ -354,7 +354,7 @@ test('catatan salah hari ini bertahan setelah halaman dimuat ulang', async (t) =
 
   assert.equal(
     (await a.page.textContent('#game-feedback-text')).trim(),
-    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.',
+    'Ayat ini sudah tercatat. Ada 1 kesalahan, jadi nanti kita ulang lagi.',
     '…tetapi ayat pernah salah hari ini'
   );
   const s = await a.simpanan();
@@ -518,7 +518,7 @@ test('nyawa dan susunan tersimpan saat pindah ayat lalu kembali', async (t) => {
   await a.page.waitForFunction(() => !document.querySelector('.ayat-terbang'));
   assert.equal(
     (await a.page.textContent('#game-feedback-text')).trim(),
-    'Selesai disusun dengan 1 kesalahan — ayat ini perlu diulang.'
+    'Ayat ini sudah tercatat. Ada 1 kesalahan, jadi nanti kita ulang lagi.'
   );
   const s = await a.simpanan();
   assert.equal(s.progress['an-nas']['1'].status, 'ulang');
@@ -1587,6 +1587,7 @@ test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuk
     'Bagikan aplikasi ke teman',
     'Perbaikan aplikasi yang tidak bereaksi',
     'Tanda waqaf tampil utuh saat Warna Tajwid menyala',
+    'Susun memberi tahu kalau ada kata dari ayat lain',
     'Audio ayat bisa diulang otomatis',
     'Tombol Dengar dan Susun lebih besar di Beranda',
     'Warna tajwid lebih mudah ditemukan',
@@ -2200,4 +2201,85 @@ test('Dampingi menyembunyikan hati dan Diulang, umpan balik dan Dengar tetap ada
       assert.ok((await a.page.evaluate(() => document.documentElement.scrollWidth)) <= width, `${mode} ${width}px meluber`);
     }
   }
+});
+
+test('MP-31: Susun memberi tahu ada kata dari ayat lain sebelum kata pertama dipilih', async (t) => {
+  const a = await buka(t, {}, { mode: 'susun' });
+  await a.page.setViewportSize({ width: 360, height: 740 });
+  await a.lanjut();
+  const ukur = () =>
+    a.page.evaluate(() => {
+      const info = document.getElementById('susun-pengecoh');
+      const kotak = info.getBoundingClientRect();
+      const bank = document.getElementById('options-bank').getBoundingClientRect();
+      const bagian = document.getElementById('options-section').getBoundingClientRect();
+      return {
+        teks: info.textContent,
+        tampil: !info.hidden && kotak.height > 0,
+        tinggi: Math.round(kotak.height),
+        diAtasKata: kotak.bottom <= bank.top,
+        jarakKata: Math.round(bank.top - bagian.top),
+        meluber: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+  const awal = await ukur();
+  assert.equal(awal.teks, 'Awas, ada 1 kata dari ayat lain.');
+  assert.equal(awal.tampil, true);
+  assert.equal(awal.diAtasKata, true);
+  assert.ok(awal.tinggi <= 20, `satu baris (dapat ${awal.tinggi}px)`);
+  assert.equal(awal.meluber, 0);
+
+  // Kata tidak bergeser setelah salah maupun benar.
+  await ketukSalah(a.page, 'an-nas', 0, 0);
+  assert.deepEqual(await ukur(), awal, 'tetap di tempat setelah salah');
+  await susunAyat(a.page, 'an-nas', 0, { sampai: 1 });
+  assert.deepEqual(await ukur(), awal, 'tetap di tempat setelah benar');
+
+  // Ayat yang potongannya sudah cukup tidak memakai pengecoh, jadi tanpa keterangan.
+  const [surahId, index] = await a.page.evaluate(async () => {
+    const data = await (await fetch('./data/juz30-ramah-anak.json')).json();
+    for (const s of data.surah) {
+      const i = s.ayat.findIndex((ayat) => ayat.potongan.length >= 4);
+      if (i >= 0) return [s.id, i];
+    }
+    return [];
+  });
+  assert.ok(surahId, 'ada ayat dengan 4 potongan atau lebih');
+  const b = await buka(t, {}, { mode: 'susun', activeSurahId: surahId, activeAyahIndex: index });
+  await b.lanjut();
+  await b.page.waitForSelector('.option-word-btn');
+  assert.equal(await b.tampil('#susun-pengecoh'), false);
+});
+
+test('MP-33: buka cadangan ikut memulihkan hari latihan, salah hari ini, dan susunan tertunda', async (t) => {
+  const kemarin = new Date();
+  kemarin.setDate(kemarin.getDate() - 1);
+  const dua = (n) => String(n).padStart(2, '0');
+  const tglKemarin = `${kemarin.getFullYear()}-${dua(kemarin.getMonth() + 1)}-${dua(kemarin.getDate())}`;
+  const a = await buka(t, {}, {
+    susunTertunda: { 'al-falaq:1': { placedCount: 1, lives: 2, kesalahan: 1, wrongArab: null } },
+    surahDiunduh: ['al-mulk'],
+  });
+  await a.page.setInputFiles('#input-import-progress', {
+    name: 'cadangan.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        progres: { 'an-nas': { 2: ULANG } },
+        hariLatihan: [tglKemarin, hariLokal()],
+        salahHariIni: { 'an-nas:2': { tanggal: hariLokal(), jumlah: 1 } },
+        susunTertunda: { 'an-nas:3': { placedCount: 1, lives: 3, kesalahan: 0, wrongArab: null } },
+        surahDiunduh: ['yasin'],
+      })
+    ),
+  });
+  await a.page.waitForFunction(
+    (k) => JSON.parse(localStorage.getItem(k)).progress?.['an-nas']?.['2']?.status === 'ulang',
+    KEY
+  );
+  const s = await a.simpanan();
+  assert.deepEqual(s.hariLatihan, [tglKemarin, hariLokal()]);
+  assert.deepEqual(s.salahHariIni, { 'an-nas:2': { tanggal: hariLokal(), jumlah: 1 } });
+  assert.deepEqual(Object.keys(s.susunTertunda), ['an-nas:3']);
+  assert.deepEqual(s.surahDiunduh, ['al-mulk'], 'berkas surah milik HP ini, bukan HP lama');
 });

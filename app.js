@@ -951,6 +951,7 @@ const dom = {
   gameFeedbackText: document.getElementById('game-feedback-text'),
   btnRestartLevel: document.getElementById('btn-restart-level'),
   optionsSection: document.getElementById('options-section'),
+  susunPengecoh: document.getElementById('susun-pengecoh'),
   optionsBank: document.getElementById('options-bank'),
   gameOutcomeBar: document.getElementById('game-outcome-bar'),
   btnGameRetry: document.getElementById('btn-game-retry'),
@@ -2226,6 +2227,12 @@ function renderSusunGameplay(surah, ayah) {
   dom.optionsBank.innerHTML = '';
   const showOptions = status === 'playing';
   dom.optionsSection.hidden = !showOptions;
+  // Dihitung dari semua pilihan (bukan yang tersisa) agar baris ini tidak hilang-timbul dan menggeser kata.
+  const jumlahPengecoh = options.filter((opt) => opt.isDistractor).length;
+  dom.susunPengecoh.hidden = jumlahPengecoh === 0;
+  dom.susunPengecoh.textContent = jumlahPengecoh
+    ? `Awas, ada ${jumlahPengecoh} kata dari ayat lain.`
+    : '';
 
   if (showOptions) {
     options.forEach((opt) => {
@@ -3823,6 +3830,10 @@ async function handleImportFileSelected(event) {
     AppState.skor = restored.skor;
     AppState.levelSelesai = restored.levelSelesai;
     AppState.progress = restored.progress;
+    // surahDiunduh sengaja tidak diambil: berkas surahnya ada di HP lama, bukan di HP ini.
+    AppState.hariLatihan = [...restored.hariLatihan];
+    AppState.salahHariIni = { ...restored.salahHariIni };
+    AppState.susunTertunda = { ...restored.susunTertunda };
     ringkasanSesi = '';
     perbaruiLatarTerbuka();
 
