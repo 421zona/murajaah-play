@@ -4033,6 +4033,7 @@ html[data-theme='dark'][data-latar='fajar'],
   align-items: center;
   gap: 10px;
   width: 100%;
+  flex: none;
   min-height: var(--touch-min);
   padding: 10px 12px;
   border: 1px solid var(--border-hairline);
