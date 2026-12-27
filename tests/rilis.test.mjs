@@ -48,3 +48,26 @@ test('rilis: semua aset PRECACHE_ASSETS ikut tersalin', async () => {
   assert.ok(aset.length > 20, 'daftar aset terbaca');
   assert.deepEqual(aset.filter((b) => !ikut(salin, b)), []);
 });
+
+// Gambar pratinjau tautan (og:image) harus bisa diambil dari alamat aplikasi,
+// ada di repo, ikut tersalin di deploy, dan cukup ringan untuk perayap tautan.
+test('rilis: og:image ada, di alamat aplikasi, ikut tersalin, di bawah 300 KB', async () => {
+  const APLIKASI = 'https://421zona.github.io/murajaah-play/';
+  const html = await baca('index.html');
+  const cocok = /<meta\s+property="og:image"\s+content="([^"]+)"/.exec(html);
+  assert.ok(cocok, 'meta og:image ada di index.html');
+  const alamat = cocok[1];
+  assert.ok(
+    alamat.startsWith(APLIKASI),
+    `alamat og:image berawalan ${APLIKASI} (dapat: ${alamat})`
+  );
+  const berkas = alamat.slice(APLIKASI.length);
+  const isi = await readFile(path.join(ROOT, berkas));
+  assert.ok(isi.length > 0, `${berkas} tidak kosong`);
+  assert.ok(
+    isi.length < 300 * 1024,
+    `${berkas} di bawah 300 KB (dapat: ${isi.length} bita)`
+  );
+  const salin = await yangDisalin();
+  assert.ok(ikut(salin, berkas), `folder ${berkas.split('/')[0]}/ ikut tersalin di deploy.yml`);
+});
