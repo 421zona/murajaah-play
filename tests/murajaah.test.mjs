@@ -5,11 +5,13 @@ import {
   bintangCapaian,
   catatSalahSusun,
   hapusSalahSusun,
+  hariBeruntun,
   hariTerlambat,
   jadwalkan,
   mingguan,
   salahSusunHariIni,
   statusSetelahSusun,
+  tambahHariLatihan,
 } from '../murajaah.js';
 import { parseImportedProgress } from '../storage.js';
 
@@ -69,6 +71,56 @@ test('bintang mingguan: tanpa progres tetap tujuh hari dan tidak ada yang terisi
   assert.equal(hari[0].tanggal, '2025-12-27');
   assert.equal(hari[6].tanggal, '2026-01-02');
   assert.ok(hari.every((h) => h.terisi === false));
+});
+
+test('bintang mingguan: Senin 3 ayat, Selasa mengulang ayat yang sama, keduanya menyala', () => {
+  const progress = {};
+  let hariLatihan = [];
+  const catat = (tanggal, daftar) => {
+    for (const nomor of daftar) {
+      const lama = progress['an-nas']?.[nomor];
+      progress['an-nas'] = progress['an-nas'] || {};
+      progress['an-nas'][nomor] = jadwalkan(lama, tanggal === '2026-12-21', tanggal);
+      hariLatihan = tambahHariLatihan(hariLatihan, tanggal);
+    }
+  };
+  catat('2026-12-21', ['1', '2', '3']); // Senin
+  catat('2026-12-22', ['1']); // Selasa: ayat 1 diulang (lupa)
+  const hari = mingguan(progress, new Date(2026, 11, 22, 9), 7, hariLatihan);
+  assert.deepEqual(hari.map((h) => h.terisi), [false, false, false, false, false, true, true]);
+  assert.equal(progress['an-nas']['1'].terakhir, '2026-12-22');
+  assert.deepEqual(hariLatihan, ['2026-12-21', '2026-12-22']);
+});
+
+test('bintang mingguan: latihan Al-Fatihah (luar Juz 30) menyalakan bintang', () => {
+  const progress = { 'al-fatihah': { 1: { status: 'hafal', tingkat: 0, terakhir: '2026-12-27' } } };
+  const hari = mingguan(progress, new Date(2026, 11, 27, 9), 7, ['2026-12-27']);
+  assert.equal(hari[6].terisi, true);
+  const hanyaDariHariLatihan = mingguan({}, new Date(2026, 11, 27, 9), 7, ['2026-12-24']);
+  assert.equal(hanyaDariHariLatihan[3].terisi, true);
+});
+
+test('hari berturut-turut: dihitung melewati pergantian bulan, 0 bila terputus', () => {
+  const hariLatihan = ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'];
+  assert.equal(hariBeruntun(hariLatihan, '2027-01-02'), 5);
+  assert.equal(hariBeruntun(hariLatihan, '2027-01-03'), 0, 'hari ini belum latihan: tidak ada kalimat');
+  assert.equal(hariBeruntun(['2027-01-02'], '2027-01-02'), 1, 'satu hari belum perlu tulisan');
+  assert.equal(hariBeruntun(['2026-12-30', '2027-01-01', '2027-01-02'], '2027-01-02'), 2);
+  assert.equal(hariBeruntun([], '2027-01-02'), 0);
+});
+
+test('hariLatihan: nilai rusak dibuang, unik, urut naik, simpan 60 terakhir', () => {
+  const kotor = ['2026-12-05', 'bukan', '2026-02-30', 7, null, '2026-12-05', '2026-13-01', '2026-12-01'];
+  assert.deepEqual(tambahHariLatihan(kotor, '2026-12-06'), ['2026-12-01', '2026-12-05', '2026-12-06']);
+  const banyak = Array.from({ length: 70 }, (_, i) => {
+    const d = new Date(2026, 0, 1 + i);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }).reverse();
+  const rapi = tambahHariLatihan(banyak, '2026-03-12');
+  assert.equal(rapi.length, 60);
+  assert.equal(rapi[0], '2026-01-12');
+  assert.equal(rapi[59], '2026-03-12');
 });
 
 test('bintang capaian: persentase ayat jadi 0–5 bintang', () => {

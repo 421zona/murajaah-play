@@ -36,8 +36,13 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
   1, 3, 7, 14, lalu 30 hari; ayat yang lupa langsung masuk antrean. Sesi
   maksimal 10 ayat: baca dari ingatan, lihat, lalu jawab Lupa atau Ingat.
 - **Bintang mingguan**: deretan tujuh bintang di layar Hafalanku menandai
-  hari-hari yang ada latihan, dihitung dari tanggal muraja'ah terakhir
-  tiap ayat.
+  hari-hari yang ada latihan. Tanggal latihan disimpan terpisah (60 hari
+  terakhir), jadi mengulang ayat yang sama di hari lain tidak memadamkan
+  bintang hari sebelumnya. Latihan surah di luar Juz 30 juga ikut menyalakan
+  bintang; hadiah latar dan ★ surah tetap khusus Juz 30. Bila latihan hari
+  berturut-turut sampai hari ini 2 hari atau lebih, muncul tulisan
+  "3 hari berturut-turut" di bawah deretan bintang; bila terputus tidak ada
+  tulisan apa pun.
 - **Latar halaman**: enam latar kegiatan yang terbuka seiring hafalan —
   Pesawat Kertas, Mobil-Mobilan (3 ayat), Panahan (1 surah penuh), Renang
   (20 ayat), Layang-Layang (8 surah penuh), dan Sepeda (20 surah penuh).

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STORAGE_KEY, loadProgressState, parseImportedProgress, saveProgressState } from '../storage.js';
+import { STORAGE_KEY, exportProgressToFile, loadProgressState, parseImportedProgress, saveProgressState } from '../storage.js';
 
 test('impor menolak input bukan JSON / terlalu besar', () => {
   assert.throws(() => parseImportedProgress('bukan json'));
@@ -133,6 +133,117 @@ test('salahHariIni: cadangan lama tetap terbaca, nilai baru disaring, simpan-mua
     simpanan.set(STORAGE_KEY, JSON.stringify({ levelSelesai: ['an-nas:1'] }));
     assert.deepEqual(loadProgressState().salahHariIni, {}, 'state lama tanpa field tetap aman');
   } finally {
+    delete globalThis.window;
+  }
+});
+
+test('state v75 lengkap: muat, simpan ulang, semua field lama sama persis', () => {
+  const v75 = {
+    activeSurahId: 'al-fatihah',
+    activeAyahIndex: 2,
+    ayatTerakhir: { surahId: 'al-fatihah', nomor: 3, index: 2 },
+    mode: 'baca',
+    showTranslation: false,
+    presetAnak: 'mandiri',
+    arabicSize: 'lg',
+    arabicFont: 'jelas',
+    modeLengkap: true,
+    tajwidColors: true,
+    theme: 'dark',
+    latar: 'langit',
+    latarTerbuka: ['kertas', 'langit'],
+    soundMuted: true,
+    audioUlang: 3,
+    surahSort: 'mushaf',
+    skor: 42,
+    levelSelesai: ['an-nas:1', 'an-nas:2'],
+    salahHariIni: { 'an-nas:1': { tanggal: '2026-12-25', jumlah: 2 } },
+    susunTertunda: { 'an-nas:2': { placedCount: 1, lives: 2, kesalahan: 1, wrongArab: 'قُلْ' } },
+    progress: {
+      'an-nas': {
+        1: { status: 'hafal', repeats: 2, tingkat: 3, terakhir: '2026-12-20' },
+        2: { status: 'ulang', repeats: 0, tingkat: 0, terakhir: '2026-12-24' },
+      },
+      'al-fatihah': { 1: { status: 'hafal', repeats: 1, tingkat: 1, terakhir: '2026-12-26' } },
+    },
+    surahDiunduh: ['al-fatihah'],
+    terakhirEkspor: '2026-12-01T00:00:00.000Z',
+    pengingatCadanganDitutup: '2026-12-02T00:00:00.000Z',
+    pengenalanSelesai: true,
+  };
+  const simpanan = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => simpanan.get(k) ?? null,
+      setItem: (k, v) => simpanan.set(k, v),
+    },
+  };
+  try {
+    simpanan.set(STORAGE_KEY, JSON.stringify(v75));
+    const awal = loadProgressState();
+    saveProgressState(awal);
+    const ulang = loadProgressState();
+    const { hariLatihan: _a, ...lamaAwal } = awal;
+    const { hariLatihan: _u, ...lamaUlang } = ulang;
+    assert.deepEqual(lamaUlang, lamaAwal, 'semua field lama sama persis setelah simpan ulang');
+    assert.deepEqual(ulang.progress, awal.progress);
+    assert.deepEqual(ulang.skor, 42);
+    assert.equal(awal.mode, 'baca');
+    assert.equal(awal.activeSurahId, 'al-fatihah');
+    assert.deepEqual(ulang.hariLatihan, ['2026-12-20', '2026-12-24', '2026-12-26']);
+  } finally {
+    delete globalThis.window;
+  }
+});
+
+test('hariLatihan: cadangan lama aman, nilai rusak dibuang, ekspor-impor mempertahankan', async () => {
+  const lama = parseImportedProgress(
+    JSON.stringify({ skor: 1, progress: { 'an-nas': { 1: { status: 'hafal', terakhir: '2026-12-24' } } } })
+  );
+  assert.deepEqual(lama.hariLatihan, ['2026-12-24'], 'cadangan tanpa hariLatihan tetap terbuka');
+
+  const kotor = parseImportedProgress(
+    JSON.stringify({
+      skor: 1,
+      hariLatihan: ['2026-12-22', 'x', '2026-02-30', 3, '2026-12-22', '2026-12-21', null],
+      progress: { 'an-nas': { 1: { status: 'hafal', terakhir: '2026-12-24' } } },
+    })
+  );
+  assert.deepEqual(kotor.hariLatihan, ['2026-12-21', '2026-12-22', '2026-12-24']);
+
+  // Ekspor (lewat DOM tiruan) lalu impor: hariLatihan harus ikut.
+  let blob = null;
+  const link = { href: '', download: '', rel: '', click() {} };
+  globalThis.document = {
+    createElement: () => link,
+    body: { appendChild() {}, removeChild() {} },
+  };
+  globalThis.window = { setTimeout: () => 0 };
+  const asliCreate = URL.createObjectURL;
+  const asliRevoke = URL.revokeObjectURL;
+  URL.createObjectURL = (b) => {
+    blob = b;
+    return 'blob:test';
+  };
+  URL.revokeObjectURL = () => {};
+  try {
+    const state = parseImportedProgress(
+      JSON.stringify({
+        skor: 5,
+        hariLatihan: ['2026-12-26', '2026-12-27'],
+        progress: { 'al-fatihah': { 1: { status: 'hafal', terakhir: '2026-12-27' } } },
+      })
+    );
+    exportProgressToFile(state);
+    assert.ok(blob, 'blob cadangan dibuat');
+    const teks = await blob.text();
+    const kembali = parseImportedProgress(teks);
+    assert.deepEqual(kembali.hariLatihan, ['2026-12-26', '2026-12-27']);
+    assert.deepEqual(kembali.progress, state.progress);
+  } finally {
+    URL.createObjectURL = asliCreate;
+    URL.revokeObjectURL = asliRevoke;
+    delete globalThis.document;
     delete globalThis.window;
   }
 });

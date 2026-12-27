@@ -1580,6 +1580,7 @@ test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuk
   assert.deepEqual(judul, ['27 Desember 2026', '26 Desember 2026', '25 Desember 2026'], 'tiap tanggal jadi judul kecil');
   const isi = await a.page.$$eval('#changelog .changelog-poin li', (els) => els.map((e) => e.textContent.trim()));
   assert.deepEqual(isi, [
+    'Bintang latihan tidak hilang lagi saat ayat diulang',
     'Tombol Dengar langsung memutar, tanpa unduh dulu',
     'Kirim masukan langsung dari aplikasi',
     'Bagikan aplikasi ke teman',

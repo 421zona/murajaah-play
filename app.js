@@ -28,10 +28,13 @@ import {
   bintangCapaian,
   catatSalahSusun,
   hapusSalahSusun,
+  hariBeruntun,
+  hariIni,
   jadwalkan,
   mingguan,
   salahSusunHariIni,
   statusSetelahSusun,
+  tambahHariLatihan,
 } from './murajaah.js';
 import {
   DAFTAR_LATAR,
@@ -359,6 +362,8 @@ const AppState = {
   // Susun yang belum selesai (nyawa & kata terpasang) per ayat.
   susunTertunda: persisted.susunTertunda ? { ...persisted.susunTertunda } : {},
   progress: persisted.progress,
+  // Tanggal-tanggal latihan (bintang mingguan tidak padam saat ayat diulang).
+  hariLatihan: Array.isArray(persisted.hariLatihan) ? [...persisted.hariLatihan] : [],
   surahDiunduh: Array.isArray(persisted.surahDiunduh) ? [...persisted.surahDiunduh] : [],
   terakhirEkspor: persisted.terakhirEkspor,
   pengingatCadanganDitutup: persisted.pengingatCadanganDitutup,
@@ -494,6 +499,10 @@ function setAyahProgress(surahId, ayahNomor, patch) {
     AppState.progress[surahId] = {};
   }
   const current = getAyahProgress(surahId, ayahNomor);
+  if (patch.status === 'hafal' || patch.status === 'ulang') {
+    // Hari latihan dicatat terpisah dari tanggal "terakhir" tiap ayat.
+    AppState.hariLatihan = tambahHariLatihan(AppState.hariLatihan, hariIni());
+  }
   AppState.progress[surahId][String(ayahNomor)] = {
     ...current,
     ...patch,
@@ -1062,6 +1071,7 @@ const dom = {
   juzFeedback: document.getElementById('juz-feedback'),
   btnJuzKembali: document.getElementById('btn-juz-kembali'),
   bintangMinggu: document.getElementById('bintang-minggu'),
+  bintangBeruntun: document.getElementById('bintang-beruntun'),
   btnSemuaSurah: document.getElementById('btn-semua-surah'),
   panduanPendamping: document.getElementById('panduan-pendamping'),
   btnLanjut: document.getElementById('btn-lanjut'),
@@ -1542,7 +1552,7 @@ async function bukaSurahJelajah(entri, mulai, tombol) {
   }
 }
 
-/** Progres Juz 30 saja: latihan Jelajah tidak boleh mengubah bintang mingguan/reward. */
+/** Progres Juz 30 saja: hadiah latar dan ★ surah tidak terpengaruh latihan Jelajah. */
 function progressJuz30() {
   const ids = new Set((AppState.dataset?.surah || []).map((s) => s.id));
   const hasil = {};
@@ -1555,8 +1565,9 @@ function progressJuz30() {
 /** Deretan bintang tujuh hari terakhir: satu bintang untuk tiap hari latihan. */
 function renderBintangMinggu() {
   if (!dom.bintangMinggu) return;
+  const today = hariIni();
   dom.bintangMinggu.replaceChildren(
-    ...mingguan(progressJuz30()).map((hari) => {
+    ...mingguan(AppState.progress, new Date(), 7, AppState.hariLatihan).map((hari) => {
       const li = document.createElement('li');
       li.className = 'bintang-hari';
       li.classList.toggle('is-terisi', hari.terisi);
@@ -1577,6 +1588,11 @@ function renderBintangMinggu() {
       return li;
     })
   );
+  if (dom.bintangBeruntun) {
+    const beruntun = hariBeruntun(AppState.hariLatihan, today);
+    dom.bintangBeruntun.hidden = beruntun < 2;
+    dom.bintangBeruntun.textContent = beruntun >= 2 ? `${beruntun} hari berturut-turut` : '';
+  }
 }
 
 function renderRakMushaf() {

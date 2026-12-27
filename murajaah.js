@@ -14,6 +14,56 @@ export function hariIni(now = new Date()) {
   return `${now.getFullYear()}-${dua(now.getMonth() + 1)}-${dua(now.getDate())}`;
 }
 
+const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Benar hanya untuk tanggal 'YYYY-MM-DD' yang memang ada di kalender. */
+export function tanggalSah(nilai) {
+  if (typeof nilai !== 'string' || !POLA_TANGGAL.test(nilai)) return false;
+  const [tahun, bulan, hari] = nilai.split('-').map(Number);
+  const tanggal = new Date(tahun, bulan - 1, hari);
+  return (
+    tanggal.getFullYear() === tahun &&
+    tanggal.getMonth() === bulan - 1 &&
+    tanggal.getDate() === hari
+  );
+}
+
+/** Daftar hari latihan: tanggal sah, unik, urut naik, simpan `batas` terakhir. */
+export function rapikanHariLatihan(nilai, batas = 60) {
+  const unik = new Set();
+  if (Array.isArray(nilai)) {
+    for (const item of nilai) {
+      if (tanggalSah(item)) unik.add(item);
+    }
+  }
+  const urut = Array.from(unik).sort();
+  return batas > 0 ? urut.slice(-batas) : urut;
+}
+
+/** Catat satu hari latihan; hasilnya selalu rapi dan terbatas. */
+export function tambahHariLatihan(hariLatihan, tanggal = hariIni(), batas = 60) {
+  const unik = new Set(rapikanHariLatihan(hariLatihan, batas));
+  if (tanggalSah(tanggal)) unik.add(tanggal);
+  return Array.from(unik).sort().slice(-batas);
+}
+
+/**
+ * Jumlah hari berturut-turut yang berakhir hari ini.
+ * 0 bila hari ini belum ada latihan (tidak ada kalimat yang menyalahkan anak).
+ */
+export function hariBeruntun(hariLatihan, today = hariIni()) {
+  if (!tanggalSah(today)) return 0;
+  const sudah = new Set(rapikanHariLatihan(hariLatihan, 400));
+  const [tahun, bulan, hari] = today.split('-').map(Number);
+  let jumlah = 0;
+  let tanggal = new Date(tahun, bulan - 1, hari);
+  while (sudah.has(hariIni(tanggal))) {
+    jumlah += 1;
+    tanggal = new Date(tanggal.getFullYear(), tanggal.getMonth(), tanggal.getDate() - 1);
+  }
+  return jumlah;
+}
+
 /** Berapa hari sebuah ayat sudah lewat jatuh tempo; null bila belum waktunya. */
 export function hariTerlambat(entry, today = hariIni()) {
   if (!entry) return null;
@@ -46,9 +96,11 @@ export const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 /**
  * Tujuh hari terakhir (terlama lebih dulu, hari ini paling kanan).
  * `terisi` benar bila ada ayat yang ditandai hafal/ulang pada tanggal itu.
+ * `hariLatihan` (daftar tanggal latihan) ikut dihitung, dan tanggal `terakhir`
+ * dari progress semua surah tetap digabungkan.
  */
-export function mingguan(progress, now = new Date(), jumlahHari = 7) {
-  const sudah = new Set();
+export function mingguan(progress, now = new Date(), jumlahHari = 7, hariLatihan = []) {
+  const sudah = new Set(rapikanHariLatihan(hariLatihan, 400));
   for (const peta of Object.values(progress || {})) {
     if (!peta || typeof peta !== 'object') continue;
     for (const entri of Object.values(peta)) {

@@ -5,6 +5,7 @@
  */
 
 import { ID_LATAR, LATAR_BAWAAN } from './latar.js';
+import { rapikanHariLatihan, tanggalSah } from './murajaah.js';
 
 export const STORAGE_KEY = 'hafalan_juz30_state_v2';
 const LEGACY_STORAGE_KEY = 'hafalan_juz30_state_v1';
@@ -46,6 +47,7 @@ export function createDefaultPersistedState() {
     salahHariIni: {}, // { "surahId:nomor": { tanggal: 'YYYY-MM-DD', jumlah: n } } — kesalahan Susun hari ini
     susunTertunda: {}, // { "surahId:nomor": { placedCount, lives, kesalahan, wrongArab } } — Susun yang belum selesai
     progress: {}, // { [surahId]: { [ayahNomor]: { status: 'belum'|'ulang'|'hafal', repeats: number } } }
+    hariLatihan: [], // Tanggal lokal 'YYYY-MM-DD' saat ada ayat ditandai hafal/ulang (unik, urut naik, 60 terakhir)
     surahDiunduh: [], // ID surah 1–77 yang teksnya sudah pernah diunduh/dibuka dari Jelajah
     terakhirEkspor: null, // ISO timestamp cadangan terakhir
     pengingatCadanganDitutup: null, // ISO timestamp pengingat ditutup
@@ -215,6 +217,20 @@ function sanitizeState(raw) {
   }
   const safeProgress = { ...cleanProgress };
 
+  // Hari latihan: gabungkan field baru dengan tanggal "terakhir" dari progress
+  // supaya bintang yang sudah menyala tidak hilang setelah pembaruan.
+  const hariLatihanSet = new Set(
+    Array.isArray(raw.hariLatihan) ? rapikanHariLatihan(raw.hariLatihan, 400) : []
+  );
+  for (const peta of Object.values(safeProgress)) {
+    for (const entri of Object.values(peta)) {
+      if (entri && typeof entri.terakhir === 'string' && tanggalSah(entri.terakhir)) {
+        hariLatihanSet.add(entri.terakhir);
+      }
+    }
+  }
+  const hariLatihan = Array.from(hariLatihanSet).sort().slice(-60);
+
   const latarValid = new Set(ID_LATAR);
   const latarTerbukaSet = new Set([LATAR_BAWAAN]);
   if (Array.isArray(raw.latarTerbuka)) {
@@ -271,6 +287,7 @@ function sanitizeState(raw) {
     salahHariIni: Object.fromEntries(entriSalah),
     susunTertunda: Object.fromEntries(entriTertunda),
     progress: safeProgress,
+    hariLatihan,
     surahDiunduh: Array.from(surahDiunduhSet),
     terakhirEkspor: toIsoTimestamp(raw.terakhirEkspor),
     pengingatCadanganDitutup: toIsoTimestamp(raw.pengingatCadanganDitutup),
@@ -328,6 +345,7 @@ export function saveProgressState(state) {
       salahHariIni: state.salahHariIni,
       susunTertunda: state.susunTertunda,
       progress: state.progress,
+      hariLatihan: state.hariLatihan,
       surahDiunduh: state.surahDiunduh,
       terakhirEkspor: state.terakhirEkspor,
       pengingatCadanganDitutup: state.pengingatCadanganDitutup,
@@ -363,6 +381,7 @@ export function exportProgressToFile(state) {
     susunTertunda: clean.susunTertunda,
     ayatTerakhir: clean.ayatTerakhir,
     progres: clean.progress,
+    hariLatihan: clean.hariLatihan,
     surahDiunduh: clean.surahDiunduh,
     preferensi: {
       presetAnak: clean.presetAnak,
@@ -501,6 +520,7 @@ export function parseImportedProgress(jsonText) {
     salahHariIni: parsed.salahHariIni ?? prefs.salahHariIni,
     susunTertunda: parsed.susunTertunda ?? prefs.susunTertunda,
     progress: parsed.progres ?? parsed.progress,
+    hariLatihan: parsed.hariLatihan ?? prefs.hariLatihan,
     surahDiunduh: parsed.surahDiunduh ?? prefs.surahDiunduh,
     presetAnak: prefs.presetAnak ?? parsed.presetAnak,
     mode: prefs.mode ?? parsed.mode,
