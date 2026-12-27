@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v74';
+const CACHE_NAME = 'hafalan-juz30-cache-v75';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
 // Berkas surah lengkap (data/full/) punya cache sendiri: tidak ikut terhapus
 // saat CACHE_NAME naik, sama seperti audio. Versi di nama cache hanya naik bila
@@ -31,7 +31,7 @@ const PRECACHE_ASSETS = [
   './latar.js',
   './halaman.js',
   './rak.js',
-  './masukan.js',
+  './data/masukan.js',
   './manifest.json',
   './fonts/scheherazade-new-arabic-700.woff2',
   './fonts/amiri-quran-arabic-400.woff2',

@@ -19,7 +19,7 @@ import {
   shouldShowBackupReminder,
 } from './storage.js';
 import { SFX } from './sfx.js';
-import { kirimMasukan, periksaIsian } from './masukan.js';
+import { kirimMasukan, periksaIsian } from './data/masukan.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
 import {

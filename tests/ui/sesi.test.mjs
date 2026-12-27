@@ -1574,6 +1574,7 @@ test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuk
   assert.deepEqual(isi, [
     'Kirim masukan langsung dari aplikasi',
     'Bagikan aplikasi ke teman',
+    'Perbaikan aplikasi yang tidak bereaksi',
     'Audio ayat bisa diulang otomatis',
     'Tombol Dengar dan Susun lebih besar di Beranda',
     'Warna tajwid lebih mudah ditemukan',

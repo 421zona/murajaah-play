@@ -393,5 +393,5 @@ test('MP-23: changelog memuat poin kirim masukan dan CACHE_NAME naik', async (t)
   assert.equal(isi.filter((x) => x === 'Kirim masukan langsung dari aplikasi').length, 1);
   const sw = await readFile(join(ROOT, 'sw.js'), 'utf8');
   const nama = /const CACHE_NAME = '([^']+)'/.exec(sw)[1];
-  assert.equal(nama, 'hafalan-juz30-cache-v74');
+  assert.equal(nama, 'hafalan-juz30-cache-v75');
 });

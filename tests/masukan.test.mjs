@@ -19,7 +19,7 @@ import {
   kirimMasukan,
   periksaIsian,
   ringkasPerangkat,
-} from '../masukan.js';
+} from '../data/masukan.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const UA_ANDROID =
@@ -336,9 +336,9 @@ test('service worker: masukan.js masuk precache dan CACHE_NAME naik', async () =
   listener.install({ waitUntil: (p) => (tugas = p) });
   await tugas;
   const shell = isiCache.get(namaShell);
-  assert.ok(shell.has('./masukan.js'), 'masukan.js tersimpan untuk offline');
+  assert.ok(shell.has('./data/masukan.js'), 'masukan.js tersimpan untuk offline');
   assert.ok(shell.has('./app.js') && shell.has('./index.html'));
-  assert.ok(sw.includes("'./masukan.js'"), 'masukan.js ada di PRECACHE_ASSETS');
+  assert.ok(sw.includes("'./data/masukan.js'"), 'masukan.js ada di PRECACHE_ASSETS');
 });
 
 test('service worker: permintaan ke alamat kirim tidak disentuh', async () => {
