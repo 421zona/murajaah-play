@@ -268,6 +268,9 @@ html[data-arabic-font='jelas'] {
   color: var(--tj-madd-lazim-harfi);
 }
 
+/* Chromium memotong tinta di luar kotak teks bila ada ::highlight. Bayangan tanpa geser dan tanpa blur menggambar ulang tulisan utuh di bawahnya. */
+html[data-tajwid='on'] .tj-host { text-shadow: 0 0 0 currentcolor; }
+
 /* Pewarnaan lewat CSS Custom Highlight API: tidak memecah kata */
 ::highlight(tj-ghunnah) {
   color: var(--tj-ghunnah);
