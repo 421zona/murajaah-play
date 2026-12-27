@@ -1569,7 +1569,7 @@ test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuk
   await a.page.evaluate(() => document.getElementById('changelog').open = true);
 
   const judul = await a.page.$$eval('#changelog .changelog-tanggal', (els) => els.map((e) => e.textContent.trim()));
-  assert.deepEqual(judul, ['26 Desember 2026', '25 Desember 2026'], 'tiap tanggal jadi judul kecil');
+  assert.deepEqual(judul, ['27 Desember 2026', '26 Desember 2026', '25 Desember 2026'], 'tiap tanggal jadi judul kecil');
   const isi = await a.page.$$eval('#changelog .changelog-poin li', (els) => els.map((e) => e.textContent.trim()));
   assert.deepEqual(isi, [
     'Kirim masukan langsung dari aplikasi',
