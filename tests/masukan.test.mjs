@@ -251,7 +251,7 @@ test('CSP: hanya dua alamat kirim yang ditambahkan ke connect-src', async () => 
   const csp = m[1];
   assert.equal(
     csp,
-    "default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; connect-src 'self' https://everyayah.com https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    "default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com; connect-src 'self' https://everyayah.com https://murajaahplay.goatcounter.com https://goatcounter.com https://*.goatcounter.com https://script.google.com https://script.googleusercontent.com; media-src 'self' https://everyayah.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
   );
   const connect = /connect-src ([^;]+)/.exec(csp)[1].split(/\s+/);
   assert.ok(connect.includes('https://script.google.com'));

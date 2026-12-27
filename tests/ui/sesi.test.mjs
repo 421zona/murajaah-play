@@ -1118,20 +1118,28 @@ test('tombol Dengar tersedia di mode Baca dan Susun, tidak di Sembunyi/Uji', asy
   }
 });
 
-test('Dengar Juz 30 belum diunduh membuka info paket, bukan autoplay', async (t) => {
+test('MP-26: Dengar Juz 30 belum diunduh langsung memutar ayat itu, tanpa modal', async (t) => {
   const a = await buka(t, {});
+  await layaniMp3(a.page);
   const diminta = [];
   a.page.on('request', (r) => { if (r.url().endsWith('.mp3')) diminta.push(new URL(r.url()).pathname); });
   await a.lanjut();
   await a.page.click('#btn-dengar');
+  await sedangMemutar(a.page);
+  assert.equal(await a.page.locator('#audio-modal').isVisible(), false, 'tanpa modal');
+  assert.equal(diminta.length, 1, 'hanya satu berkas ayat yang diminta');
+  assert.match(diminta[0], /114001\.mp3$/, 'berkas ayat yang sedang aktif');
+
+  // Setelah memutar tanpa paket, tombol unduh kecil muncul di bawah baris Dengar.
+  await a.page.waitForSelector('#btn-unduh-audio:not([hidden])');
+  assert.equal((await a.page.textContent('#btn-unduh-audio')).trim(), 'Unduh untuk offline (51,2 MB)');
+  await a.page.click('#btn-unduh-audio');
   await a.page.waitForSelector('#audio-modal:not([hidden])');
   await a.page.waitForFunction(() => document.querySelector('#btn-audio-utama').textContent.startsWith('Unduh paket'));
   assert.match(await a.page.textContent('#audio-modal-judul'), /^Audio Juz 30$/);
   assert.match(await a.page.textContent('#audio-modal-desc'), /51,2 MB/);
   assert.equal(await a.page.locator('#btn-audio-online').isVisible(), false, 'paket Juz 30 tidak ditawarkan streaming');
   assert.match(await a.page.textContent('#btn-audio-utama'), /Unduh paket/);
-  assert.deepEqual(diminta, [], 'tidak boleh memuat audio sebelum diunduh');
-  assert.equal(await a.page.evaluate(() => document.querySelector('#audio-ayah').hasAttribute('src')), false);
   await a.page.click('#btn-audio-tutup');
   assert.equal(await a.page.locator('#audio-modal').isVisible(), false);
 });
@@ -1572,6 +1580,7 @@ test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuk
   assert.deepEqual(judul, ['27 Desember 2026', '26 Desember 2026', '25 Desember 2026'], 'tiap tanggal jadi judul kecil');
   const isi = await a.page.$$eval('#changelog .changelog-poin li', (els) => els.map((e) => e.textContent.trim()));
   assert.deepEqual(isi, [
+    'Tombol Dengar langsung memutar, tanpa unduh dulu',
     'Kirim masukan langsung dari aplikasi',
     'Bagikan aplikasi ke teman',
     'Perbaikan aplikasi yang tidak bereaksi',

@@ -117,7 +117,17 @@ test('audio surah Jelajah: info ukuran, unduh per surah, lalu putar', async (t) 
   await page.locator('#jelajah-daftar .jelajah-surah').first().click();
   await page.waitForSelector('#jelajah-modal', { state: 'hidden' });
 
+  // MP-26: Dengar langsung memutar ayat itu saja, tanpa modal unduhan.
   await page.click('#btn-dengar');
+  await page.waitForFunction(() => {
+    const audio = document.querySelector('#audio-ayah');
+    return !audio.paused && audio.currentTime > 0;
+  });
+  assert.equal(await page.locator('#audio-modal').isVisible(), false, 'tanpa modal');
+  await page.waitForSelector('#btn-unduh-audio:not([hidden])');
+  assert.equal((await page.textContent('#btn-unduh-audio')).trim(), 'Unduh untuk offline (0,8 MB)');
+
+  await page.click('#btn-unduh-audio');
   await page.waitForSelector('#audio-modal:not([hidden])');
   await page.waitForFunction(() =>
     document.querySelector('#btn-audio-utama').textContent.startsWith('Unduh surah')
@@ -132,6 +142,7 @@ test('audio surah Jelajah: info ukuran, unduh per surah, lalu putar', async (t) 
     document.querySelector('#btn-audio-utama').textContent === 'Putar sekarang'
   );
   assert.match(await page.textContent('#audio-feedback'), /Siap diputar offline/);
+  assert.equal(await page.locator('#btn-unduh-audio').isVisible(), false, 'tombol unduh hilang setelah surah terunduh');
 
   await page.click('#btn-audio-utama');
   await page.waitForFunction(() => {

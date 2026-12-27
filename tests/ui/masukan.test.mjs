@@ -389,9 +389,10 @@ test('MP-23: changelog memuat poin kirim masukan dan CACHE_NAME naik', async (t)
   const { page } = await buka(t);
   await page.evaluate(() => { document.getElementById('changelog').open = true; });
   const isi = await page.$$eval('#changelog .changelog-poin li', (els) => els.map((e) => e.textContent.trim()));
-  assert.equal(isi[0], 'Kirim masukan langsung dari aplikasi');
+  assert.equal(isi.includes('Kirim masukan langsung dari aplikasi'), true);
   assert.equal(isi.filter((x) => x === 'Kirim masukan langsung dari aplikasi').length, 1);
   const sw = await readFile(join(ROOT, 'sw.js'), 'utf8');
   const nama = /const CACHE_NAME = '([^']+)'/.exec(sw)[1];
-  assert.equal(nama, 'hafalan-juz30-cache-v75');
+  const versi = Number(/^hafalan-juz30-cache-v(\d+)$/.exec(nama)?.[1]);
+  assert.ok(versi >= 75, `CACHE_NAME minimal v75 (sekarang ${nama})`);
 });

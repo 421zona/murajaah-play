@@ -114,13 +114,23 @@ data waktu per kata.
 
 - Qari: Mishary Rashid Alafasy, dari [EveryAyah.com](https://everyayah.com/)
   (`Alafasy_128kbps`).
+- **Langsung memutar**: saat online, ketukan **Dengar** memutar ayat yang sedang
+  aktif saja (±100 KB) tanpa modal dan tanpa mengunduh paket, berlaku untuk
+  semua surah. Ayat yang pernah diputar tersimpan di cache audio, jadi bisa
+  diputar lagi saat offline.
+- **Offline**: ayat yang belum tersimpan menjawab "Audio belum tersedia offline.
+  Unduh dulu, ya." tanpa membuka modal.
+- Setelah memutar tanpa unduhan, muncul satu tombol teks kecil **Unduh untuk
+  offline (51,2 MB)** di bawah baris Dengar (paket Juz 30; surah 1–77 memakai
+  ukuran surahnya). Ketukan membuka modal unduhan, dan tombol tidak tampil bila
+  paket atau surahnya sudah terunduh.
 - **Juz 30**: satu paket berisi 37 surah (564 ayat), ±51,2 MB, diunduh sekali
-  lewat tombol **Dengar → Unduh paket**. Setelah selesai, seluruh audio Juz 30
-  bisa diputar offline.
+  lewat modal **Unduh paket**. Setelah selesai, seluruh audio Juz 30 bisa
+  diputar offline.
 - **Surah 1–77**: unduh per surah dari modal audio (mis. Al-Fatihah ±0,8 MB,
-  Al-Baqarah ±111 MB), atau pilih **Putar online** bila hanya ingin mendengar.
-  Tombol unduh menampilkan ukuran, perkiraan waktu, progres, dan bisa
-  dibatalkan lalu dilanjutkan.
+  Al-Baqarah ±111 MB), atau pilih **Putar online** di modal bila hanya ingin
+  mendengar. Tombol unduh menampilkan ukuran, perkiraan waktu, progres, dan
+  bisa dibatalkan lalu dilanjutkan.
 - Audio disimpan di Cache API `hafalan-juz30-audio-v1`, terpisah dari cache
   aplikasi, sehingga tidak ikut terhapus saat versi aplikasi naik.
 - Sumber dan catatan hak cipta: [`audio/README.md`](audio/README.md).

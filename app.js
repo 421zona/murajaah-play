@@ -903,6 +903,7 @@ const dom = {
   dengar: document.getElementById('dengar'),
   btnDengar: document.getElementById('btn-dengar'),
   btnUlangAudio: document.getElementById('btn-ulang-audio'),
+  btnUnduhAudio: document.getElementById('btn-unduh-audio'),
   dengarLabel: document.getElementById('dengar-label'),
   dengarStatus: document.getElementById('dengar-status'),
   audioAyah: document.getElementById('audio-ayah'),
@@ -2363,6 +2364,8 @@ let jedaUlangTimer = null;
 let cekSiapAudio = false;
 let panelAudio = null;
 let unduhanAudio = null;
+// Surah yang baru diputar tanpa paket terunduh; tombol unduh ditawarkan di baris Dengar.
+let tawaranUnduhAudio = null;
 
 function urlAbsolutAudio(rel) {
   return new URL(rel, window.location.href).href;
@@ -2390,6 +2393,12 @@ async function penandaAudioAda(rel) {
 async function audioSurahSiap(surah) {
   if (isJuz30Surah(surah.id)) return penandaAudioAda(AUDIO_MARKER_PAKET);
   return penandaAudioAda(urlPenandaSurah(surah.id));
+}
+
+/** Ukuran unduhan audio: paket Juz 30 atau ukuran surah dari katalog. */
+function ukuranAudioSurah(surah) {
+  if (isJuz30Surah(surah.id)) return AppState.katalog?.audio?.paketJuz30?.ukuran || 0;
+  return cariSurahKatalog(surah.id)?.audioUkuran || 0;
 }
 
 function downlinkAudio() {
@@ -2538,6 +2547,14 @@ async function tandaiAudioSelesai(panel, cache) {
   panel.status = 'selesai';
   panel.pesan = '';
   panel.error = false;
+  // Paket/surah sudah lengkap: tawaran "Unduh untuk offline" tidak perlu lagi.
+  if (
+    tawaranUnduhAudio &&
+    (panel.paket ? isJuz30Surah(tawaranUnduhAudio) : tawaranUnduhAudio === panel.surahId)
+  ) {
+    tawaranUnduhAudio = null;
+    renderDengar();
+  }
 }
 
 async function periksaPanelAudio(panel) {
@@ -2743,6 +2760,27 @@ function renderDengar() {
         ? 'Audio belum bisa diputar. Coba lagi, ya.'
         : 'Audio belum tersedia offline. Unduh dulu, ya.'
       : '';
+  renderTombolUnduhAudio(surah);
+}
+
+/** Tombol teks kecil di bawah baris Dengar setelah memutar tanpa unduhan. */
+function renderTombolUnduhAudio(surah) {
+  const tombol = dom.btnUnduhAudio;
+  if (!tombol) return;
+  if (tawaranUnduhAudio !== surah.id) {
+    tombol.hidden = true;
+    return;
+  }
+  tombol.textContent = `Unduh untuk offline (${formatMB(ukuranAudioSurah(surah))})`;
+  tombol.hidden = false;
+  const surahId = surah.id;
+  audioSurahSiap(surah)
+    .then((siap) => {
+      if (!siap || tawaranUnduhAudio !== surahId) return;
+      tawaranUnduhAudio = null;
+      if (getCurrentSurah()?.id === surahId) tombol.hidden = true;
+    })
+    .catch(() => {});
 }
 
 /** Hentikan dan lepaskan audio, supaya ayat lama tidak mungkin terputar lagi. */
@@ -2763,7 +2801,7 @@ function hentikanAudio(statusBaru = 'siap') {
   renderDengar();
 }
 
-function putarAudioSekarang(surah, ayah) {
+function putarAudioSekarang(surah, ayah, { remote = false } = {}) {
   const entri = cariSurahKatalog(surah.id);
   const nomor = entri?.nomor ?? surah.nomor;
   if (!nomor) return;
@@ -2775,7 +2813,7 @@ function putarAudioSekarang(surah, ayah) {
   ulangTotal = AppState.audioUlang === 0 ? Infinity : AppState.audioUlang;
   ulangKe = 1;
   statusAudio = 'memutar';
-  dom.audioAyah.src = urlAudio(nomor, ayah.nomor);
+  dom.audioAyah.src = remote ? urlAudioRemote(nomor, ayah.nomor) : urlAudio(nomor, ayah.nomor);
   renderDengar();
   dom.audioAyah.play().catch(() => {
     if (putaran === putaranAudio) hentikanAudio('gagal');
@@ -2825,16 +2863,25 @@ async function toggleDengar() {
   const surah = getCurrentSurah();
   const ayah = getCurrentAyah();
   if (!surah || !ayah) return;
+  const nomor = cariSurahKatalog(surah.id)?.nomor ?? surah.nomor;
   cekSiapAudio = true;
   dom.btnDengar.disabled = true;
   try {
-    const siap = await audioSurahSiap(surah);
-    if (getCurrentSurah()?.id !== surah.id) return;
-    if (!siap) {
-      bukaModalAudio(surah);
+    const surahSiap = await audioSurahSiap(surah);
+    const siap = surahSiap || (await penandaAudioAda(urlAudio(nomor, ayah.nomor)));
+    if (getCurrentSurah()?.id !== surah.id || getCurrentAyah()?.nomor !== ayah.nomor) return;
+    if (!siap && !navigator.onLine) {
+      // Belum tersimpan dan tidak ada internet: jangan buka modal, cukup beri pesan.
+      statusAudio = 'gagal';
+      renderDengar();
       return;
     }
-    putarAudioSekarang(surah, ayah);
+    // Paket/surah belum terunduh: tawarkan unduhan setelah ayat diputar.
+    if (!surahSiap) tawaranUnduhAudio = surah.id;
+    // Kunjungan pertama: service worker belum mengendalikan halaman, jadi alamat
+    // audio/qari/... belum dilayani. Putar langsung dari sumbernya.
+    const remote = !siap && !navigator.serviceWorker?.controller;
+    putarAudioSekarang(surah, ayah, { remote });
   } finally {
     cekSiapAudio = false;
     dom.btnDengar.disabled = false;
@@ -2880,7 +2927,12 @@ function bindAudio() {
     tutupAudioModal();
     const surah = getCurrentSurah();
     const ayah = getCurrentAyah();
-    if (surah && ayah) putarAudioSekarang(surah, ayah);
+    if (surah && ayah) putarAudioSekarang(surah, ayah, { remote: !navigator.serviceWorker?.controller });
+  });
+  dom.btnUnduhAudio?.addEventListener('click', () => {
+    SFX.playTap();
+    const surah = getCurrentSurah();
+    if (surah) bukaModalAudio(surah);
   });
   dom.btnAudioBatal?.addEventListener('click', () => {
     SFX.playTap();
