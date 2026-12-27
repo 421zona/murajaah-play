@@ -1580,6 +1580,7 @@ test('MP-22: isi "Yang baru" terbaca utuh di 360px, bahasa orang tua, bisa dibuk
   assert.deepEqual(judul, ['27 Desember 2026', '26 Desember 2026', '25 Desember 2026'], 'tiap tanggal jadi judul kecil');
   const isi = await a.page.$$eval('#changelog .changelog-poin li', (els) => els.map((e) => e.textContent.trim()));
   assert.deepEqual(isi, [
+    'Pilih pengguna di awal: anak atau dewasa',
     'Bintang latihan tidak hilang lagi saat ayat diulang',
     'Tombol Dengar langsung memutar, tanpa unduh dulu',
     'Kirim masukan langsung dari aplikasi',
@@ -2108,7 +2109,7 @@ test('tombol Mode Anak memasang seluruh preset dan Dengar tetap berfungsi', asyn
       [preset.presetAnak, preset.arabicFont, preset.arabicSize, preset.tajwidColors ? 'on' : 'off']
     );
     const aktif = await a.page.locator('.latihan-btn[aria-pressed="true"]').allTextContents();
-    assert.deepEqual(aktif, [preset === DAMPINGI ? 'Dampingi 5–7' : 'Mandiri 8–10']);
+    assert.deepEqual(aktif, [preset === DAMPINGI ? 'Dampingi 5–7' : 'Mandiri 8+']);
     assert.equal(await a.page.locator('.buku').count(), buku);
     assert.equal(s.progress['an-nas'][1].status, 'hafal');
   };
@@ -2154,13 +2155,15 @@ test('pengenalan tampil sekali lalu bisa dibuka ulang dari Pengaturan', async (t
   assert.match(await page.textContent('#pengenalan-langkah'), /Langkah 1 dari 3/);
   assert.equal(await page.locator('.pengenalan-titik.is-aktif').count(), 1);
   assert.equal(await page.locator('#btn-pengenalan-kembali').isVisible(), false);
+  // Kartu pertama memilih pengguna (anak/dewasa); tombol Lanjut baru muncul di kartu berikutnya.
+  assert.equal(await page.locator('#btn-pengenalan-lanjut').isVisible(), false);
 
-  await page.click('#btn-pengenalan-lanjut');
+  await page.click('.pengenalan-pilihan-btn[data-preset="dampingi"]');
   assert.match(await page.textContent('#pengenalan-langkah'), /Langkah 2 dari 3/);
   await page.click('#btn-pengenalan-kembali');
   assert.match(await page.textContent('#pengenalan-langkah'), /Langkah 1 dari 3/);
 
-  await page.click('#btn-pengenalan-lanjut');
+  await page.click('.pengenalan-pilihan-btn[data-preset="dampingi"]');
   await page.click('#btn-pengenalan-lanjut');
   assert.equal(await page.textContent('#btn-pengenalan-lanjut'), 'Mulai');
   await page.click('#btn-pengenalan-lanjut');

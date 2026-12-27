@@ -18,8 +18,14 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
 - **Empat mode latihan**: Susun Ayat (game menyusun potongan), Baca Penuh,
   Sembunyi Potong (cloze), dan Uji Ayat.
 - **Panduan awal**: tiga kartu singkat tampil otomatis saat pertama membuka
-  aplikasi dan tidak muncul lagi setelah dilewati/diselesaikan. Panduan bisa
-  dibaca ulang kapan saja lewat **Pengaturan → Cara pakai**.
+  aplikasi dan tidak muncul lagi setelah dilewati/diselesaikan. Kartu pertama
+  bertanya **Untuk siapa?** dengan tiga pilihan besar: Anak 5–7 tahun
+  (Dampingi), Anak 8 tahun ke atas (Mandiri), dan Dewasa (Mandiri). Ketukan
+  langsung memasang preset lewat jalur yang sama dengan Pengaturan; **Lewati**
+  memakai bawaan Dampingi. Kartu berikutnya menjelaskan cara belajar sesuai
+  preset dan menyebut progres tersimpan di perangkat ini. Panduan bisa dibaca
+  ulang kapan saja lewat **Pengaturan → Cara pakai**; pilihan yang sedang
+  dipakai ditandai. Usia atau nama tidak disimpan.
 - **Warna tajwid** untuk 12 hukum bacaan (ghunnah, idgham, ikhfa, iqlab,
   qalqalah, mad wajib/jaiz/arid/lazim) dengan legenda warna dan tombol
   aktif/mati.
@@ -68,7 +74,7 @@ dibuka pertama kali. Mulai versi 2.3.0 tersedia **Jelajah 30 Juz**: seluruh
   - **Dampingi 5–7** (bawaan instalasi baru): latihan Susun dan Baca, huruf Mudah
     dibaca ukuran besar, tanpa warna tajwid, panduan pendamping, dan rak berisi
     6 surah dengan tombol "Semua surah" untuk membuka ke-37 surah.
-  - **Mandiri 8–10**: semua latihan (+ Sembunyi dan Uji), huruf Mushaf ukuran
+  - **Mandiri 8+**: semua latihan (+ Sembunyi dan Uji), huruf Mushaf ukuran
     sedang, warna tajwid, dan rak 37 surah. Pengguna lama tetap di preset ini
     dengan preferensi yang sudah tersimpan.
 - **Halaman mushaf**: di mode Susun, ayat yang selesai disusun berpindah ke

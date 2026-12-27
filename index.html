@@ -800,7 +800,7 @@
               <span class="setting-label">Mode Anak</span>
               <div class="size-segmented" role="group" aria-label="Mode anak">
                 <button type="button" class="size-btn latihan-btn" data-lengkap="tidak" aria-pressed="true">Dampingi 5–7</button>
-                <button type="button" class="size-btn latihan-btn" data-lengkap="ya" aria-pressed="false">Mandiri 8–10</button>
+                <button type="button" class="size-btn latihan-btn" data-lengkap="ya" aria-pressed="false">Mandiri 8+</button>
               </div>
             </div>
 
@@ -1040,6 +1040,7 @@
               <div class="changelog-daftar">
                 <h3 class="changelog-tanggal">27 Desember 2026</h3>
                 <ul class="changelog-poin">
+                  <li>Pilih pengguna di awal: anak atau dewasa</li>
                   <li>Bintang latihan tidak hilang lagi saat ayat diulang</li>
                   <li>Tombol Dengar langsung memutar, tanpa unduh dulu</li>
                   <li>Kirim masukan langsung dari aplikasi</li>
@@ -1284,6 +1285,21 @@
             Pilih satu surah dari rak, lalu mulai berlatih. Progresmu tersimpan
             otomatis di perangkat ini.
           </p>
+        </div>
+
+        <div id="pengenalan-pilihan" class="pengenalan-pilihan" role="group" aria-label="Untuk siapa?" hidden>
+          <button type="button" class="pengenalan-pilihan-btn" data-preset="dampingi" aria-pressed="false">
+            <span class="pengenalan-pilihan-judul">Anak 5–7 tahun</span>
+            <span class="pengenalan-pilihan-ket">Didampingi, huruf besar, 6 surah dulu</span>
+          </button>
+          <button type="button" class="pengenalan-pilihan-btn" data-preset="mandiri" aria-pressed="false">
+            <span class="pengenalan-pilihan-judul">Anak 8 tahun ke atas</span>
+            <span class="pengenalan-pilihan-ket">Mandiri, semua latihan terbuka</span>
+          </button>
+          <button type="button" class="pengenalan-pilihan-btn" data-preset="mandiri" aria-pressed="false">
+            <span class="pengenalan-pilihan-judul">Dewasa</span>
+            <span class="pengenalan-pilihan-ket">Semua latihan dan warna tajwid</span>
+          </button>
         </div>
 
         <div class="pengenalan-titik-baris" aria-hidden="true">

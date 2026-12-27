@@ -78,19 +78,30 @@ const BONUS_STANDARD = 15;
 // Panduan awal: hanya tampil otomatis sekali. Isi dibaca ulang lewat Pengaturan → Cara pakai.
 const PENGENALAN_SLIDES = [
   {
-    ikon: 'buku',
-    judul: 'Selamat datang di Murajaah-play',
-    teks: 'Di Beranda, pilih Juz lalu pilih surah. Juz 30 sudah siap; surah dari juz lain akan muncul setelah diunduh. Progresmu tersimpan otomatis di perangkat ini.',
+    jenis: 'pilihan',
+    ikon: null,
+    judul: 'Untuk siapa?',
+    teks: 'Pilih sekali saja. Bisa diubah kapan pun di Pengaturan.',
   },
   {
+    jenis: 'preset',
     ikon: 'mode',
-    judul: 'Belajar dengan cara yang kamu suka',
-    teks: 'Susun kata menjadi ayat, baca dengan terjemahan, sembunyikan bagian ayat, atau uji ingatanmu. Mode Sembunyi dan Uji ada di Mode Mandiri.',
+    pilihan: {
+      dampingi: {
+        judul: 'Dengar, tirukan, lalu susun',
+        teks: 'Tekan Dengar, minta anak menirukan, lalu susun ayatnya bersama.',
+      },
+      mandiri: {
+        judul: 'Dengar, susun, lalu uji',
+        teks: 'Ayat yang sudah hafal akan diingatkan lagi saat waktunya mengulang.',
+      },
+    },
   },
   {
+    jenis: 'akhir',
     ikon: 'bintang',
-    judul: 'Kumpulkan bintang dan buka latar',
-    teks: 'Tandai ayat yang sudah hafal untuk mengisi bintang. Progres membuka latar baru. Panduan ini bisa dibuka lagi lewat Pengaturan → Cara pakai.',
+    judul: 'Progres tersimpan di perangkat ini',
+    teks: 'Tanpa akun. Simpan cadangan di Pengaturan bila ingin pindah perangkat.',
   },
 ];
 const PENGENALAN_IKON = {
@@ -1048,6 +1059,8 @@ const dom = {
   pengenalanJudul: document.getElementById('pengenalan-judul'),
   pengenalanTeks: document.getElementById('pengenalan-teks'),
   pengenalanTitik: document.querySelectorAll('.pengenalan-titik'),
+  pengenalanPilihan: document.getElementById('pengenalan-pilihan'),
+  pengenalanPilihanButtons: document.querySelectorAll('.pengenalan-pilihan-btn'),
   btnPengenalanLanjut: document.getElementById('btn-pengenalan-lanjut'),
   btnPengenalanKembali: document.getElementById('btn-pengenalan-kembali'),
   btnPengenalanLewati: document.getElementById('btn-pengenalan-lewati'),
@@ -1282,6 +1295,18 @@ function applyPreferencesToDOM() {
     dom.iconSoundOn.hidden = AppState.soundMuted;
     dom.iconSoundOff.hidden = !AppState.soundMuted;
   }
+}
+
+/** Pasang preset anak/dewasa: satu jalur untuk tombol Pengaturan dan kartu "Untuk siapa?". */
+function pasangPreset(preset) {
+  AppState.presetAnak = preset === 'mandiri' ? 'mandiri' : 'dampingi';
+  Object.assign(AppState, PRESET_ANAK[AppState.presetAnak]);
+  AppState.semuaSurahTampil = false;
+  applyPreferencesToDOM();
+  renderRakMushaf();
+  const tersembunyi = AppState.mode === 'potongan' || AppState.mode === 'uji';
+  setPracticeMode(!AppState.modeLengkap && tersembunyi ? 'susun' : AppState.mode);
+  persistState();
 }
 
 /** Juz yang diikuti daftar Surah Aktif: kartu juz terakhir diketuk, atau juz surah aktif. */
@@ -1954,29 +1979,55 @@ function closeCelebrationModal() {
   }
 }
 
+function isiSlidePengenalan(slide) {
+  if (slide.jenis !== 'preset') return slide;
+  return slide.pilihan[AppState.presetAnak === 'mandiri' ? 'mandiri' : 'dampingi'];
+}
+
 function renderPengenalan() {
   const total = PENGENALAN_SLIDES.length;
   const slide = PENGENALAN_SLIDES[langkahPengenalan];
   if (!slide) return;
+  const isi = isiSlidePengenalan(slide);
+  const diPilihan = slide.jenis === 'pilihan';
 
   if (dom.pengenalanIkon) {
     dom.pengenalanIkon.innerHTML = PENGENALAN_IKON[slide.ikon] || '';
   }
-  if (dom.pengenalanJudul) dom.pengenalanJudul.textContent = slide.judul;
-  if (dom.pengenalanTeks) dom.pengenalanTeks.textContent = slide.teks;
+  if (dom.pengenalanJudul) dom.pengenalanJudul.textContent = isi.judul;
+  if (dom.pengenalanTeks) dom.pengenalanTeks.textContent = isi.teks;
   if (dom.pengenalanLangkah) {
     dom.pengenalanLangkah.textContent = `Langkah ${langkahPengenalan + 1} dari ${total}`;
   }
   dom.pengenalanTitik.forEach((titik, i) => {
     titik.classList.toggle('is-aktif', i === langkahPengenalan);
   });
+  if (dom.pengenalanPilihan) {
+    dom.pengenalanPilihan.hidden = !diPilihan;
+  }
+  dom.pengenalanPilihanButtons.forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.preset === AppState.presetAnak));
+  });
   if (dom.btnPengenalanKembali) {
     dom.btnPengenalanKembali.hidden = langkahPengenalan === 0;
   }
   if (dom.btnPengenalanLanjut) {
+    dom.btnPengenalanLanjut.hidden = diPilihan;
     dom.btnPengenalanLanjut.textContent =
       langkahPengenalan === total - 1 ? 'Mulai' : 'Lanjut';
   }
+}
+
+/** Fokus awal tiap kartu panduan: pilihan pengguna di kartu pertama, tombol Lanjut di kartu lain. */
+function fokusPengenalan() {
+  if (langkahPengenalan === 0 && dom.pengenalanPilihan && !dom.pengenalanPilihan.hidden) {
+    const terpilih = dom.pengenalanPilihan.querySelector(
+      '.pengenalan-pilihan-btn[aria-pressed="true"]'
+    );
+    (terpilih || dom.pengenalanPilihan.querySelector('.pengenalan-pilihan-btn'))?.focus();
+    return;
+  }
+  dom.btnPengenalanLanjut?.focus();
 }
 
 function openPengenalan() {
@@ -1985,7 +2036,7 @@ function openPengenalan() {
   renderPengenalan();
   simpanFokusModal();
   dom.pengenalanModal.hidden = false;
-  dom.btnPengenalanLanjut?.focus();
+  fokusPengenalan();
 }
 
 function tutupPengenalan() {
@@ -3902,13 +3953,7 @@ function bindEvents() {
   dom.latihanButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       SFX.playTap();
-      AppState.presetAnak = btn.dataset.lengkap === 'ya' ? 'mandiri' : 'dampingi';
-      Object.assign(AppState, PRESET_ANAK[AppState.presetAnak]);
-      AppState.semuaSurahTampil = false;
-      applyPreferencesToDOM();
-      renderRakMushaf();
-      const tersembunyi = AppState.mode === 'potongan' || AppState.mode === 'uji';
-      setPracticeMode(!AppState.modeLengkap && tersembunyi ? 'susun' : AppState.mode);
+      pasangPreset(btn.dataset.lengkap === 'ya' ? 'mandiri' : 'dampingi');
     });
   });
 
@@ -3966,12 +4011,22 @@ function bindEvents() {
     }
   });
 
+  dom.pengenalanPilihanButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      pasangPreset(btn.dataset.preset);
+      langkahPengenalan = 1;
+      renderPengenalan();
+      dom.btnPengenalanLanjut?.focus();
+    });
+  });
+
   dom.btnPengenalanKembali?.addEventListener('click', () => {
     SFX.playTap();
     if (langkahPengenalan > 0) {
       langkahPengenalan -= 1;
       renderPengenalan();
-      dom.btnPengenalanLanjut.focus();
+      fokusPengenalan();
     }
   });
 
