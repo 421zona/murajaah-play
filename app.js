@@ -4404,6 +4404,17 @@ function bindEvents() {
    8. Kontroler PWA (Service Worker, Install Prompt, iOS Guide, Status Offline)
    ============================================================================ */
 
+// Service worker baru didaftarkan setelah Beranda selesai tampil, supaya
+// precache-nya tidak berebut jalur dengan unduhan Beranda (muat pertama).
+let berandaSiap = false;
+let swSudahDijadwalkan = false;
+let jadwalkanServiceWorker = null;
+
+function tandaiBerandaSiap() {
+  berandaSiap = true;
+  if (jadwalkanServiceWorker) jadwalkanServiceWorker();
+}
+
 function initPWA() {
   const host = window.location.hostname || '';
   const isDevPreviewHost =
@@ -4452,11 +4463,29 @@ function initPWA() {
       });
   };
 
+  const daftarkanSetelahBeranda = () => {
+    if (swSudahDijadwalkan || !berandaSiap || document.readyState !== 'complete') return;
+    swSudahDijadwalkan = true;
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => window.setTimeout(setupServiceWorker, 0), {
+        timeout: 2000,
+      });
+    } else {
+      window.setTimeout(setupServiceWorker, 0);
+    }
+  };
+  jadwalkanServiceWorker = daftarkanSetelahBeranda;
   if (document.readyState === 'complete') {
-    setupServiceWorker();
+    daftarkanSetelahBeranda();
   } else {
-    window.addEventListener('load', setupServiceWorker, { once: true });
+    window.addEventListener('load', daftarkanSetelahBeranda, { once: true });
   }
+  // Cadangan: bila Beranda tak pernah tampil (mis. dataset gagal dimuat),
+  // service worker tetap didaftarkan agar aplikasi bisa dipakai luring.
+  window.setTimeout(() => {
+    berandaSiap = true;
+    daftarkanSetelahBeranda();
+  }, 8000);
 
   function syncOnlineStatus() {
     if (dom.offlineBanner) {
@@ -4639,6 +4668,7 @@ async function initializeDataset(forceRefresh = false) {
 
     dom.statusScreen.hidden = true;
     dom.workspace.hidden = false;
+    tandaiBerandaSiap();
     if (!AppState.pengenalanSelesai) openPengenalan();
     document.fonts?.ready.then(() => gulirKeAyatAktif(dom.halamanGulir));
   } catch (error) {
