@@ -167,10 +167,8 @@ test('MP-24: tombol bagikan utuh di lebar 360 px dan changelog memuat poinnya', 
   await page.evaluate(() => { document.getElementById('changelog').open = true; });
   const judul = await page.$$eval('#changelog .changelog-tanggal', (els) => els.map((e) => e.textContent.trim()));
   const isi = await page.$$eval('#changelog .changelog-poin li', (els) => els.map((e) => e.textContent.trim()));
-  const hari = new Date();
-  const nama = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  const tanggal = `${hari.getDate()} ${nama[hari.getMonth()]} ${hari.getFullYear()}`;
-  assert.equal(judul[0], tanggal);
+  // Tanggal tetap: changelog tayang menetap, jangan bergantung tanggal sistem.
+  assert.equal(judul[0], '27 Desember 2026');
   assert.equal(isi.includes('Bagikan aplikasi ke teman'), true);
   assert.equal(isi.filter((x) => x === 'Bagikan aplikasi ke teman').length, 1);
   assert.equal(isi.includes('Kirim masukan langsung dari aplikasi'), true, 'bagian MP-23 sudah dikerjakan');

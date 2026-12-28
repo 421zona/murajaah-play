@@ -4,7 +4,7 @@
  * tersimpan di cache sehingga dapat dibuka 100% offline, termasuk di GitHub Pages.
  */
 
-const CACHE_NAME = 'hafalan-juz30-cache-v81';
+const CACHE_NAME = 'hafalan-juz30-cache-v82';
 const AUDIO_CACHE = 'hafalan-juz30-audio-v1';
 // Berkas surah lengkap (data/full/) punya cache sendiri: tidak ikut terhapus
 // saat CACHE_NAME naik, sama seperti audio. Versi di nama cache hanya naik bila
@@ -193,6 +193,8 @@ self.addEventListener('install', (event) => {
 });
 
 // 2. Activate: bersihkan semua cache versi lama agar tidak terjadi bentrok versi
+//    Aplikasi lain di alamat yang sama (421zona.github.io) berbagi Cache Storage,
+//    jadi hanya cache berawalan milik aplikasi ini yang boleh dihapus.
 self.addEventListener('activate', (event) => {
   const allowedCaches = new Set([CACHE_NAME, AUDIO_CACHE, FULL_CACHE]);
   event.waitUntil(
@@ -201,7 +203,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => !allowedCaches.has(key))
+            .filter((key) => key.startsWith('hafalan-juz30-') && !allowedCaches.has(key))
             .map((oldKey) => caches.delete(oldKey))
         )
       )
