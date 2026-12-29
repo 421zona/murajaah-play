@@ -764,6 +764,10 @@ a:focus-visible {
 }
 
 .setting-row.is-sorot {
+  /* Ruang kiri/kanan agar cincin sorot tidak menempel pada teks; negatif margin
+     menjaga teks tetap sejajar dengan baris Pengaturan lain. */
+  margin-inline: -10px;
+  padding-inline: 10px;
   border-radius: 12px;
   box-shadow: 0 0 0 3px var(--sun);
   background: var(--sun-soft);
@@ -1464,7 +1468,7 @@ a:focus-visible {
   border: none;
   background: transparent;
   padding: 8px 6px;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--accent);
@@ -1682,7 +1686,7 @@ a:focus-visible {
 }
 
 .filter-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 4px;
   border: none;
   border-radius: 7px;
@@ -1796,7 +1800,7 @@ a:focus-visible {
 }
 
 .size-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 12px;
   border: none;
   border-radius: 6px;
@@ -1813,7 +1817,7 @@ a:focus-visible {
 }
 
 .btn-outline-sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -1851,7 +1855,7 @@ a:focus-visible {
 }
 
 .btn-danger-sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 1px solid var(--danger);
   border-radius: 8px;
@@ -4421,7 +4425,7 @@ html[data-latar='kertas'] .pita-latar {
 }
 
 .btn-home-latihan-target {
-  font-size: clamp(0.625rem, 2.9vw, 0.75rem);
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.15;
   opacity: 0.85;
