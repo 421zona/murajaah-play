@@ -366,6 +366,9 @@ html[data-tajwid='on'] .tj-host { text-shadow: 0 0 0 currentcolor; }
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-primary);
+  /* A6: tinggi sentuh minimal 44 px; padding menjaga teks tetap di tengah. */
+  min-height: 44px;
+  padding-block: 11px;
 }
 
 .tajwid-legend-list {
@@ -4473,7 +4476,7 @@ html[data-latar='kertas'] .pita-latar {
 .home-juz-eyebrow {
   margin: 0 0 2px;
   color: var(--accent);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
