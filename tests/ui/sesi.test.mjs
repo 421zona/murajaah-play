@@ -1802,7 +1802,10 @@ test('MP-10: Beranda Dampingi hanya menampilkan Dengar & Susun; membuka ayat yan
     assert.equal(b.teksCukup, true, `${b.id} teks tidak terpotong`);
   }
 
-  // Dengar → mode Baca, ayat yang terakhir dibuka, audio tetap menunggu ketukan pengguna.
+  // Dengar → mode Baca, ayat yang terakhir dibuka, dan audio langsung memutar (A2).
+  await a.page.route('**/*.mp3', (r) =>
+    r.fulfill({ status: 200, contentType: 'audio/mpeg', body: AUDIO_MP3 })
+  );
   await a.page.click('#btn-home-dengar');
   await a.page.waitForFunction(() =>
     document.body.dataset.view === 'latihan' &&
@@ -1810,8 +1813,11 @@ test('MP-10: Beranda Dampingi hanya menampilkan Dengar & Susun; membuka ayat yan
     /An-Nas/.test(document.getElementById('surah-title').textContent) &&
     /Ayat 1\/6/.test(document.getElementById('ayah-position').textContent)
   );
-  assert.equal(await a.page.evaluate(() => document.getElementById('audio-ayah').paused), true, 'audio tidak autoplay');
-  assert.equal((await a.page.textContent('#btn-dengar')).trim(), 'Dengar');
+  await a.page.waitForFunction(() => {
+    const audio = document.getElementById('audio-ayah');
+    return !audio.paused && audio.currentTime > 0;
+  });
+  assert.equal((await a.page.textContent('#dengar-label')).trim(), 'Hentikan');
   const s = await a.page.evaluate(() => JSON.parse(localStorage.getItem('hafalan_juz30_state_v2')));
   assert.deepEqual(s.ayatTerakhir, { surahId: 'an-nas', nomor: 1, index: 0 });
 
@@ -1829,6 +1835,9 @@ test('MP-10: Beranda Dampingi hanya menampilkan Dengar & Susun; membuka ayat yan
 
 test('MP-10: Beranda Mandiri menampilkan Dengar, Susun, Uji dan masing-masing membuka latihan yang benar', async (t) => {
   const a = await buka(t, {}, { mode: 'baca', presetAnak: 'mandiri', activeSurahId: 'an-nas', activeAyahIndex: 0 });
+  await a.page.route('**/*.mp3', (r) =>
+    r.fulfill({ status: 200, contentType: 'audio/mpeg', body: AUDIO_MP3 })
+  );
   await a.page.setViewportSize({ width: 360, height: 800 });
   await a.page.evaluate(() => window.scrollTo(0, 0));
   const ids = ['btn-home-dengar', 'btn-home-susun', 'btn-home-uji'];
@@ -1852,7 +1861,15 @@ test('MP-10: Beranda Mandiri menampilkan Dengar, Susun, Uji dan masing-masing me
       document.querySelector('.mode-btn.is-active')?.dataset.mode === m &&
       /Ayat 1\/6/.test(document.getElementById('ayah-position').textContent),
     mode);
-    assert.equal(await a.page.evaluate(() => document.getElementById('audio-ayah').paused), true);
+    // Hanya tombol Dengar yang memutar audio (A2); Susun dan Uji tetap sunyi.
+    if (mode === 'baca') {
+      await a.page.waitForFunction(() => {
+        const audio = document.getElementById('audio-ayah');
+        return !audio.paused && audio.currentTime > 0;
+      });
+    } else {
+      assert.equal(await a.page.evaluate(() => document.getElementById('audio-ayah').paused), true);
+    }
     await a.page.click('.btn-ke-rak');
     await a.page.waitForFunction(() => document.body.dataset.view === 'rak');
   }
@@ -1886,7 +1903,14 @@ async function cekTombolAyat2(a, id, mode) {
     /Al-Fatihah/.test(document.getElementById('surah-title').textContent) &&
     /Ayat 2\/7/.test(document.getElementById('ayah-position').textContent),
   mode);
-  assert.equal(await a.page.evaluate(() => document.getElementById('audio-ayah').paused), true);
+  if (mode === 'baca') {
+    await a.page.waitForFunction(() => {
+      const audio = document.getElementById('audio-ayah');
+      return !audio.paused && audio.currentTime > 0;
+    });
+  } else {
+    assert.equal(await a.page.evaluate(() => document.getElementById('audio-ayah').paused), true);
+  }
   await a.page.click('.btn-ke-rak');
   await a.page.waitForFunction(() => document.body.dataset.view === 'rak');
 }
@@ -1914,6 +1938,9 @@ for (const [label, preset, tombol] of [
       activeAyahIndex: 0,
       surahDiunduh: ['al-fatihah'],
     });
+    await a.page.route('**/*.mp3', (r) =>
+      r.fulfill({ status: 200, contentType: 'audio/mpeg', body: AUDIO_MP3 })
+    );
     await bukaAlFatihahAyat2LewatUi(a);
     for (const [id, mode] of tombol) await cekTombolAyat2(a, id, mode);
 
@@ -1937,6 +1964,9 @@ test('MP-10: pengguna baru tanpa riwayat → Dengar, Susun, Uji membuka An-Nas a
   });
   await page.goto(url);
   await page.waitForSelector('#workspace:not([hidden])');
+  await page.route('**/*.mp3', (r) =>
+    r.fulfill({ status: 200, contentType: 'audio/mpeg', body: AUDIO_MP3 })
+  );
   if (await page.isVisible('#btn-pengenalan-lewati')) {
     await page.click('#btn-pengenalan-lewati');
     await page.waitForFunction(() => document.getElementById('pengenalan-modal').hidden);
@@ -1951,7 +1981,14 @@ test('MP-10: pengguna baru tanpa riwayat → Dengar, Susun, Uji membuka An-Nas a
       /An-Nas/.test(document.getElementById('surah-title').textContent) &&
       /Ayat 1\/6/.test(document.getElementById('ayah-position').textContent),
     mode);
-    assert.equal(await page.evaluate(() => document.getElementById('audio-ayah').paused), true);
+    if (mode === 'baca') {
+      await page.waitForFunction(() => {
+        const audio = document.getElementById('audio-ayah');
+        return !audio.paused && audio.currentTime > 0;
+      });
+    } else {
+      assert.equal(await page.evaluate(() => document.getElementById('audio-ayah').paused), true);
+    }
     await page.click('.btn-ke-rak');
     await page.waitForFunction(() => document.body.dataset.view === 'rak');
   };

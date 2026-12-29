@@ -3606,6 +3606,8 @@ async function bukaLatihanCepat(mode) {
   AppState.isUjiRevealed = false;
   selectSurah(surah.id, index);
   setActiveView('latihan');
+  // Tombol "Dengar" di Beranda: satu ketukan langsung memutar ayat yang dibuka.
+  if (mode === 'baca') await toggleDengar();
 }
 
 function bukaPengaturanTajwid() {
