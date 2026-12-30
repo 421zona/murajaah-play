@@ -6,7 +6,9 @@
 
 import { ID_LATAR, LATAR_BAWAAN } from './latar.js';
 import { rapikanHariLatihan, tanggalSah } from './murajaah.js';
+import { kunciStateAktif } from './data/profil.js';
 
+// Kunci state profil "utama" (kompatibel dengan pengguna lama).
 export const STORAGE_KEY = 'hafalan_juz30_state_v2';
 const LEGACY_STORAGE_KEY = 'hafalan_juz30_state_v1';
 const EXPORT_SCHEMA_VERSION = '1.1';
@@ -300,16 +302,20 @@ function sanitizeState(raw) {
  */
 export function loadProgressState() {
   try {
-    const rawV2 = window.localStorage.getItem(STORAGE_KEY);
+    const kunci = kunciStateAktif();
+    const rawV2 = window.localStorage.getItem(kunci);
     if (rawV2) {
       return sanitizeState(JSON.parse(rawV2));
     }
 
-    const rawV1 = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (rawV1) {
-      const migrated = sanitizeState(JSON.parse(rawV1));
-      saveProgressState(migrated);
-      return migrated;
+    // Migrasi v1 hanya berlaku untuk profil "utama" yang memakai kunci lama.
+    if (kunci === STORAGE_KEY) {
+      const rawV1 = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (rawV1) {
+        const migrated = sanitizeState(JSON.parse(rawV1));
+        saveProgressState(migrated);
+        return migrated;
+      }
     }
 
     return createDefaultPersistedState();
@@ -351,7 +357,7 @@ export function saveProgressState(state) {
       pengingatCadanganDitutup: state.pengingatCadanganDitutup,
       pengenalanSelesai: state.pengenalanSelesai,
     });
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    window.localStorage.setItem(kunciStateAktif(), JSON.stringify(snapshot));
     return true;
   } catch {
     return false;
