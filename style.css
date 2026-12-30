@@ -1238,6 +1238,29 @@ a:focus-visible {
   box-shadow: 0 1px 0 var(--arabic-card-border);
 }
 
+
+/* MP-12: kata terpasang bisa diketuk untuk melepas di mode "periksa jawaban" */
+.placed-word-lepas {
+  cursor: pointer;
+}
+
+.placed-word.is-salah {
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  animation: gentleShake 260ms ease-in-out;
+}
+
+.btn-game-periksa {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.btn-game-periksa[hidden],
+#setting-periksa-susun[hidden] {
+  display: none;
+}
+
 .option-word-btn.is-wrong-flash {
   border-color: var(--danger);
   background-color: var(--danger-soft);

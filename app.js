@@ -374,6 +374,8 @@ const AppState = {
   tajwidColors: persisted.tajwidColors,
   presetAnak: persisted.presetAnak, // 'dampingi' | 'mandiri'
   modeLengkap: persisted.modeLengkap,
+  // MP-12: periksa jawaban Susun setelah semua kata dipilih (hanya preset Mandiri)
+  periksaSusun: persisted.periksaSusun === true,
   theme: persisted.theme,
   latar: persisted.latar || LATAR_BAWAAN,
   latarTerbuka: Array.isArray(persisted.latarTerbuka)
@@ -406,6 +408,11 @@ const AppState = {
     feedbackText: 'Ketuk kata pertama.',
     feedbackType: 'neutral', // 'neutral' | 'correct' | 'wrong' | 'complete'
     wrongOptionId: null,
+    // MP-12 (mode periksa jawaban): kata ditaruh dulu, dinilai saat "Periksa".
+    periksa: false,
+    placedIds: [], // Array id opsi sesuai urutan di baris ayat
+    dicek: false,
+    salahIds: [],
   },
 
   // State interaksi mode baca / potongan / uji
@@ -708,15 +715,20 @@ function simpanSusunTertunda() {
   const kosong =
     g.placedCount === 0 && g.lives === MAX_LIVES && g.kesalahan === 0 && !g.wrongOptionId;
   const peta = { ...AppState.susunTertunda };
-  if (g.status === 'won' || kosong || g.placedCount >= total) {
+  const penuhTapiBelumDicek = g.periksa && g.placedCount > 0;
+  if (g.status === 'won' || kosong || (g.placedCount >= total && !penuhTapiBelumDicek)) {
     delete peta[kunci];
   } else {
     const salah = g.wrongOptionId ? g.options.find((o) => o.id === g.wrongOptionId) : null;
+    const placedArab = g.periksa
+      ? g.placedIds.filter(Boolean).map((id) => g.options.find((o) => o.id === id)?.arab || '').filter(Boolean)
+      : null;
     peta[kunci] = {
       placedCount: g.placedCount,
       lives: g.lives,
       kesalahan: g.kesalahan,
       wrongArab: salah ? salah.arab : null,
+      ...(g.periksa ? { periksa: true, placedArab } : {}),
     };
   }
   AppState.susunTertunda = peta;
@@ -734,6 +746,8 @@ function prepareSusunForCurrentAyah({ segar = false } = {}) {
   const kunci = makeLevelKey(surah.id, ayah.nomor);
   const total = ayah.potongan.length;
   const options = buildOptionsForAyah(surah, ayah);
+  // MP-12: hanya preset Mandiri, dan hanya bila pengaturannya dinyalakan.
+  const periksa = AppState.presetAnak === 'mandiri' && AppState.periksaSusun === true;
 
   if (segar) {
     const peta = { ...AppState.susunTertunda };
@@ -742,40 +756,68 @@ function prepareSusunForCurrentAyah({ segar = false } = {}) {
   }
 
   const tersimpan = !segar ? AppState.susunTertunda[kunci] : null;
+  const modeCocok = Boolean(tersimpan) && (tersimpan.periksa === true) === periksa;
   const sah =
-    tersimpan &&
+    modeCocok &&
     Number.isInteger(tersimpan.placedCount) &&
     tersimpan.placedCount >= 0 &&
-    tersimpan.placedCount < total &&
+    tersimpan.placedCount <= (periksa ? total : total - 1) &&
     Number.isInteger(tersimpan.lives) &&
     tersimpan.lives >= 0 &&
     tersimpan.lives <= MAX_LIVES;
 
   if (sah) {
-    // Kata yang sudah terpasang = potongan awal (id chunk-0..N), sembunyikan lagi.
-    for (let i = 0; i < tersimpan.placedCount; i++) {
-      const opt = options.find((o) => o.id === `chunk-${i}`);
-      if (opt) opt.used = true;
+    const placedIds = periksa ? Array(total).fill(null) : [];
+    if (periksa) {
+      // Susunan mode periksa dipulihkan dari teks katanya, slot tetap di posisinya.
+      let slot = 0;
+      for (const arab of Array.isArray(tersimpan.placedArab) ? tersimpan.placedArab : []) {
+        const opt = options.find((o) => !o.used && o.arab === arab);
+        if (!opt) continue;
+        opt.used = true;
+        placedIds[slot] = opt.id;
+        slot += 1;
+      }
+    } else {
+      // Kata yang sudah terpasang = potongan awal (id chunk-0..N), sembunyikan lagi.
+      for (let i = 0; i < tersimpan.placedCount; i++) {
+        const opt = options.find((o) => o.id === `chunk-${i}`);
+        if (opt) {
+          opt.used = true;
+          placedIds.push(opt.id);
+        }
+      }
     }
+    const placedCount = periksa ? placedIds.length : tersimpan.placedCount;
     let wrongOptionId = null;
-    if (tersimpan.wrongArab && tersimpan.lives > 0) {
+    if (!periksa && tersimpan.wrongArab && tersimpan.lives > 0) {
       const opt = options.find((o) => !o.used && o.arab === tersimpan.wrongArab);
       if (opt) wrongOptionId = opt.id;
     }
     const gagal = tersimpan.lives <= 0;
     AppState.game = {
-      placedCount: tersimpan.placedCount,
+      placedCount: periksa ? placedIds.filter(Boolean).length : tersimpan.placedCount,
       lives: tersimpan.lives,
       kesalahan: Number.isInteger(tersimpan.kesalahan) ? tersimpan.kesalahan : 0,
       status: gagal ? 'failed' : 'playing',
       options,
       feedbackText: gagal
         ? 'Tidak apa-apa! Baca ayatnya dulu, lalu coba lagi.'
+        : periksa
+        ? placedCount >= total
+          ? 'Semua kata sudah dipilih. Ketuk "Periksa" bila sudah yakin.'
+          : placedCount > 0
+          ? 'Ketuk kata berikutnya. Ketuk kata terpasang untuk melepasnya.'
+          : 'Ketuk kata pertama.'
         : tersimpan.placedCount > 0
         ? 'Lanjutkan susunan. Ketuk kata berikutnya.'
         : 'Ketuk kata pertama.',
       feedbackType: gagal ? 'wrong' : 'neutral',
       wrongOptionId,
+      periksa,
+      placedIds,
+      dicek: false,
+      salahIds: [],
     };
     return;
   }
@@ -789,6 +831,10 @@ function prepareSusunForCurrentAyah({ segar = false } = {}) {
     feedbackText: 'Ketuk kata pertama.',
     feedbackType: 'neutral',
     wrongOptionId: null,
+    periksa,
+    placedIds: periksa ? Array(total).fill(null) : [],
+    dicek: false,
+    salahIds: [],
   };
 }
 
@@ -799,6 +845,13 @@ function handleGameOptionTap(optionId) {
 
   const option = AppState.game.options.find((item) => item.id === optionId);
   if (!option || option.used) return;
+
+  // MP-12: mode "periksa jawaban" — kata hanya ditaruh dulu, dinilai saat "Periksa".
+  if (AppState.game.periksa) {
+    taruhKataPeriksa(option);
+    return;
+  }
+
   // Kata yang baru dipilih salah terkunci sampai kata benar berikutnya terpasang.
   if (AppState.game.wrongOptionId === option.id) return;
 
@@ -816,37 +869,7 @@ function handleGameOptionTap(optionId) {
 
     const isFinished = AppState.game.placedCount >= ayah.potongan.length;
     if (isFinished) {
-      const wasSurahComplete = semuaAyatTertulis(surah);
-      const isLastAyahInSurah = AppState.activeAyahIndex >= surah.ayat.length - 1;
-      const bonus = AppState.game.lives === MAX_LIVES ? BONUS_PERFECT : BONUS_STANDARD;
-      AppState.skor += bonus;
-      AppState.game.status = 'won';
-      AppState.game.feedbackType = 'complete';
-      // Tanpa kesalahan -> hafal; dengan kesalahan -> perlu diulang (kecuali
-      // sudah hafal sebelumnya). Halaman mushaf tetap terisi pada kedua kasus.
-      const kunciAyat = makeLevelKey(surah.id, ayah.nomor);
-      const kesalahanHariIni = Math.max(
-        AppState.game.kesalahan,
-        salahSusunHariIni(AppState.salahHariIni, kunciAyat)
-      );
-      const hasil = statusSetelahSusun({
-        kesalahan: kesalahanHariIni,
-        statusLama: getAyahProgress(surah.id, ayah.nomor).status,
-      });
-      AppState.game.feedbackText = hasil.pesan;
-      // Ayat selesai: nyawa & susunan tersimpan untuk ayat ini dibuang (mulai 3 lagi).
-      simpanSusunTertunda();
-
-      markLevelCompleted(surah.id, ayah.nomor);
-      setAyahProgress(surah.id, ayah.nomor, { status: hasil.status });
-
-      const nowSurahComplete = semuaAyatTertulis(surah);
-      if (nowSurahComplete && (!wasSurahComplete || isLastAyahInSurah)) {
-        shouldCelebrateSurah = true;
-        SFX.playCelebration();
-      } else {
-        SFX.playComplete();
-      }
+      shouldCelebrateSurah = tuntaskanSusun(surah, ayah);
     } else {
       AppState.game.feedbackType = 'correct';
       AppState.game.feedbackText = `Tepat! +${POINTS_PER_WORD} poin. Ketuk kata berikutnya.`;
@@ -883,6 +906,52 @@ function handleGameOptionTap(optionId) {
   }
 
   const asal = dom.assemblyLine.getBoundingClientRect();
+  tutupGiliranSusun(surah, asal, shouldCelebrateSurah);
+}
+
+/**
+ * Ayat selesai disusun: poin, bonus, status hafalan/ulang, dan tanda selebrasi.
+ * Dipakai oleh susun biasa maupun mode "periksa jawaban" (MP-12).
+ * @returns {boolean} true bila perlu membuka modal selebrasi surah.
+ */
+function tuntaskanSusun(surah, ayah) {
+  let shouldCelebrateSurah = false;
+  const wasSurahComplete = semuaAyatTertulis(surah);
+  const isLastAyahInSurah = AppState.activeAyahIndex >= surah.ayat.length - 1;
+  const bonus = AppState.game.lives === MAX_LIVES ? BONUS_PERFECT : BONUS_STANDARD;
+  AppState.skor += bonus;
+  AppState.game.status = 'won';
+  AppState.game.feedbackType = 'complete';
+  // Tanpa kesalahan -> hafal; dengan kesalahan -> perlu diulang (kecuali
+  // sudah hafal sebelumnya). Halaman mushaf tetap terisi pada kedua kasus.
+  const kunciAyat = makeLevelKey(surah.id, ayah.nomor);
+  const kesalahanHariIni = Math.max(
+    AppState.game.kesalahan,
+    salahSusunHariIni(AppState.salahHariIni, kunciAyat)
+  );
+  const hasil = statusSetelahSusun({
+    kesalahan: kesalahanHariIni,
+    statusLama: getAyahProgress(surah.id, ayah.nomor).status,
+  });
+  AppState.game.feedbackText = hasil.pesan;
+  // Ayat selesai: nyawa & susunan tersimpan untuk ayat ini dibuang (mulai 3 lagi).
+  simpanSusunTertunda();
+
+  markLevelCompleted(surah.id, ayah.nomor);
+  setAyahProgress(surah.id, ayah.nomor, { status: hasil.status });
+
+  const nowSurahComplete = semuaAyatTertulis(surah);
+  if (nowSurahComplete && (!wasSurahComplete || isLastAyahInSurah)) {
+    shouldCelebrateSurah = true;
+    SFX.playCelebration();
+  } else {
+    SFX.playComplete();
+  }
+  return shouldCelebrateSurah;
+}
+
+/** Gambar ulang papan Susun; bila menang, ayat "terbang" ke halaman mushaf. */
+function tutupGiliranSusun(surah, asal, shouldCelebrateSurah) {
   renderSurahProgress();
   renderAyahCard();
   renderAyahGrid();
@@ -896,6 +965,120 @@ function handleGameOptionTap(optionId) {
       openCelebrationModal(surah);
     }
   });
+}
+
+/* ---- MP-12: periksa jawaban setelah semua kata dipilih ------------------- */
+
+/** Menaruh satu kata di baris ayat tanpa menilai benar/salah. */
+function taruhKataPeriksa(option) {
+  const surah = getCurrentSurah();
+  const ayah = getCurrentAyah();
+  const g = AppState.game;
+  if (!surah || !ayah || !g.periksa || g.status !== 'playing') return;
+
+  const total = ayah.potongan.length;
+  const kosong = g.placedIds.indexOf(null);
+  if (kosong === -1) return;
+
+  option.used = true;
+  g.placedIds[kosong] = option.id;
+  g.placedCount = g.placedIds.filter(Boolean).length;
+  g.dicek = false;
+  g.salahIds = [];
+  g.feedbackType = 'neutral';
+  g.feedbackText =
+    g.placedCount >= total
+      ? 'Semua kata sudah dipilih. Ketuk "Periksa" bila sudah yakin.'
+      : 'Ketuk kata berikutnya. Ketuk kata terpasang untuk melepasnya.';
+
+  SFX.playTap();
+  simpanSusunTertunda();
+  persistState();
+  renderSusunGameplay(surah, ayah);
+}
+
+/** Melepas kata terpasang: sebelum diperiksa semua bisa dilepas, sesudahnya hanya yang salah. */
+function lepasKataSusun(optionId) {
+  const surah = getCurrentSurah();
+  const ayah = getCurrentAyah();
+  const g = AppState.game;
+  if (!surah || !ayah || !g.periksa || g.status !== 'playing') return;
+
+  const posisi = g.placedIds.indexOf(optionId);
+  if (posisi === -1) return;
+  if (g.dicek && !g.salahIds.includes(optionId)) return;
+
+  const opt = g.options.find((o) => o.id === optionId);
+  if (opt) opt.used = false;
+  // Slot dikosongkan, bukan digeser: kata lain tetap di posisinya.
+  g.placedIds[posisi] = null;
+  g.placedCount = g.placedIds.filter(Boolean).length;
+  g.salahIds = g.salahIds.filter((id) => id !== optionId);
+  g.dicek = false;
+  g.feedbackType = 'neutral';
+  g.feedbackText = 'Kata dilepas. Pilih kata pengganti, lalu ketuk "Periksa".';
+
+  SFX.playTap();
+  simpanSusunTertunda();
+  persistState();
+  renderSusunGameplay(surah, ayah);
+}
+
+/** Tombol "Periksa": menilai semua kata sekaligus. Nyawa dan bintang tetap seperti biasa. */
+function periksaJawabanSusun() {
+  const surah = getCurrentSurah();
+  const ayah = getCurrentAyah();
+  const g = AppState.game;
+  if (!surah || !ayah || !g.periksa || g.status !== 'playing' || g.dicek) return;
+  const total = ayah.potongan.length;
+  if (g.placedIds.length !== total || g.placedIds.includes(null)) return;
+
+  const salah = [];
+  g.placedIds.forEach((id, i) => {
+    const opt = g.options.find((o) => o.id === id);
+    if (!opt || opt.arab !== ayah.potongan[i].arab) salah.push(id);
+  });
+  g.dicek = true;
+  g.salahIds = salah;
+
+  if (salah.length === 0) {
+    AppState.skor += POINTS_PER_WORD * total;
+    SFX.playCorrect();
+    const shouldCelebrateSurah = tuntaskanSusun(surah, ayah);
+    const asal = dom.assemblyLine.getBoundingClientRect();
+    persistState();
+    tutupGiliranSusun(surah, asal, shouldCelebrateSurah);
+    return;
+  }
+
+  // Tiap kata salah = satu kesalahan dan satu nyawa, seperti salah ketuk biasa.
+  for (let i = 0; i < salah.length; i += 1) {
+    g.kesalahan += 1;
+    AppState.salahHariIni = catatSalahSusun(
+      AppState.salahHariIni,
+      makeLevelKey(surah.id, ayah.nomor)
+    );
+  }
+  g.lives = Math.max(0, g.lives - salah.length);
+  g.feedbackType = 'wrong';
+  SFX.playWrong();
+
+  if (g.lives <= 0) {
+    g.status = 'failed';
+    g.feedbackText = 'Tidak apa-apa! Baca ayatnya dulu, lalu coba lagi.';
+    const currentProgress = getAyahProgress(surah.id, ayah.nomor);
+    if (currentProgress.status !== 'hafal') {
+      setAyahProgress(surah.id, ayah.nomor, { status: 'ulang' });
+    }
+  } else {
+    g.feedbackText = `Ada ${salah.length} kata belum tepat. Ketuk kata bertanda merah untuk melepasnya.`;
+  }
+
+  simpanSusunTertunda();
+  persistState();
+  renderSurahProgress();
+  renderAyahCard();
+  renderAyahGrid();
 }
 
 function prepareClozeForCurrentAyah(randomize = false) {
@@ -1004,6 +1187,7 @@ const dom = {
   gameOutcomeBar: document.getElementById('game-outcome-bar'),
   btnGameRetry: document.getElementById('btn-game-retry'),
   btnGamePeek: document.getElementById('btn-game-peek'),
+  btnGamePeriksa: document.getElementById('btn-game-periksa'),
 
   // Mode Baca / Potongan / Uji DOM
   arabicStage: document.getElementById('arabic-stage'),
@@ -1038,6 +1222,8 @@ const dom = {
   sizeButtons: document.querySelectorAll('.size-btn[data-size]'),
   fontButtons: document.querySelectorAll('.font-btn'),
   latihanButtons: document.querySelectorAll('.latihan-btn'),
+  settingPeriksa: document.getElementById('setting-periksa-susun'),
+  periksaButtons: document.querySelectorAll('.periksa-btn'),
   surahSortButtons: document.querySelectorAll('.surah-sort-btn'),
   tajwidButtons: document.querySelectorAll('.tajwid-btn'),
   tajwidLegendList: document.getElementById('tajwid-legend-list'),
@@ -1321,6 +1507,14 @@ function applyPreferencesToDOM() {
 
   dom.surahSortButtons.forEach((btn) => {
     const active = btn.dataset.sort === AppState.surahSort;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  // MP-12: pilihan "Periksa jawaban Susun" hanya untuk preset Mandiri.
+  if (dom.settingPeriksa) dom.settingPeriksa.hidden = !mandiri;
+  dom.periksaButtons.forEach((btn) => {
+    const active = (btn.dataset.periksa === 'ya') === AppState.periksaSusun;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -2491,8 +2685,19 @@ function renderTajwidLegend() {
 }
 
 function renderSusunGameplay(surah, ayah) {
-  const { placedCount, lives, status, options, feedbackText, feedbackType, wrongOptionId } =
-    AppState.game;
+  const {
+    placedCount,
+    lives,
+    status,
+    options,
+    feedbackText,
+    feedbackType,
+    wrongOptionId,
+    periksa,
+    placedIds,
+    dicek,
+    salahIds,
+  } = AppState.game;
   const totalChunks = ayah.potongan.length;
   dom.susunStage.dataset.status = status;
   dom.btnRestartLevel.hidden = placedCount === 0 && lives === MAX_LIVES;
@@ -2511,7 +2716,27 @@ function renderSusunGameplay(surah, ayah) {
   dom.assemblyLine.innerHTML = '';
 
   for (let i = 0; i < totalChunks; i++) {
-    if (i < placedCount) {
+    if (periksa ? Boolean(placedIds[i]) : i < placedCount) {
+      if (periksa) {
+        // MP-12: kata terpasang bisa diketuk untuk dilepas; yang salah ditandai.
+        const id = placedIds[i];
+        const opt = options.find((o) => o.id === id);
+        const salah = salahIds.includes(id);
+        const tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.className = `placed-word placed-word-lepas${salah ? ' is-salah' : ''}`;
+        tombol.dataset.optionId = id;
+        tombol.textContent = opt ? opt.arab : ayah.potongan[i].arab;
+        tombol.setAttribute(
+          'aria-label',
+          `${salah ? 'Kata belum tepat' : 'Kata terpasang'}: ${
+            opt ? opt.arab : ayah.potongan[i].arab
+          }. Ketuk untuk melepas.`
+        );
+        tombol.addEventListener('click', () => lepasKataSusun(id));
+        dom.assemblyLine.appendChild(tombol);
+        continue;
+      }
       const span = document.createElement('span');
       span.className = 'placed-word';
       renderArabicWithTajweed(span, ayah.potongan[i].arab, ayah.potongan[i].start, ayah);
@@ -2519,7 +2744,7 @@ function renderSusunGameplay(surah, ayah) {
     } else {
       const slot = document.createElement('span');
       slot.className = 'slot-blank';
-      if (i === placedCount && status === 'playing') {
+      if ((periksa ? placedIds.indexOf(null) : i) === i && status === 'playing') {
         slot.classList.add('is-current-slot');
         slot.textContent = `Kata ${i + 1}`;
       } else {
@@ -2582,6 +2807,16 @@ function renderSusunGameplay(surah, ayah) {
       btn.addEventListener('click', () => handleGameOptionTap(opt.id));
       dom.optionsBank.appendChild(btn);
     });
+  }
+
+  // MP-12: tombol "Periksa" muncul setelah semua kata dipilih, belum diperiksa.
+  if (dom.btnGamePeriksa) {
+    dom.btnGamePeriksa.hidden = !(
+      periksa &&
+      status === 'playing' &&
+      placedCount >= totalChunks &&
+      !dicek
+    );
   }
 
   // Tombol Aksi Saat Selesai atau Nyawa Habis
@@ -4190,6 +4425,7 @@ async function handleImportFileSelected(event) {
     AppState.latarTerbuka = [...restored.latarTerbuka];
     AppState.soundMuted = restored.soundMuted;
     AppState.surahSort = restored.surahSort || 'ramah-anak';
+    AppState.periksaSusun = restored.periksaSusun === true;
     AppState.skor = restored.skor;
     AppState.levelSelesai = restored.levelSelesai;
     AppState.progress = restored.progress;
@@ -4453,6 +4689,23 @@ function bindEvents() {
       setPracticeMode(btn.dataset.mode);
     });
   });
+
+  // MP-12: hidup/matikan "Periksa jawaban Susun" (hanya tampak di preset Mandiri)
+  dom.periksaButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SFX.playTap();
+      AppState.periksaSusun = btn.dataset.periksa === 'ya';
+      persistState();
+      applyPreferencesToDOM();
+      if (AppState.mode === 'susun') {
+        prepareSusunForCurrentAyah({ segar: true });
+        persistState();
+        renderAyahCard();
+      }
+    });
+  });
+
+  dom.btnGamePeriksa?.addEventListener('click', () => periksaJawabanSusun());
 
   // Kontrol gameplay Susun Ayat
   dom.btnRestartLevel.addEventListener('click', () => {

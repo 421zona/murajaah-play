@@ -551,6 +551,16 @@
                 </button>
               </div>
 
+              <!-- Tombol Periksa (hanya mode "periksa jawaban", pengaturan MP-12) -->
+              <button
+                type="button"
+                id="btn-game-periksa"
+                class="touch-btn btn-nav-primary btn-game-periksa"
+                hidden
+              >
+                Periksa
+              </button>
+
               <!-- Bank Opsi Kata Acak di Bagian Bawah -->
               <div id="options-section" class="options-section">
                 <p class="options-heading">Pilih potongan kata berikutnya</p>
@@ -812,6 +822,14 @@
               <div class="size-segmented" role="group" aria-label="Mode anak">
                 <button type="button" class="size-btn latihan-btn" data-lengkap="tidak" aria-pressed="true">Dampingi 5–7</button>
                 <button type="button" class="size-btn latihan-btn" data-lengkap="ya" aria-pressed="false">Mandiri 8+</button>
+              </div>
+            </div>
+
+            <div class="setting-row" id="setting-periksa-susun" hidden>
+              <span class="setting-label">Periksa jawaban Susun</span>
+              <div class="size-segmented" role="group" aria-label="Periksa jawaban Susun">
+                <button type="button" class="size-btn periksa-btn" data-periksa="tidak" aria-pressed="true">Mati</button>
+                <button type="button" class="size-btn periksa-btn" data-periksa="ya" aria-pressed="false">Nyala</button>
               </div>
             </div>
 

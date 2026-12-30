@@ -44,6 +44,7 @@ export function createDefaultPersistedState() {
     soundMuted: false,
     audioUlang: 1, // 1 | 3 | 5 | 10 | 0 (0 = Terus) — pengulangan ayat setelah ketukan Dengar
     surahSort: 'ramah-anak', // 'mushaf' | 'ramah-anak'
+    periksaSusun: false, // MP-12: periksa jawaban Susun setelah semua kata dipilih (hanya preset Mandiri)
     skor: 0,
     levelSelesai: [], // Array ID unik level selesai, mis. ["an-naba:1", "an-naba:2"]
     salahHariIni: {}, // { "surahId:nomor": { tanggal: 'YYYY-MM-DD', jumlah: n } } — kesalahan Susun hari ini
@@ -164,11 +165,28 @@ function sanitizeState(raw) {
         typeof nilai.wrongArab === 'string' && nilai.wrongArab.trim().length > 0
           ? nilai.wrongArab.trim().slice(0, 200)
           : null;
+      // MP-12: susunan mode "periksa" disimpan sebagai teks kata yang terpasang.
+      const periksa = nilai.periksa === true;
+      let placedArab = null;
+      if (periksa) {
+        if (!Array.isArray(nilai.placedArab)) continue;
+        placedArab = nilai.placedArab
+          .filter((t) => typeof t === 'string' && t.trim().length > 0)
+          .map((t) => t.trim().slice(0, 200))
+          .slice(0, 60);
+        if (placedArab.length === 0) continue;
+      }
       const berarti = placedCount > 0 || lives < 3 || kesalahan > 0 || wrongArab;
       if (!berarti) continue;
       entriTertunda.push([
         bersih,
-        { placedCount, lives, kesalahan: kesalahan ?? 0, wrongArab },
+        {
+          placedCount,
+          lives,
+          kesalahan: kesalahan ?? 0,
+          wrongArab,
+          ...(periksa ? { periksa: true, placedArab } : {}),
+        },
       ]);
     }
   }
@@ -284,6 +302,8 @@ function sanitizeState(raw) {
       raw.surahSort === 'mushaf' || raw.surahSort === 'ramah-anak'
         ? raw.surahSort
         : base.surahSort,
+    // MP-12: hanya preset Mandiri yang punya mode ini; Dampingi selalu mati.
+    periksaSusun: presetAnak === 'mandiri' && raw.periksaSusun === true,
     skor,
     levelSelesai: Array.from(levelSet),
     salahHariIni: Object.fromEntries(entriSalah),
@@ -346,6 +366,7 @@ export function saveProgressState(state) {
       soundMuted: state.soundMuted,
       audioUlang: state.audioUlang,
       surahSort: state.surahSort,
+      periksaSusun: state.periksaSusun,
       skor: state.skor,
       levelSelesai: state.levelSelesai,
       salahHariIni: state.salahHariIni,
@@ -427,6 +448,7 @@ export function exportProgressToFile(state) {
       latarTerbuka: clean.latarTerbuka,
       soundMuted: clean.soundMuted,
       surahSort: clean.surahSort,
+      periksaSusun: clean.periksaSusun,
     },
   };
 
@@ -565,5 +587,6 @@ export function parseImportedProgress(jsonText) {
     latarTerbuka: prefs.latarTerbuka ?? parsed.latarTerbuka,
     soundMuted: prefs.soundMuted ?? parsed.soundMuted,
     surahSort: prefs.surahSort ?? parsed.surahSort,
+    periksaSusun: prefs.periksaSusun ?? parsed.periksaSusun,
   });
 }
