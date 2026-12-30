@@ -505,11 +505,32 @@ function getAyahProgress(surahId, ayahNomor) {
   };
 }
 
+let sudahMintaSimpanProgres = false;
+
+/**
+ * Minta browser menjaga progres (navigator.storage.persist()) sekali saja,
+ * setelah bintang mingguan pertama didapat. Tanpa tampilan; bila tidak
+ * didukung atau ditolak, diam dan aplikasi tetap berjalan seperti biasa.
+ */
+function mintaSimpanProgres() {
+  if (sudahMintaSimpanProgres) return;
+  sudahMintaSimpanProgres = true;
+  try {
+    const penyimpanan = navigator.storage;
+    if (!penyimpanan || typeof penyimpanan.persist !== 'function') return;
+    const janji = penyimpanan.persist();
+    if (janji && typeof janji.catch === 'function') janji.catch(() => {});
+  } catch {
+    // Diabaikan: aplikasi tetap normal.
+  }
+}
+
 function setAyahProgress(surahId, ayahNomor, patch) {
   if (!AppState.progress[surahId]) {
     AppState.progress[surahId] = {};
   }
   const current = getAyahProgress(surahId, ayahNomor);
+  const hariLatihanSebelum = AppState.hariLatihan.length;
   if (patch.status === 'hafal' || patch.status === 'ulang') {
     // Hari latihan dicatat terpisah dari tanggal "terakhir" tiap ayat.
     AppState.hariLatihan = tambahHariLatihan(AppState.hariLatihan, hariIni());
@@ -524,6 +545,10 @@ function setAyahProgress(surahId, ayahNomor, patch) {
   };
   const latarBaru = perbaruiLatarTerbuka();
   persistState();
+  if (hariLatihanSebelum === 0 && AppState.hariLatihan.length > 0) {
+    // Bintang mingguan pertama didapat: sekali saja minta penyimpanan awet.
+    mintaSimpanProgres();
+  }
   if (latarBaru.length) {
     // Tunggu satu tick: bila ayat ini menuntaskan surah, modal selebrasi
     // sudah tampil dan toast akan diantre sampai modalnya ditutup.
