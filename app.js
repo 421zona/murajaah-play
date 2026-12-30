@@ -20,6 +20,7 @@ import {
 } from './storage.js';
 import { SFX } from './sfx.js';
 import { kirimMasukan, periksaIsian } from './data/masukan.js';
+import { BATAS_REKAM_DETIK, buatWav, durasiPotongan } from './data/rekaman.js';
 import {
   ID_UTAMA,
   MAKS_PROFIL,
@@ -1158,6 +1159,10 @@ const dom = {
   dengarLabel: document.getElementById('dengar-label'),
   dengarStatus: document.getElementById('dengar-status'),
   audioAyah: document.getElementById('audio-ayah'),
+  rekamBar: document.getElementById('rekam-bar'),
+  btnRekam: document.getElementById('btn-rekam'),
+  btnDengarRekaman: document.getElementById('btn-dengar-rekaman'),
+  rekamStatus: document.getElementById('rekam-status'),
   audioModal: document.getElementById('audio-modal'),
   btnAudioTutup: document.getElementById('btn-audio-tutup'),
   audioModalJudul: document.getElementById('audio-modal-judul'),
@@ -3389,6 +3394,7 @@ function renderDengar() {
         : 'Audio belum tersedia offline. Unduh dulu, ya.'
       : '';
   renderTombolUnduhAudio(surah);
+  renderRekam();
 }
 
 /** Tombol teks kecil di bawah baris Dengar setelah memutar tanpa unduhan. */
@@ -3441,6 +3447,7 @@ function putarAudioSekarang(surah, ayah, { remote = false } = {}) {
   ulangTotal = AppState.audioUlang === 0 ? Infinity : AppState.audioUlang;
   ulangKe = 1;
   statusAudio = 'memutar';
+  hentikanSumberRekam();
   dom.audioAyah.src = remote ? urlAudioRemote(nomor, ayah.nomor) : urlAudio(nomor, ayah.nomor);
   renderDengar();
   dom.audioAyah.play().catch(() => {
@@ -3522,6 +3529,11 @@ function bindAudio() {
   // Event media datang belakangan, jadi keadaan audio saat ini selalu diperiksa ulang.
   audio.addEventListener('ended', () => selesaiSatuPutaran(audio));
   dom.btnUlangAudio?.addEventListener('click', gantiUlangAudio);
+  dom.btnRekam?.addEventListener('click', () => {
+    SFX.playTap();
+    mulaiRekam();
+  });
+  dom.btnDengarRekaman?.addEventListener('click', toggleDengarGantian);
   // Dijeda dari luar aplikasi, mis. ada telepon masuk atau tombol headset.
   audio.addEventListener('pause', () => {
     if (statusAudio === 'memutar' && audio.paused && !audio.ended) hentikanAudio();
@@ -3566,6 +3578,246 @@ function bindAudio() {
     SFX.playTap();
     batalkanUnduhanAudio();
   });
+}
+
+/* ============================================================================
+   MP-14: rekam suara sendiri — hanya di memori, maks 60 detik, tanpa simpan/kirim
+   ============================================================================ */
+const rekam = {
+  status: 'kosong', // 'kosong' | 'merekam' | 'siap'
+  potongan: [],
+  konteks: null,
+  prosesor: null,
+  aliran: null,
+  timer: null,
+  buffer: null,
+  sumber: null,
+  gantian: false,
+};
+let rekamKonteks = null;
+
+function teksStatusRekam(teks) {
+  if (dom.rekamStatus) dom.rekamStatus.textContent = teks || '';
+}
+
+function renderRekam() {
+  if (!dom.btnRekam || !dom.rekamBar) return;
+  const modeCocok = AppState.mode === 'susun' || AppState.mode === 'baca';
+  dom.rekamBar.hidden = !modeCocok;
+  dom.btnRekam.textContent = rekam.status === 'merekam' ? 'Berhenti' : 'Rekam';
+  dom.btnRekam.setAttribute(
+    'aria-label',
+    rekam.status === 'merekam' ? 'Berhenti merekam suara' : 'Rekam suara sendiri'
+  );
+  dom.btnRekam.classList.toggle('is-merekam', rekam.status === 'merekam');
+  dom.btnDengarRekaman.hidden = !(rekam.status === 'siap' && rekam.buffer);
+  dom.btnDengarRekaman.textContent = rekam.sumber ? 'Hentikan' : 'Dengar gantian';
+}
+
+function hentikanSumberRekam() {
+  if (!rekam.sumber) return;
+  const sumber = rekam.sumber;
+  rekam.sumber = null;
+  sumber.onended = null;
+  try {
+    sumber.stop();
+  } catch {}
+}
+
+async function mulaiRekam() {
+  if (rekam.status === 'merekam') {
+    await selesaikanRekam();
+    return;
+  }
+  const md = navigator.mediaDevices;
+  if (!md || typeof md.getUserMedia !== 'function') {
+    teksStatusRekam('Perangkat ini belum punya mikrofon.');
+    return;
+  }
+  const surahAwal = getCurrentSurah();
+  const ayahAwal = getCurrentAyah();
+  let aliran;
+  // Izin mikrofon baru diminta di sini, saat tombol Rekam ditekan.
+  try {
+    aliran = await md.getUserMedia({ audio: true });
+  } catch (err) {
+    const nama = err?.name || '';
+    if (nama === 'NotAllowedError' || nama === 'SecurityError') {
+      teksStatusRekam('Izin mikrofon ditolak. Rekaman tidak dibuat.');
+    } else if (
+      nama === 'NotFoundError' ||
+      nama === 'OverconstrainedError' ||
+      nama === 'NotReadableError'
+    ) {
+      teksStatusRekam('Perangkat ini belum punya mikrofon.');
+    } else {
+      teksStatusRekam('Mikrofon belum bisa dipakai. Coba lagi, ya.');
+    }
+    return;
+  }
+  if (getCurrentSurah() !== surahAwal || getCurrentAyah() !== ayahAwal) {
+    aliran.getTracks().forEach((t) => t.stop());
+    return;
+  }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) {
+    aliran.getTracks().forEach((t) => t.stop());
+    teksStatusRekam('Perangkat ini belum bisa merekam.');
+    return;
+  }
+  const konteks = new Ctx();
+  const sumber = konteks.createMediaStreamSource(aliran);
+  const prosesor = konteks.createScriptProcessor(4096, 1, 1);
+  const sunyi = konteks.createGain();
+  sunyi.gain.value = 0; // bukan ke speaker: hanya agar prosesor berjalan
+  rekam.status = 'merekam';
+  rekam.potongan = [];
+  rekam.buffer = null;
+  rekam.konteks = konteks;
+  rekam.prosesor = prosesor;
+  rekam.aliran = aliran;
+  const sampleRate = konteks.sampleRate || 44100;
+  const batasSampel = BATAS_REKAM_DETIK * sampleRate;
+  let jumlah = 0;
+  prosesor.onaudioprocess = (ev) => {
+    if (rekam.status !== 'merekam' || rekam.prosesor !== prosesor) return;
+    const data = new Float32Array(ev.inputBuffer.getChannelData(0));
+    const sisa = batasSampel - jumlah;
+    if (sisa <= 0) return;
+    const potong = data.length > sisa ? data.subarray(0, sisa) : data;
+    rekam.potongan.push(potong);
+    jumlah += potong.length;
+    if (jumlah >= batasSampel) selesaikanRekam();
+  };
+  sumber.connect(prosesor);
+  prosesor.connect(sunyi);
+  sunyi.connect(konteks.destination);
+  rekam.timer = setTimeout(() => {
+    if (rekam.status === 'merekam') selesaikanRekam();
+  }, BATAS_REKAM_DETIK * 1000);
+  teksStatusRekam('Merekam… tekan Berhenti. Paling lama 60 detik.');
+  renderRekam();
+}
+
+async function selesaikanRekam() {
+  if (rekam.status !== 'merekam') return;
+  rekam.status = 'memproses';
+  if (rekam.timer) {
+    clearTimeout(rekam.timer);
+    rekam.timer = null;
+  }
+  const konteks = rekam.konteks;
+  const prosesor = rekam.prosesor;
+  const aliran = rekam.aliran;
+  const potongan = rekam.potongan;
+  const sampleRate = konteks?.sampleRate || 44100;
+  rekam.konteks = null;
+  rekam.prosesor = null;
+  rekam.aliran = null;
+  rekam.potongan = [];
+  if (prosesor) {
+    prosesor.onaudioprocess = null;
+    try {
+      prosesor.disconnect();
+    } catch {}
+  }
+  aliran?.getTracks().forEach((t) => t.stop());
+  if (konteks) {
+    try {
+      konteks.close();
+    } catch {}
+  }
+  if (!potongan.length) {
+    rekam.status = 'kosong';
+    teksStatusRekam('Belum ada suara yang terekam.');
+    renderRekam();
+    return;
+  }
+  const detik = durasiPotongan(potongan, sampleRate);
+  let buffer = null;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!rekamKonteks) rekamKonteks = new Ctx();
+    // WAV di memori dibaca lewat Web Audio; tidak ada blob URL, CSP tetap.
+    buffer = await rekamKonteks.decodeAudioData(buatWav(potongan, sampleRate));
+  } catch {
+    rekam.status = 'kosong';
+    teksStatusRekam('Rekaman belum bisa diputar di perangkat ini.');
+    renderRekam();
+    return;
+  }
+  rekam.buffer = buffer;
+  rekam.status = 'siap';
+  teksStatusRekam(
+    `Rekaman siap (${detik} dtk). Hanya di memori, hilang saat pindah ayat.`
+  );
+  renderRekam();
+}
+
+function putarRekamanSendiri({ gantian = false } = {}) {
+  if (!rekam.buffer) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!rekamKonteks) rekamKonteks = new Ctx();
+  if (rekamKonteks.state === 'suspended') rekamKonteks.resume().catch(() => {});
+  hentikanSumberRekam();
+  if (statusAudio === 'memutar') hentikanAudio();
+  const sumber = rekamKonteks.createBufferSource();
+  sumber.buffer = rekam.buffer;
+  sumber.connect(rekamKonteks.destination);
+  rekam.sumber = sumber;
+  rekam.gantian = gantian;
+  sumber.onended = () => {
+    if (rekam.sumber !== sumber) return;
+    rekam.sumber = null;
+    const lanjut = rekam.gantian;
+    rekam.gantian = false;
+    // Bergantian: setelah suara sendiri, qari menyusul.
+    if (lanjut && rekam.status === 'siap') toggleDengar();
+    renderRekam();
+  };
+  sumber.start();
+  renderRekam();
+}
+
+function toggleDengarGantian() {
+  SFX.playTap();
+  if (rekam.sumber) {
+    hentikanSumberRekam();
+    renderRekam();
+    return;
+  }
+  putarRekamanSendiri({ gantian: true });
+}
+
+/** Buang rekaman dari memori: dipanggil saat pindah ayat, surah, mode, atau tampilan. */
+function hapusRekaman() {
+  if (rekam.timer) {
+    clearTimeout(rekam.timer);
+    rekam.timer = null;
+  }
+  hentikanSumberRekam();
+  if (rekam.prosesor) {
+    rekam.prosesor.onaudioprocess = null;
+    try {
+      rekam.prosesor.disconnect();
+    } catch {}
+  }
+  rekam.aliran?.getTracks().forEach((t) => t.stop());
+  if (rekam.konteks) {
+    try {
+      rekam.konteks.close();
+    } catch {}
+  }
+  if (rekam.gantian && statusAudio === 'memutar') hentikanAudio();
+  rekam.gantian = false;
+  rekam.status = 'kosong';
+  rekam.potongan = [];
+  rekam.konteks = null;
+  rekam.prosesor = null;
+  rekam.aliran = null;
+  rekam.buffer = null;
+  teksStatusRekam('');
+  renderRekam();
 }
 
 function renderAyahCard() {
@@ -4219,6 +4471,7 @@ function bukaPengaturanTajwid() {
 
 function setActiveView(viewName, { catatRiwayat = true } = {}) {
   hentikanAudio();
+  hapusRekaman();
   if (viewName !== AppState.activeView) window.scrollTo({ top: 0, behavior: 'instant' });
   AppState.activeView = viewName;
   document.body.dataset.view = viewName;
@@ -4264,6 +4517,7 @@ function goToAyah(newIndex) {
   const surah = getCurrentSurah();
   if (!surah) return;
   hentikanAudio();
+  hapusRekaman();
   const clamped = Math.max(0, Math.min(newIndex, surah.ayat.length - 1));
   AppState.activeAyahIndex = clamped;
   AppState.selectedChunkIndex = null;
@@ -4283,6 +4537,7 @@ function goToAyah(newIndex) {
 
 function setPracticeMode(newMode) {
   hentikanAudio();
+  hapusRekaman();
   AppState.mode = newMode;
   AppState.selectedChunkIndex = null;
   AppState.isUjiRevealed = false;
@@ -4322,6 +4577,7 @@ function selectSurah(surahId, ayahIndex = 0) {
   const surah = AppState.luar.get(surahId) || AppState.dataset?.byId?.get(surahId);
   if (!surah) return;
   hentikanAudio();
+  hapusRekaman();
 
   AppState.activeSurahId = surahId;
   AppState.activeAyahIndex = ayahIndex;

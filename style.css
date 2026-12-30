@@ -4894,3 +4894,57 @@ html[data-latar='kertas'] .pita-latar {
   font-size: 0.8125rem;
   line-height: 1.45;
 }
+
+/* MP-14: rekam suara sendiri */
+.rekam-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.rekam-bar[hidden] {
+  display: none;
+}
+
+.btn-rekam {
+  min-height: var(--touch-min);
+  min-width: 120px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-rekam:active {
+  transform: scale(0.97);
+}
+
+.btn-rekam.is-merekam {
+  border-color: var(--coral-border);
+  background-color: var(--coral-soft);
+}
+
+.btn-rekam[hidden] {
+  display: none;
+}
+
+.rekam-status {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.rekam-status:empty {
+  display: none;
+}
