@@ -20,6 +20,16 @@ import {
 } from './storage.js';
 import { SFX } from './sfx.js';
 import { kirimMasukan, periksaIsian } from './data/masukan.js';
+import {
+  ID_UTAMA,
+  MAKS_PROFIL,
+  daftarProfil,
+  gantiNama as ubahNamaProfil,
+  hapusProfilDenganData,
+  pilihProfil,
+  profilAktif,
+  tambahProfil,
+} from './data/profil.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
 import {
@@ -920,6 +930,13 @@ const dom = {
   btnRetryLoad: document.getElementById('btn-retry-load'),
   workspace: document.getElementById('workspace'),
 
+  // Profil anak (A10)
+  kartuProfil: document.getElementById('kartu-profil'),
+  profilDaftar: document.getElementById('profil-daftar'),
+  btnTambahProfil: document.getElementById('btn-tambah-profil'),
+  profilFeedback: document.getElementById('profil-feedback'),
+  btnProfilBeranda: document.getElementById('btn-profil-beranda'),
+
   navLinks: document.querySelectorAll('button[data-view]'),
   btnMuteToggle: document.getElementById('btn-mute-toggle'),
   iconSoundOn: document.getElementById('icon-sound-on'),
@@ -1672,6 +1689,273 @@ function renderRakMushaf() {
   dom.btnSemuaSurah.setAttribute('aria-expanded', String(AppState.semuaSurahTampil));
   renderRak(dom.rakBuku, { surahs: tampil, tertulis: ayatTertulis, saatDipilih: bukaSurah });
   renderHomeJuz();
+  renderProfilBeranda();
+}
+
+/* ---------------------------------------------------------------------------
+   Profil anak (A10): kartu "Siapa yang latihan?" dan nama profil di Beranda
+   --------------------------------------------------------------------------- */
+
+let profilEditor = null; // { jenis: 'tambah' } | { jenis: 'ubah', id }
+let profilKonfirmasiHapus = null; // id profil yang menunggu konfirmasi hapus
+
+function pesanProfil(teks) {
+  if (!dom.profilFeedback) return;
+  dom.profilFeedback.textContent = teks || '';
+  dom.profilFeedback.hidden = !teks;
+}
+
+function tombolProfil(teks, kelas, label, aksi) {
+  const tombol = document.createElement('button');
+  tombol.type = 'button';
+  tombol.className = kelas;
+  tombol.textContent = teks;
+  if (label) tombol.setAttribute('aria-label', label);
+  if (typeof aksi === 'function') tombol.addEventListener('click', aksi);
+  return tombol;
+}
+
+/**
+ * Ganti profil: simpan progres profil lama, hentikan audio, akhiri sesi
+ * murajaah, lalu muat ulang aplikasi ke Beranda dengan profil baru.
+ */
+function gantiProfilAktif(id) {
+  if (!id || profilAktif().id === id) return false;
+  persistState();
+  hentikanAudio();
+  if (sesi) akhiriSesi({ pulihkan: false });
+  if (!pilihProfil(id)) return false;
+  window.location.reload();
+  return true;
+}
+
+function formProfil(profil) {
+  const form = document.createElement('form');
+  form.className = 'profil-form';
+  form.noValidate = true;
+
+  const label = document.createElement('label');
+  label.className = 'profil-form-label';
+  label.setAttribute('for', 'profil-nama-input');
+  label.textContent = profil ? `Nama baru untuk ${profil.nama}` : 'Nama anak baru';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.id = 'profil-nama-input';
+  input.className = 'profil-input';
+  input.maxLength = 12;
+  input.autocomplete = 'off';
+  input.placeholder = 'Misalnya: Kakak';
+  input.value = profil ? profil.nama : '';
+
+  const aksi = document.createElement('div');
+  aksi.className = 'profil-aksi';
+
+  const simpan = tombolProfil('Simpan', 'profil-btn profil-btn-utama', null, null);
+  simpan.type = 'submit';
+  const batal = tombolProfil('Batal', 'profil-btn', null, () => {
+    profilEditor = null;
+    pesanProfil('');
+    renderProfilCard();
+  });
+  aksi.append(simpan, batal);
+  form.append(label, input, aksi);
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const nama = input.value.trim();
+    const panjang = Array.from(nama).length;
+    if (panjang < 1 || panjang > 12) {
+      pesanProfil('Nama 1 sampai 12 huruf.');
+      input.focus();
+      return;
+    }
+    if (profil) {
+      if (!ubahNamaProfil(profil.id, nama)) {
+        pesanProfil('Nama 1 sampai 12 huruf.');
+        input.focus();
+        return;
+      }
+      pesanProfil(`Nama diganti jadi ${nama}.`);
+    } else {
+      if (!tambahProfil(nama)) {
+        pesanProfil(
+          daftarProfil().length >= MAKS_PROFIL
+            ? `Paling banyak ${MAKS_PROFIL} anak.`
+            : 'Nama 1 sampai 12 huruf.'
+        );
+        input.focus();
+        return;
+      }
+      pesanProfil(`${nama} ditambahkan. Ketuk namanya untuk pindah ke ${nama}.`);
+    }
+    profilEditor = null;
+    renderProfilCard();
+    renderProfilBeranda();
+  });
+
+  return form;
+}
+
+function renderProfilCard() {
+  if (!dom.profilDaftar) return;
+  const daftar = daftarProfil();
+  const aktif = profilAktif();
+  dom.profilDaftar.replaceChildren();
+
+  for (const profil of daftar) {
+    const baris = document.createElement('div');
+    baris.className = 'profil-baris';
+    baris.dataset.profil = profil.id;
+
+    if (profilEditor && profilEditor.jenis === 'ubah' && profilEditor.id === profil.id) {
+      baris.appendChild(formProfil(profil));
+      dom.profilDaftar.appendChild(baris);
+      continue;
+    }
+
+    const sedangAktif = aktif.id === profil.id;
+    const nama = document.createElement('button');
+    nama.type = 'button';
+    nama.className = `profil-nama${sedangAktif ? ' is-aktif' : ''}`;
+    nama.setAttribute(
+      'aria-label',
+      sedangAktif ? `${profil.nama}, sedang aktif` : `Pindah ke profil ${profil.nama}`
+    );
+    if (sedangAktif) nama.setAttribute('aria-current', 'true');
+    const teksNama = document.createElement('span');
+    teksNama.className = 'profil-nama-teks';
+    teksNama.textContent = profil.nama;
+    nama.appendChild(teksNama);
+    if (sedangAktif) {
+      const tanda = document.createElement('span');
+      tanda.className = 'profil-aktif-tanda';
+      tanda.textContent = 'sedang aktif';
+      nama.appendChild(tanda);
+    }
+    nama.addEventListener('click', () => {
+      if (sedangAktif) return;
+      pesanProfil('');
+      gantiProfilAktif(profil.id);
+    });
+    baris.appendChild(nama);
+
+    if (profilKonfirmasiHapus === profil.id) {
+      const konfirmasi = document.createElement('div');
+      konfirmasi.className = 'profil-konfirmasi';
+      const tanya = document.createElement('p');
+      tanya.className = 'profil-konfirmasi-teks';
+      tanya.textContent = `Hapus ${profil.nama}? Progres latihan ${profil.nama} di HP ini ikut terhapus dan tidak bisa dikembalikan.`;
+      const aksi = document.createElement('div');
+      aksi.className = 'profil-aksi';
+      aksi.append(
+        tombolProfil(`Ya, hapus ${profil.nama}`, 'profil-btn profil-btn-hapus', null, () => {
+          const ituAktif = profil.id === aktif.id;
+          hapusProfilDenganData(profil.id);
+          profilKonfirmasiHapus = null;
+          profilEditor = null;
+          if (ituAktif) {
+            window.location.reload(); // profil yang sedang aktif dihapus: kembali ke "utama"
+            return;
+          }
+          pesanProfil(`Profil ${profil.nama} dihapus.`);
+          renderProfilCard();
+          renderProfilBeranda();
+        }),
+        tombolProfil('Batal', 'profil-btn', `Batalkan hapus ${profil.nama}`, () => {
+          profilKonfirmasiHapus = null;
+          pesanProfil('');
+          renderProfilCard();
+        })
+      );
+      konfirmasi.append(tanya, aksi);
+      baris.appendChild(konfirmasi);
+    } else {
+      const aksi = document.createElement('div');
+      aksi.className = 'profil-aksi';
+      aksi.appendChild(
+        tombolProfil('Ganti nama', 'profil-btn', `Ganti nama ${profil.nama}`, () => {
+          profilKonfirmasiHapus = null;
+          profilEditor = { jenis: 'ubah', id: profil.id };
+          pesanProfil('');
+          renderProfilCard();
+          const input = dom.profilDaftar.querySelector('.profil-input');
+          if (input) input.focus();
+        })
+      );
+      if (profil.id !== ID_UTAMA) {
+        aksi.appendChild(
+          tombolProfil('Hapus', 'profil-btn profil-btn-hapus', `Hapus profil ${profil.nama}`, () => {
+            profilEditor = null;
+            profilKonfirmasiHapus = profil.id;
+            pesanProfil('');
+            renderProfilCard();
+          })
+        );
+      }
+      baris.appendChild(aksi);
+    }
+
+    dom.profilDaftar.appendChild(baris);
+  }
+
+  if (profilEditor && profilEditor.jenis === 'tambah') {
+    const wadah = document.createElement('div');
+    wadah.className = 'profil-baris';
+    wadah.appendChild(formProfil(null));
+    dom.profilDaftar.appendChild(wadah);
+  }
+
+  if (dom.btnTambahProfil) {
+    const penuh = daftar.length >= MAKS_PROFIL;
+    dom.btnTambahProfil.disabled = penuh || Boolean(profilEditor);
+    dom.btnTambahProfil.title = penuh ? `Paling banyak ${MAKS_PROFIL} anak` : '';
+  }
+}
+
+/** Di Beranda, nama profil aktif jadi tombol kecil hanya bila profil lebih dari satu. */
+function renderProfilBeranda() {
+  if (!dom.btnProfilBeranda) return;
+  const daftar = daftarProfil();
+  if (daftar.length <= 1) {
+    dom.btnProfilBeranda.hidden = true;
+    dom.btnProfilBeranda.textContent = '';
+    dom.btnProfilBeranda.removeAttribute('aria-label');
+    return;
+  }
+  const aktif = profilAktif();
+  dom.btnProfilBeranda.hidden = false;
+  dom.btnProfilBeranda.textContent = aktif.nama;
+  dom.btnProfilBeranda.setAttribute('aria-label', `Profil anak: ${aktif.nama}. Ganti anak`);
+}
+
+function bukaKartuProfil() {
+  setActiveView('daftar');
+  if (dom.kartuProfil && typeof dom.kartuProfil.scrollIntoView === 'function') {
+    dom.kartuProfil.scrollIntoView({ block: 'center' });
+  }
+  const nama = dom.profilDaftar ? dom.profilDaftar.querySelector('.profil-nama') : null;
+  if (nama) nama.focus();
+}
+
+function pasangProfilEvents() {
+  if (dom.btnTambahProfil) {
+    dom.btnTambahProfil.addEventListener('click', () => {
+      if (daftarProfil().length >= MAKS_PROFIL) return;
+      profilKonfirmasiHapus = null;
+      profilEditor = { jenis: 'tambah' };
+      pesanProfil('');
+      renderProfilCard();
+      const input = dom.profilDaftar ? dom.profilDaftar.querySelector('.profil-input') : null;
+      if (input) {
+        input.scrollIntoView({ block: 'center' });
+        input.focus();
+      }
+    });
+  }
+  if (dom.btnProfilBeranda) {
+    dom.btnProfilBeranda.addEventListener('click', bukaKartuProfil);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -3683,6 +3967,7 @@ function renderAll() {
   renderAyahCard();
   renderAyahGrid();
   renderResetControls();
+  renderProfilCard();
 }
 
 /* ============================================================================
@@ -4711,5 +4996,6 @@ async function initializeDataset(forceRefresh = false) {
 applyPreferencesToDOM();
 renderTajwidLegend();
 bindEvents();
+pasangProfilEvents();
 initPWA();
 initializeDataset();

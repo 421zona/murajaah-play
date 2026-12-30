@@ -131,6 +131,26 @@ export function hapusProfil(id) {
   return simpan(state);
 }
 
+/**
+ * Menghapus profil beserta kunci state miliknya (dipakai tampilan A10).
+ * Profil "utama" tidak bisa dihapus dan kunci lamanya tidak pernah disentuh.
+ * Mengembalikan true bila profil terhapus.
+ */
+export function hapusProfilDenganData(id) {
+  if (typeof id !== 'string' || id === ID_UTAMA) return false;
+  const kunci = kunciState(id);
+  if (!hapusProfil(id)) return false;
+  const ls = localStorageAman();
+  if (ls) {
+    try {
+      ls.removeItem(kunci);
+    } catch {
+      // Penyimpanan dibatasi: abaikan, daftar profil sudah diperbarui.
+    }
+  }
+  return true;
+}
+
 /** Kunci localStorage state untuk sebuah profil: "utama" memakai kunci lama. */
 export function kunciState(id = ID_UTAMA) {
   if (typeof id !== 'string' || id === ID_UTAMA || !ID_SAH.test(id)) return KUNCI_STATE_UTAMA;

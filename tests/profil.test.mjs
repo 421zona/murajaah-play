@@ -207,7 +207,7 @@ test('ekspor hanya memakai state profil aktif', async () => {
       body: { appendChild() {}, removeChild() {} },
     };
     const nama = exportProgressToFile(loadProgressState());
-    assert.match(nama, /^hafalan-juz30-progres-\d{4}-\d{2}-\d{2}\.json$/);
+    assert.match(nama, /^hafalan-juz30-progres-kakak-\d{4}-\d{2}-\d{2}\.json$/);
     const isi = JSON.parse(await tertangkap.text());
     assert.equal(isi.skor, 88);
     assert.equal(isi.progres['an-naba']?.['1']?.status, 'hafal');

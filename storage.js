@@ -6,7 +6,7 @@
 
 import { ID_LATAR, LATAR_BAWAAN } from './latar.js';
 import { rapikanHariLatihan, tanggalSah } from './murajaah.js';
-import { kunciStateAktif } from './data/profil.js';
+import { daftarProfil, kunciStateAktif, profilAktif } from './data/profil.js';
 
 // Kunci state profil "utama" (kompatibel dengan pengguna lama).
 export const STORAGE_KEY = 'hafalan_juz30_state_v2';
@@ -372,6 +372,31 @@ export function makeLevelKey(surahId, ayahNomor) {
 }
 
 /**
+ * Akhiran nama berkas cadangan yang memuat nama profil aktif.
+ * Pengguna lama (satu profil bernama "Utama") tetap memakai nama berkas lama;
+ * begitu ada anak lain atau nama profil diganti, namanya ikut ke nama berkas.
+ */
+export function akhiranNamaProfil() {
+  let daftar = [];
+  let aktif = null;
+  try {
+    daftar = daftarProfil();
+    aktif = profilAktif();
+  } catch {
+    return '';
+  }
+  if (!aktif) return '';
+  if (daftar.length <= 1 && aktif.nama === 'Utama') return '';
+  const slug = String(aktif.nama)
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 20);
+  return slug ? `-${slug}` : '';
+}
+
+/**
  * Mengekspor progres hafalan ke file JSON yang dapat disimpan pengguna.
  */
 export function exportProgressToFile(state) {
@@ -410,7 +435,7 @@ export function exportProgressToFile(state) {
   const url = URL.createObjectURL(blob);
 
   const today = exportedAt.slice(0, 10);
-  const filename = `hafalan-juz30-progres-${today}.json`;
+  const filename = `hafalan-juz30-progres${akhiranNamaProfil()}-${today}.json`;
 
   const link = document.createElement('a');
   link.href = url;

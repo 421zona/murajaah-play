@@ -4659,3 +4659,190 @@ html[data-latar='kertas'] .pita-latar {
     flex-basis: 136px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Profil anak (A10): kartu "Siapa yang latihan?" dan tombol nama di Beranda
+   --------------------------------------------------------------------------- */
+
+.home-juz-eyebrow-baris {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.profil-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profil-chip:active {
+  transform: scale(0.98);
+}
+
+.profil-desc {
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.profil-daftar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profil-baris {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.profil-nama {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.profil-nama.is-aktif {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.profil-nama-teks {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profil-aktif-tanda {
+  flex: none;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.profil-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profil-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.profil-btn:disabled {
+  opacity: 0.5;
+}
+
+.profil-btn-utama {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.profil-btn-hapus {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.profil-btn-tambah {
+  width: 100%;
+  margin-top: 10px;
+  border-style: dashed;
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.profil-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profil-form-label {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.profil-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.profil-konfirmasi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profil-konfirmasi-teks {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.profil-feedback {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+[data-theme='dark'] .profil-chip,
+[data-theme='dark'] .profil-nama.is-aktif {
+  color: var(--accent-contrast);
+}

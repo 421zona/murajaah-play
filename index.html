@@ -166,7 +166,11 @@
           <section class="home-juz" aria-labelledby="home-judul">
             <div class="home-juz-kepala">
               <div>
-                <p class="home-juz-eyebrow">Beranda</p>
+                <div class="home-juz-eyebrow-baris">
+                  <p class="home-juz-eyebrow">Beranda</p>
+                  <!-- Nama profil aktif: hanya tampil bila profil lebih dari satu -->
+                  <button type="button" id="btn-profil-beranda" class="profil-chip" hidden></button>
+                </div>
                 <h1 id="home-judul" class="home-juz-judul">Pilih Juz</h1>
               </div>
               <p id="home-juz-info" class="home-juz-info">Juz 30 siap dipakai</p>
@@ -1085,6 +1089,30 @@
                 dihitung untuk teks Mushaf Standar Indonesia.
               </p>
             </details>
+          </div>
+
+          <!-- Profil anak: siapa yang latihan di HP ini -->
+          <div class="panel-card" id="kartu-profil">
+            <h2 class="panel-title">Siapa yang latihan?</h2>
+            <p class="profil-desc">
+              Tiap anak punya progres sendiri. Nama hanya tersimpan di HP ini.
+            </p>
+            <div
+              id="profil-daftar"
+              class="profil-daftar"
+              role="group"
+              aria-label="Daftar profil anak"
+            ></div>
+            <button type="button" id="btn-tambah-profil" class="profil-btn profil-btn-tambah">
+              + Tambah anak
+            </button>
+            <p
+              id="profil-feedback"
+              class="profil-feedback"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
           </div>
 
           <!-- Cadangkan Progres (Simpan & Buka Catatan Lama) -->
