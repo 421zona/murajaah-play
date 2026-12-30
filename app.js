@@ -30,6 +30,12 @@ import {
   profilAktif,
   tambahProfil,
 } from './data/profil.js';
+import {
+  PENGINGAT_JAM_BAWAAN,
+  buatPengingatIcs,
+  jamPengingatSah,
+  kirimBerkasKalender,
+} from './data/pengingat.js';
 import { gulirKeAyatAktif, renderIsiHalaman, terbangkanAyat } from './halaman.js';
 import { indexLanjut, jumlahTertulis, renderRak } from './rak.js';
 import {
@@ -1055,6 +1061,10 @@ const dom = {
   // Bagikan aplikasi
   btnBagikan: document.getElementById('btn-bagikan'),
   bagikanStatus: document.getElementById('bagikan-status'),
+  // Pengingat harian lewat kalender HP (MP-13)
+  pengingatJam: document.getElementById('pengingat-jam'),
+  btnPengingatKalender: document.getElementById('btn-pengingat-kalender'),
+  pengingatStatus: document.getElementById('pengingat-status'),
   // Kirim masukan (MP-23)
   formMasukan: document.getElementById('form-masukan'),
   masukanNama: document.getElementById('masukan-nama'),
@@ -3551,6 +3561,47 @@ async function bagikanAplikasiHandler() {
   tampilkanStatusBagikan('Gagal menyalin teks. Coba lagi.', true);
 }
 
+// ---- Pengingat harian lewat kalender HP (MP-13) ----------------------------
+// Isi berkas .ics disusun di pengingat.js. Di sini hanya tampilan: baca jam
+// yang dipilih, kirim berkas lewat menu berbagi atau unduh, lalu beri kabar.
+function tampilkanStatusPengingat(pesan, gagal) {
+  if (!dom.pengingatStatus) return;
+  dom.pengingatStatus.textContent = pesan;
+  dom.pengingatStatus.classList.toggle('is-error', Boolean(gagal));
+  dom.pengingatStatus.hidden = false;
+}
+
+async function tambahPengingatKalenderHandler() {
+  SFX.playTap();
+  const jam = jamPengingatSah(dom.pengingatJam?.value)
+    ? dom.pengingatJam.value
+    : PENGINGAT_JAM_BAWAAN;
+  let isi;
+  try {
+    isi = buatPengingatIcs({ jam });
+  } catch {
+    tampilkanStatusPengingat('Pengingat belum bisa dibuat. Coba lagi.', true);
+    return;
+  }
+  const hasil = await kirimBerkasKalender({ isi });
+  if (hasil === 'dibatalkan') return;
+  if (hasil === 'dibagikan') {
+    tampilkanStatusPengingat('Berkas kalender sudah dibagikan.', false);
+    return;
+  }
+  if (hasil === 'diunduh') {
+    tampilkanStatusPengingat(
+      'Berkas kalender diunduh. Buka berkasnya untuk menambah pengingat.',
+      false
+    );
+    return;
+  }
+  tampilkanStatusPengingat(
+    'Berkas kalender gagal dibuat. Coba lagi.',
+    true
+  );
+}
+
 // ---- Kirim masukan dari aplikasi (MP-23) -----------------------------------
 // Tampilan saja: semua pemeriksaan, penyusunan JSON, dan pengiriman ada di
 // masukan.js. Draf isian disimpan terpisah dari data progres supaya tulisan
@@ -4638,6 +4689,10 @@ function bindEvents() {
   dom.btnExportProgress.addEventListener('click', handleExportProgress);
   dom.btnBackupReminderExport.addEventListener('click', handleExportProgress);
   dom.btnBagikan?.addEventListener('click', bagikanAplikasiHandler);
+  dom.btnPengingatKalender?.addEventListener(
+    'click',
+    tambahPengingatKalenderHandler
+  );
   pasangFormMasukan();
 
   dom.btnCloseBackupReminder.addEventListener('click', () => {

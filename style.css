@@ -4846,3 +4846,28 @@ html[data-latar='kertas'] .pita-latar {
 [data-theme='dark'] .profil-nama.is-aktif {
   color: var(--accent-contrast);
 }
+
+/* Pengingat harian lewat kalender HP (MP-13) */
+#kartu-pengingat .field-group {
+  margin-bottom: 10px;
+}
+
+.pengingat-jam {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.pengingat-keterangan {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}

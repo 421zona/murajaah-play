@@ -963,6 +963,41 @@
             </div>
           </div>
 
+          <!-- Pengingat harian lewat kalender HP (MP-13) -->
+          <div class="panel-card" id="kartu-pengingat">
+            <h2 class="panel-title">Pengingat harian</h2>
+            <div class="field-group">
+              <label class="field-label" for="pengingat-jam"
+                >Jam pengingat</label
+              >
+              <input
+                id="pengingat-jam"
+                name="pengingat-jam"
+                class="pengingat-jam"
+                type="time"
+                value="18:30"
+                step="300"
+              />
+            </div>
+            <button
+              type="button"
+              id="btn-pengingat-kalender"
+              class="touch-btn-sm btn-backup-secondary"
+            >
+              <span>Tambahkan ke kalender</span>
+            </button>
+            <p
+              id="pengingat-status"
+              class="backup-feedback"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+            <p class="pengingat-keterangan">
+              Untuk mematikan, hapus acaranya di kalender.
+            </p>
+          </div>
+
           <!-- Bagikan aplikasi ke teman (urutan kartu dirapikan saat kartu Kirim masukan ditambahkan) -->
           <div class="panel-card" id="kartu-bagikan">
             <h2 class="panel-title">Bagikan ke teman</h2>
