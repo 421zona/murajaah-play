@@ -3602,7 +3602,9 @@ function teksStatusRekam(teks) {
 
 function renderRekam() {
   if (!dom.btnRekam || !dom.rekamBar) return;
-  const modeCocok = AppState.mode === 'susun' || AppState.mode === 'baca';
+  // Hanya di mode Baca: di Susun, bar rekam menambah 64 px tinggi sehingga pilihan kata
+  // turun dari 664 ke 728 px di 360×740 (tata letak Susun harus tetap seperti A12).
+  const modeCocok = AppState.mode === 'baca';
   dom.rekamBar.hidden = !modeCocok;
   dom.btnRekam.textContent = rekam.status === 'merekam' ? 'Berhenti' : 'Rekam';
   dom.btnRekam.setAttribute(
